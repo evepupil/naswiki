@@ -68,31 +68,28 @@ function SingleCapacityRow({ plan, planLabel, locale }: SingleCapacityRowProps) 
       >
         <rect x={0} y={0} width={width} height={height} fill="var(--secondary)" />
         {usableW > 0 && (
-          <g>
-            <title>{t("tco.usableTib", { tib: cap.usableTib.toFixed(2) })}</title>
+          <g aria-label={t("tco.usableTib", { tib: cap.usableTib.toFixed(2) })}>
             <rect x={0} y={0} width={usableW} height={height} fill="var(--brand)" />
           </g>
         )}
         {fsW > 0 && (
-          <g>
-            <title>{t("tco.fsOverhead", { tib: cap.filesystemOverheadTib.toFixed(2) })}</title>
+          <g aria-label={t("tco.fsOverhead", { tib: cap.filesystemOverheadTib.toFixed(2) })}>
             <rect x={usableW} y={0} width={fsW} height={height} fill="var(--tco-power)" />
           </g>
         )}
         {parityAndSysW > 0 && (
-          <g>
-            <title>
-              {t("tco.parityOverhead", { tib: (cap.parityOverheadTib + cap.systemPartitionOverheadTib).toFixed(2) })}
-            </title>
+          <g
+            aria-label={t("tco.parityOverhead", {
+              tib: (cap.parityOverheadTib + cap.systemPartitionOverheadTib).toFixed(2),
+            })}
+          >
             <rect x={usableW + fsW} y={0} width={parityAndSysW} height={height} fill="var(--tco-ups)" />
           </g>
         )}
         {decimalGapW > 0 && (
-          <g>
-            <title>
-              {t("tco.rawTb", { tb: cap.rawTotalTb.toFixed(1) })} →{" "}
-              {t("tco.binaryTib", { tib: cap.rawTotalTib.toFixed(2) })}
-            </title>
+          <g
+            aria-label={`${t("tco.rawTb", { tb: cap.rawTotalTb.toFixed(1) })} -> ${t("tco.binaryTib", { tib: cap.rawTotalTib.toFixed(2) })}`}
+          >
             <rect
               x={usableW + fsW + parityAndSysW}
               y={0}

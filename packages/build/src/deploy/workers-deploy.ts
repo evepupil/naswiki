@@ -70,12 +70,19 @@ function defaultExecutor(input: WranglerRunInput): WranglerRunOutput {
 export function deployToCloudflareWorkers(options: WorkersDeployOptions): WorkersDeployResult {
   const repoRoot = resolve(options.repoRoot);
   const outDir = resolve(options.outDir ?? join(repoRoot, "apps", "site", "out"));
-  const workerName = options.workerName ?? "homenas-wiki";
+  const workerName = options.workerName ?? "homenaswiki";
   const dryRun = options.dryRun === true;
+  const defaultWranglerConfig = join(repoRoot, "wrangler.jsonc");
+  const resolvedWranglerConfig =
+    options.wranglerConfigPath !== undefined
+      ? resolve(options.wranglerConfigPath)
+      : existsSync(defaultWranglerConfig)
+        ? defaultWranglerConfig
+        : undefined;
 
   const args: string[] = ["exec", "wrangler", "deploy", "--assets", outDir, "--name", workerName];
-  if (options.wranglerConfigPath !== undefined) {
-    args.push("--config", resolve(options.wranglerConfigPath));
+  if (resolvedWranglerConfig !== undefined) {
+    args.push("--config", resolvedWranglerConfig);
   }
   if (options.environment !== undefined) {
     args.push("--env", options.environment);

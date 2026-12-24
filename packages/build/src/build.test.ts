@@ -509,11 +509,13 @@ describe("@homenas/build deploy wrappers (workers-deploy & indexnow)", () => {
     const dryDeploy = deployToCloudflareWorkers({
       repoRoot: REPO_ROOT,
       outDir,
-      workerName: "homenas-wiki",
+      workerName: "homenaswiki",
       dryRun: true,
     });
     expect(dryDeploy.ok).toBe(true);
     expect(dryDeploy.dryRun).toBe(true);
+    expect(dryDeploy.workerName).toBe("homenaswiki");
+    expect(dryDeploy.commandLine).toContain("wrangler.jsonc");
     expect(dryDeploy.assetCount).toBe(3);
 
     const changed = diffChangedIndexNowUrls(

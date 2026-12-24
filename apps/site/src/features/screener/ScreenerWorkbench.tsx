@@ -11,7 +11,7 @@ import {
   type ScreenerDimension,
 } from "@homenas/nas-core";
 import { AlertTriangle, Check, Copy, FileText, Link2, RotateCcw, ShieldCheck, X } from "lucide-react";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Badge, Button, Card, CardContent, StatusBadge } from "@/components/ui";
 import { cpuProfiles, nasM2Slots, nasModels } from "@/lib/catalog-data";
 import { createTranslator, getLocaleMeta, type Locale } from "@/lib/i18n";
@@ -39,6 +39,7 @@ const SERVER_SNAPSHOT: ScreenerStoreSnapshot = {
 
 let clientSnapshot: ScreenerStoreSnapshot = SERVER_SNAPSHOT;
 let isStoreInitialized = false;
+let lastObservedSearch: string | null = null;
 let urlSyncTimer: number | null = null;
 const storeListeners = new Set<() => void>();
 
@@ -69,9 +70,28 @@ function readSnapshotFromUrl(): ScreenerStoreSnapshot {
 function ensureClientSnapshot(): ScreenerStoreSnapshot {
   if (!isStoreInitialized && typeof window !== "undefined") {
     isStoreInitialized = true;
+    lastObservedSearch = window.location.search;
     clientSnapshot = readSnapshotFromUrl();
   }
   return clientSnapshot;
+}
+
+function syncScreenerFromCurrentUrl(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const currentSearch = window.location.search;
+  if (isStoreInitialized && lastObservedSearch === currentSearch) {
+    return;
+  }
+  if (urlSyncTimer !== null) {
+    window.clearTimeout(urlSyncTimer);
+    urlSyncTimer = null;
+  }
+  isStoreInitialized = true;
+  lastObservedSearch = currentSearch;
+  clientSnapshot = readSnapshotFromUrl();
+  notifyStoreListeners();
 }
 
 function scheduleUrlReplace(state: ScreenerConstraints): void {
@@ -87,6 +107,7 @@ function scheduleUrlReplace(state: ScreenerConstraints): void {
       const encoded = encodeScreenerState(state);
       const nextUrl = encoded.length > 0 ? `${window.location.pathname}?${encoded}` : window.location.pathname;
       window.history.replaceState(null, "", nextUrl);
+      lastObservedSearch = window.location.search;
     } catch {
       // Ignore History API rate-limit or security exceptions
     }
@@ -109,6 +130,7 @@ function subscribeScreenerStore(listener: () => void): () => void {
   storeListeners.add(listener);
   if (typeof window !== "undefined") {
     const handlePopState = (): void => {
+      lastObservedSearch = window.location.search;
       clientSnapshot = readSnapshotFromUrl();
       notifyStoreListeners();
     };
@@ -156,6 +178,10 @@ export function ScreenerWorkbench({ locale }: ScreenerWorkbenchProps) {
   const snapshot = useSyncExternalStore(subscribeScreenerStore, getClientSnapshot, getServerSnapshot);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<"idle" | "link" | "markdown" | "error">("idle");
+
+  useEffect(() => {
+    syncScreenerFromCurrentUrl();
+  }, []);
 
   const activeCurrency: CurrencyCode = snapshot.hasExplicitCurrency
     ? (snapshot.state.budgetCurrency ?? currency)

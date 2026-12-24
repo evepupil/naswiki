@@ -78,7 +78,7 @@ export function HomeView({ locale }: HomeViewProps) {
     { label: t("home.quickBay2"), href: localeHref(locale, "/nas/?bays=2") },
     { label: t("home.quickBay4"), href: localeHref(locale, "/nas/?bays=4") },
     { label: t("home.quickBay6Plus"), href: localeHref(locale, "/nas/?bays=6") },
-    { label: t("home.quickAllFlash"), href: localeHref(locale, "/nas/?bays=0") },
+    { label: t("home.quickAllFlash"), href: localeHref(locale, "/nas/?bays=all_flash") },
     { label: t("home.quick4k"), href: localeHref(locale, "/screener/?s4k=2") },
     { label: t("home.quickNoLock"), href: localeHref(locale, "/screener/?dl=om") },
     { label: t("home.quick10g"), href: localeHref(locale, "/screener/?net=10g") },

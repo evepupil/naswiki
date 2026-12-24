@@ -140,10 +140,7 @@ function PlanBarRow({ plan, planLabel, maxTotal, isWinner, locale, bcp47 }: Plan
           const showFull = width >= 135;
           const showAmountOnly = !showFull && width >= 62;
           return (
-            <g key={segment.key}>
-              <title>
-                {label}: {moneyText} ({segment.pct}%)
-              </title>
+            <g key={segment.key} aria-label={`${label}: ${moneyText} (${String(segment.pct)}%)`}>
               <rect x={x} y={0} width={width} height={barHeight} rx={2} fill={segment.cssVar} />
               {(showFull || showAmountOnly) && (
                 <text

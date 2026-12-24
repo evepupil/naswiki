@@ -194,6 +194,14 @@ export function parseTcoQueryString(search: string): ParsedTcoQueryResult {
   }
   if (shortB !== null && !normalized.has("b_nas")) {
     normalized.set("b_nas", shortB);
+  } else if (
+    shortA !== null &&
+    shortB === null &&
+    !normalized.has("b_nas") &&
+    shortA === DEFAULT_TCO_STATE.scenarioB.nasId
+  ) {
+    // Avoid Plan A === Plan B self-comparison when entering via /tco-calculator/?a=<defaultPlanB>
+    normalized.set("b_nas", DEFAULT_TCO_STATE.scenarioA.nasId);
   }
 
   const decoded = decodeTcoState(normalized);

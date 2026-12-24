@@ -65,6 +65,9 @@ function parseInitialBays(raw: string | null): BaysFilter {
   if (raw === "2" || raw === "4" || raw === "6" || raw === "8plus" || raw === "all_flash") {
     return raw;
   }
+  if (raw === "0") {
+    return "all_flash";
+  }
   if (raw === "6plus") {
     return "6";
   }

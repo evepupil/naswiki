@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers Static Assets configuration for HomeNASWiki
+  "name": "homenaswiki",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./apps/site/out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

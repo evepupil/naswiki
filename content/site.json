@@ -1,7 +1,7 @@
 {
   "siteName": "HomeNASWiki",
   "siteUrl": "https://homenaswiki.com",
-  "workerName": "homenas-wiki",
+  "workerName": "homenaswiki",
   "defaultLocale": "en",
   "locales": ["en", "de", "ja", "fr", "es", "zh"],
   "defaultCurrency": "USD",

@@ -11,7 +11,7 @@ import {
   type SynologyEcosystemDependency,
 } from "@homenas/nas-core";
 import { AlertTriangle, Check, FileText, Link2, ShieldCheck, X } from "lucide-react";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Button, Card, CardContent } from "@/components/ui";
 import { cpuProfiles, getNasModelById, nasM2Slots, nasModels } from "@/lib/catalog-data";
 import { createTranslator, getLocaleMeta, type Locale } from "@/lib/i18n";
@@ -64,6 +64,7 @@ const SERVER_SNAPSHOT: MigrationStoreSnapshot = {
 
 let clientSnapshot: MigrationStoreSnapshot = SERVER_SNAPSHOT;
 let isStoreInitialized = false;
+let lastObservedSearch: string | null = null;
 let urlSyncTimer: number | null = null;
 const storeListeners = new Set<() => void>();
 
@@ -158,9 +159,28 @@ function readSnapshotFromUrl(): MigrationStoreSnapshot {
 function ensureClientSnapshot(): MigrationStoreSnapshot {
   if (!isStoreInitialized && typeof window !== "undefined") {
     isStoreInitialized = true;
+    lastObservedSearch = window.location.search;
     clientSnapshot = readSnapshotFromUrl();
   }
   return clientSnapshot;
+}
+
+function syncMigrationFromCurrentUrl(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const currentSearch = window.location.search;
+  if (isStoreInitialized && lastObservedSearch === currentSearch) {
+    return;
+  }
+  if (urlSyncTimer !== null) {
+    window.clearTimeout(urlSyncTimer);
+    urlSyncTimer = null;
+  }
+  isStoreInitialized = true;
+  lastObservedSearch = currentSearch;
+  clientSnapshot = readSnapshotFromUrl();
+  notifyStoreListeners();
 }
 
 function scheduleUrlReplace(state: MigrationShareState): void {
@@ -176,6 +196,7 @@ function scheduleUrlReplace(state: MigrationShareState): void {
       const encoded = encodeMigrationState(state);
       const nextUrl = encoded.length > 0 ? `${window.location.pathname}?${encoded}` : window.location.pathname;
       window.history.replaceState(null, "", nextUrl);
+      lastObservedSearch = window.location.search;
     } catch {
       // Ignore History API exceptions
     }
@@ -198,6 +219,7 @@ function subscribeMigrationStore(listener: () => void): () => void {
   storeListeners.add(listener);
   if (typeof window !== "undefined") {
     const handlePopState = (): void => {
+      lastObservedSearch = window.location.search;
       clientSnapshot = readSnapshotFromUrl();
       notifyStoreListeners();
     };
@@ -245,6 +267,10 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
   const snapshot = useSyncExternalStore(subscribeMigrationStore, getClientSnapshot, getServerSnapshot);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<"idle" | "link" | "markdown" | "error">("idle");
+
+  useEffect(() => {
+    syncMigrationFromCurrentUrl();
+  }, []);
 
   const activeRegion: MarketRegion = snapshot.hasExplicitRegion ? snapshot.state.region : region;
   const effectiveState = useMemo<MigrationShareState>(
