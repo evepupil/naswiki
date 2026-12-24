@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & Next.js / Static export outputs
+.next/
+out/
+dist/
+/build/
+next-env.d.ts
+
+# Testing & Coverage
+coverage/
+artifacts/
+
+# Local env & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Workspace private data (SQLite master DB, raw inbox, backups, evidence snapshots)
+workspace-data/
+apps/site/src/data/
+apps/site/public/catalog-images/
+apps/site/public/data/
+apps/site/public/md/
+apps/site/public/llms.txt
+apps/site/public/llms-full.txt
+apps/site/public/sitemap.xml
+apps/site/public/robots.txt
+apps/site/public/_headers
+
+# Fleet & temporary scratch
+.fleet/
+*.tsbuildinfo
+
+# 增长记录在 GrowthPipe 的 sites/<域名>/，这里只是本机链接，不进仓库
+/growth
