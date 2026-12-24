@@ -1,0 +1,44 @@
+{
+  "siteName": "HomeNASWiki",
+  "siteUrl": "https://homenaswiki.com",
+  "workerName": "homenas-wiki",
+  "defaultLocale": "en",
+  "locales": ["en", "de", "ja", "fr", "es", "zh"],
+  "defaultCurrency": "USD",
+  "defaultRegion": "US",
+  "staleVerificationDays": 90,
+  "openDataLicenseCode": "MIT",
+  "openDataLicenseData": "CC-BY-4.0",
+  "electricityDefaults": {
+    "US": {
+      "currency": "USD",
+      "ratePerKwh": 0.17,
+      "offPeakRatePerKwh": 0.11,
+      "peakRatePerKwh": 0.24
+    },
+    "DE": {
+      "currency": "EUR",
+      "ratePerKwh": 0.38,
+      "offPeakRatePerKwh": 0.28,
+      "peakRatePerKwh": 0.44
+    },
+    "EU": {
+      "currency": "EUR",
+      "ratePerKwh": 0.26,
+      "offPeakRatePerKwh": 0.18,
+      "peakRatePerKwh": 0.32
+    },
+    "UK": {
+      "currency": "GBP",
+      "ratePerKwh": 0.28,
+      "offPeakRatePerKwh": 0.15,
+      "peakRatePerKwh": 0.34
+    },
+    "JP": {
+      "currency": "JPY",
+      "ratePerKwh": 35,
+      "offPeakRatePerKwh": 26,
+      "peakRatePerKwh": 42
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "batch_id": "seed-brands-v1",
+  "source_track": "seed",
+  "brands": [
+    {
+      "id": "synology",
+      "name": "Synology",
+      "country_code": "TW",
+      "default_os": "DSM",
+      "scrape_tier": "tier1_api",
+      "official_url": "https://www.synology.com",
+      "compat_api_url": "https://www.synology.cn/sitemap.xml",
+      "affiliate_program": "retailer_only",
+      "notes": "DSM 7.3 (2025-10-08) reopened 3.5/2.5 SATA bays on 2025+ Plus models while keeping M.2 NVMe pools HCL-locked.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "ugreen",
+      "name": "UGREEN",
+      "country_code": "CN",
+      "default_os": "UGOS Pro",
+      "scrape_tier": "tier2_html",
+      "official_url": "https://nas.ugreen.com",
+      "compat_api_url": "https://www.ugnas.com/sitemap.xml",
+      "affiliate_program": "ugreen_awin",
+      "notes": "NASync DXP series supports third-party OS installation (TrueNAS / Unraid) with no drive lock.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "terramaster",
+      "name": "TerraMaster",
+      "country_code": "CN",
+      "default_os": "TOS",
+      "scrape_tier": "tier1_api",
+      "official_url": "https://www.terra-master.com",
+      "compat_api_url": "https://shop.terra-master.com/products.json?limit=250",
+      "affiliate_program": "terramaster_goaffpro",
+      "notes": "Open drive policy and third-party OS bootable; watch single-slot RAM designs on specific models like F4-424 Pro.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "qnap",
+      "name": "QNAP",
+      "country_code": "TW",
+      "default_os": "QTS / QuTS hero",
+      "scrape_tier": "tier1_api",
+      "official_url": "https://www.qnap.com",
+      "compat_api_url": "https://www.qnap.com/api/v1/compatibility/index.json",
+      "affiliate_program": "retailer_only",
+      "notes": "Publishes open compatibility JSON index and detailed hardware spec tables.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "asustor",
+      "name": "ASUSTOR",
+      "country_code": "TW",
+      "default_os": "ADM",
+      "scrape_tier": "tier2_html",
+      "official_url": "https://www.asustor.com",
+      "compat_api_url": null,
+      "affiliate_program": "retailer_only",
+      "notes": "Open SATA and M.2 compatibility across Lockerstor and Nimbustor lines.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "truenas",
+      "name": "TrueNAS (iXsystems)",
+      "country_code": "US",
+      "default_os": "TrueNAS SCALE",
+      "scrape_tier": "tier1_api",
+      "official_url": "https://www.truenas.com",
+      "compat_api_url": "https://www.truenas.com/wp-json/wp/v2/product",
+      "affiliate_program": "retailer_only",
+      "notes": "ZFS-first turnkey appliances with ECC memory support.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "buffalo",
+      "name": "Buffalo",
+      "country_code": "JP",
+      "default_os": "LinkStation / TeraStation OS",
+      "scrape_tier": "tier1_api",
+      "official_url": "https://www.buffalotech.com",
+      "compat_api_url": null,
+      "affiliate_program": "retailer_only",
+      "notes": "Strong Japan presence with TAA-compliant TeraStation lines.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "aoostar",
+      "name": "Aoostar",
+      "country_code": "CN",
+      "default_os": "Open / Barebone",
+      "scrape_tier": "tier1_api",
+      "official_url": "https://aoostar.com",
+      "compat_api_url": "https://aoostar.com/products.json?limit=250",
+      "affiliate_program": "aoostar_direct",
+      "notes": "Barebone x86 NAS chassis popular for TrueNAS SCALE and Unraid builds.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "ubiquiti",
+      "name": "Ubiquiti",
+      "country_code": "US",
+      "default_os": "UniFi Drive",
+      "scrape_tier": "tier2_html",
+      "official_url": "https://store.ui.com",
+      "compat_api_url": null,
+      "affiliate_program": "retailer_only",
+      "notes": "UNAS rackmount and desktop appliances integrated with UniFi ecosystem.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "zimaspace",
+      "name": "ZimaSpace",
+      "country_code": "CN",
+      "default_os": "ZimaOS",
+      "scrape_tier": "tier2_html",
+      "official_url": "https://www.zimaspace.com",
+      "compat_api_url": null,
+      "affiliate_program": "zimaspace_awin",
+      "notes": "Maker-focused open hardware NAS devices (ZimaCube / ZimaBoard).",
+      "verified_date": "2026-12-24"
+    }
+  ]
+}
