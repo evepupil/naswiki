@@ -2,10 +2,12 @@
 
 import { formatCurrency } from "@homenas/catalog";
 import type { TcoComparisonResult, TcoPlanResult } from "@homenas/nas-core";
-import { Award, Zap } from "lucide-react";
+import { Award } from "lucide-react";
+import { ProductTile } from "@/components/catalog";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, StatusBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 
 export interface StackedTcoBarSvgProps {
   readonly comparison: TcoComparisonResult;
@@ -42,12 +44,13 @@ interface PlanBarRowProps {
   readonly plan: TcoPlanResult;
   readonly planLabel: string;
   readonly maxTotal: number;
+  readonly savingsDelta: number;
   readonly isWinner: boolean;
   readonly locale: Locale;
   readonly bcp47: string;
 }
 
-function PlanBarRow({ plan, planLabel, maxTotal, isWinner, locale, bcp47 }: PlanBarRowProps) {
+function PlanBarRow({ plan, planLabel, maxTotal, savingsDelta, isWinner, locale, bcp47 }: PlanBarRowProps) {
   const t = createTranslator(locale);
   const segments = buildSegments(plan);
   const visibleSegments = segments.filter((s) => s.amount > 0);
@@ -56,7 +59,7 @@ function PlanBarRow({ plan, planLabel, maxTotal, isWinner, locale, bcp47 }: Plan
   const gap = 2;
 
   const scaleRatio = maxTotal > 0 ? Math.min(1, plan.costs.total3yrTco / maxTotal) : 0;
-  const planBarWidth = Math.max(visibleSegments.length > 0 ? 40 : 0, scaleRatio * totalWidth);
+  const planBarWidth = Math.max(visibleSegments.length > 0 ? 48 : 0, scaleRatio * totalWidth);
   const totalGap = Math.max(0, visibleSegments.length - 1) * gap;
   const drawableWidth = Math.max(0, planBarWidth - totalGap);
 
@@ -103,18 +106,34 @@ function PlanBarRow({ plan, planLabel, maxTotal, isWinner, locale, bcp47 }: Plan
     cursorX += segW + gap;
   }
 
+  const barEndX = Math.max(0, cursorX - gap);
+  const trailingSpace = totalWidth - barEndX;
+  const showSavingsCallout = isWinner && savingsDelta > 0 && trailingSpace >= 72;
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Badge variant={isWinner ? "safe" : "neutral"} className="shrink-0">
-            {planLabel}
-          </Badge>
-          <span className="truncate text-[15px] leading-[22px] font-semibold text-foreground">{plan.nasName}</span>
-          <span className="spec-mono text-xs text-muted-foreground">
-            {plan.capacity.driveCount}× {plan.hddModelCode} · {plan.capacity.usableTib.toFixed(1)} TiB ·{" "}
-            {plan.power.averageWatts.toFixed(1)}W
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <ProductTile
+            image={getNasImage(plan.nasId)}
+            alt={plan.nasName}
+            fit="contain"
+            sizes="36px"
+            fallbackKind="nas"
+            className="size-9 shrink-0 rounded-lg border border-border/80"
+          />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={isWinner ? "safe" : "neutral"} className="shrink-0">
+                {planLabel}
+              </Badge>
+              <span className="truncate text-[15px] leading-[22px] font-semibold text-foreground">{plan.nasName}</span>
+            </div>
+            <span className="spec-mono text-xs text-muted-foreground">
+              {plan.capacity.driveCount}× {plan.hddModelCode} · {plan.capacity.usableTib.toFixed(1)} TiB ·{" "}
+              {plan.power.averageWatts.toFixed(1)}W
+            </span>
+          </div>
         </div>
 
         <div className="flex items-baseline gap-3 text-right">
@@ -127,21 +146,21 @@ function PlanBarRow({ plan, planLabel, maxTotal, isWinner, locale, bcp47 }: Plan
         </div>
       </div>
 
+      {/* Left-aligned proportional stacked bar — zero empty gray background track */}
       <svg
         viewBox={`0 0 ${String(totalWidth)} ${String(barHeight)}`}
         className="h-9 w-full overflow-visible"
         role="img"
         aria-label={ariaSummary}
       >
-        <rect x={0} y={0} width={totalWidth} height={barHeight} rx={4} fill="var(--secondary)" />
         {laidOut.map(({ segment, x, width, label }) => {
           const moneyText = fmtWhole(segment.amount);
           const fullInline = `${label}: ${moneyText}`;
-          const showFull = width >= 135;
-          const showAmountOnly = !showFull && width >= 62;
+          const showFull = width >= 145;
+          const showAmountOnly = !showFull && width >= 72;
           return (
             <g key={segment.key} aria-label={`${label}: ${moneyText} (${String(segment.pct)}%)`}>
-              <rect x={x} y={0} width={width} height={barHeight} rx={2} fill={segment.cssVar} />
+              <rect x={x} y={0} width={width} height={barHeight} rx={3} fill={segment.cssVar} />
               {(showFull || showAmountOnly) && (
                 <text
                   x={x + width / 2}
@@ -159,6 +178,21 @@ function PlanBarRow({ plan, planLabel, maxTotal, isWinner, locale, bcp47 }: Plan
             </g>
           );
         })}
+
+        {showSavingsCallout && (
+          <text
+            x={barEndX + 10}
+            y={barHeight / 2 + 1}
+            textAnchor="start"
+            dominantBaseline="central"
+            fill="var(--safe-fg)"
+            fontSize={12}
+            fontWeight={700}
+            className="spec-mono pointer-events-none select-none"
+          >
+            −{fmtWhole(savingsDelta)}
+          </text>
+        )}
       </svg>
     </div>
   );
@@ -221,6 +255,7 @@ export function StackedTcoBarSvg({ comparison, locale, className }: StackedTcoBa
           plan={planA}
           planLabel={t("tco.planA")}
           maxTotal={maxTotal}
+          savingsDelta={comparison.winnerByTotalTco === "A" ? comparison.totalSavingsAmount : 0}
           isWinner={comparison.winnerByTotalTco === "A"}
           locale={locale}
           bcp47={bcp47}
@@ -230,6 +265,7 @@ export function StackedTcoBarSvg({ comparison, locale, className }: StackedTcoBa
           plan={planB}
           planLabel={t("tco.planB")}
           maxTotal={maxTotal}
+          savingsDelta={comparison.winnerByTotalTco === "B" ? comparison.totalSavingsAmount : 0}
           isWinner={comparison.winnerByTotalTco === "B"}
           locale={locale}
           bcp47={bcp47}
@@ -245,7 +281,7 @@ export function StackedTcoBarSvg({ comparison, locale, className }: StackedTcoBa
               <div
                 key={segA.key}
                 className={cn(
-                  "flex flex-col gap-1 rounded-[var(--radius-md)] border border-border bg-background/60 p-2.5",
+                  "flex flex-col gap-1 rounded-[var(--radius-md)] border border-border bg-background/60 p-2",
                   isPower && "border-caution-accent/50 bg-caution-bg/30",
                 )}
               >
@@ -256,7 +292,6 @@ export function StackedTcoBarSvg({ comparison, locale, className }: StackedTcoBa
                     aria-hidden="true"
                   />
                   <span className="truncate">{label}</span>
-                  {isPower && <Zap className="ml-auto h-3 w-3 shrink-0 text-caution-fg" aria-hidden="true" />}
                 </div>
                 <div className="spec-mono flex items-center justify-between text-[11px] leading-[14px] text-muted-foreground">
                   <span>A</span>

@@ -4,6 +4,7 @@ import { formatCurrency, type CurrencyCode } from "@homenas/catalog";
 import type { MigrationAnalysisResult, MigrationCandidateCard } from "@homenas/nas-core";
 import { AlertTriangle, ArrowRight, Calculator, Clock, ExternalLink, HardDrive, XCircle } from "lucide-react";
 import Link from "next/link";
+import { ProductTile, formatDriveLockStatus, formatRamType } from "@/components/catalog";
 import {
   Badge,
   buttonVariants,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import { getConfidenceLabel, getTrafficStatusLabel } from "../screener/screener-copy";
 import { getDependencyLabel, getMigrationExtraCopy } from "./migration-copy";
 
@@ -28,7 +30,7 @@ export interface MigrationScorecardProps {
 function formatMoney(amount: number, currency: CurrencyCode, bcp47: string): string {
   return formatCurrency(amount, currency, {
     locale: bcp47,
-    maximumFractionDigits: currency === "JPY" ? 0 : 0,
+    maximumFractionDigits: 0,
   });
 }
 
@@ -66,19 +68,15 @@ function CandidateScoreCard({
   return (
     <Card
       variant="interactive"
-      className={cn(
-        "flex flex-col justify-between",
-        card.reverseDowngradeDanger && "border-danger-accent/70",
-        card.isSameBrand && !card.reverseDowngradeDanger && "border-brand/40",
-      )}
+      className={cn("flex flex-col justify-between", card.reverseDowngradeDanger && "border-danger-accent/70")}
     >
-      <CardHeader className="pb-3">
+      <CardHeader className="gap-3 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant={card.isSameBrand ? "brand" : "neutral"}>
             {card.isSameBrand ? t("migration.stayColumn") : t("migration.switchColumn")}
           </Badge>
           <div className="flex items-center gap-1.5">
-            <span className="spec-mono text-xs font-semibold text-muted-foreground">
+            <span className="spec-mono text-xs font-medium text-muted-foreground">
               {t("migration.scoreLabel")} {card.score.toFixed(0)}
             </span>
             <StatusBadge
@@ -89,18 +87,33 @@ function CandidateScoreCard({
           </div>
         </div>
 
-        <CardTitle className="mt-2 text-[17px] leading-6">
-          <Link href={detailHref} className="hover:text-brand hover:underline">
-            {targetNas.full_name}
+        {/* Target NAS real chassis thumbnail + title & key specs */}
+        <div className="flex items-start gap-3">
+          <Link href={detailHref} className="shrink-0">
+            <ProductTile
+              image={getNasImage(targetNas.id)}
+              alt={targetNas.full_name}
+              fit="contain"
+              sizes="56px"
+              fallbackKind="nas"
+              className="size-14 rounded-xl border border-border/70"
+            />
           </Link>
-        </CardTitle>
-
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-          <span>{targetCpu.name}</span>
-          <span>·</span>
-          <span className="spec-mono">
-            {targetNas.bays_35_sata}-Bay · {targetNas.max_native_lan_gbps}GbE · {targetNas.os_name}
-          </span>
+          <div className="min-w-0 flex-1">
+            <CardTitle className="text-[16px] leading-6">
+              <Link href={detailHref} className="hover:text-brand hover:underline">
+                {targetNas.full_name}
+              </Link>
+            </CardTitle>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+              <span>{targetCpu.name}</span>
+              <span>·</span>
+              <span className="spec-mono">
+                {targetNas.bays_35_sata > 0 ? `${String(targetNas.bays_35_sata)}-Bay` : "All-Flash"} ·{" "}
+                {targetNas.max_native_lan_gbps}GbE · {targetNas.os_name}
+              </span>
+            </div>
+          </div>
         </div>
       </CardHeader>
 
@@ -211,7 +224,7 @@ function CandidateScoreCard({
               )}
               <StatusBadge
                 status={driveLock.overallStatus}
-                label={getTrafficStatusLabel(locale, driveLock.overallStatus)}
+                label={`${formatDriveLockStatus(driveLock.sata.policy)} / ${formatDriveLockStatus(driveLock.m2.policy)}`}
               />
               <SourceCitationPopover
                 sourceUrl={driveLock.sourceUrl}
@@ -232,7 +245,7 @@ function CandidateScoreCard({
               href={driveLock.m2.scriptUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground underline decoration-border underline-offset-2 hover:text-brand"
             >
               <span>007revad M.2 unlock script</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -241,7 +254,7 @@ function CandidateScoreCard({
 
           <div className="flex items-center justify-between gap-2 border-t border-border pt-1.5 text-[11px] text-muted-foreground">
             <span>
-              RAM ({ramComparison.target.slotsTotal} {extra.slotsShort})
+              RAM ({ramComparison.target.slotsTotal} {extra.slotsShort} · {formatRamType(targetNas.ram_type)})
             </span>
             <span className="spec-mono text-foreground">
               {ramComparison.target.officialMaxGb}GB / {ramComm}GB
@@ -288,13 +301,13 @@ function CandidateScoreCard({
       </CardContent>
 
       <CardFooter className="flex flex-wrap gap-2 pt-3">
-        <Link href={detailHref} className={cn(buttonVariants({ variant: "outline", size: "xs" }), "flex-1")}>
-          {t("screener.actionViewSpecs")}
-          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        <Link href={detailHref} className={cn(buttonVariants({ variant: "outline", size: "xs" }), "h-8 flex-1")}>
+          <span>{t("screener.actionViewSpecs")}</span>
+          <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
         </Link>
-        <Link href={tcoHref} className={cn(buttonVariants({ variant: "brand", size: "xs" }), "flex-1")}>
-          <Calculator className="h-3 w-3" aria-hidden="true" />
-          {t("screener.actionSendToTco")}
+        <Link href={tcoHref} className={cn(buttonVariants({ variant: "brand", size: "xs" }), "h-8 flex-1")}>
+          <Calculator className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <span>{t("screener.actionSendToTco")}</span>
         </Link>
       </CardFooter>
     </Card>
@@ -321,7 +334,10 @@ export function MigrationScorecard({ locale, analysis }: MigrationScorecardProps
 
   return (
     <section aria-labelledby="migration-scorecard-heading" className="flex flex-col gap-4">
-      <h2 id="migration-scorecard-heading" className="text-[18px] leading-6 font-semibold text-foreground">
+      <h2
+        id="migration-scorecard-heading"
+        className="text-[18px] leading-6 font-semibold tracking-tight text-foreground"
+      >
         {t("migration.scorecardHeading")}
       </h2>
 

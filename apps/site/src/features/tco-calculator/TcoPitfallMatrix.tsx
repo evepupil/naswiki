@@ -3,6 +3,7 @@
 import type { NasModel } from "@homenas/catalog";
 import type { DriveLockEvalResult, TcoPlanResult, TranscodeGradeResult } from "@homenas/nas-core";
 import Link from "next/link";
+import { ProductTile, formatFilesystem } from "@/components/catalog";
 import {
   Badge,
   Card,
@@ -20,6 +21,7 @@ import {
   TableRow,
 } from "@/components/ui";
 import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import type { EvaluatedTcoWorkbench } from "./tco-workbench-helpers";
 
 export interface TcoPitfallMatrixProps {
@@ -31,6 +33,31 @@ function formatLanPorts(nas: NasModel): string {
   return nas.lan_ports
     .map((p) => `${String(p.count)}× ${String(p.speed_gbps)}GbE${p.connector === "sfp_plus" ? " SFP+" : ""}`)
     .join(" + ");
+}
+
+function formatRaidLabel(mode: string): string {
+  switch (mode.toUpperCase()) {
+    case "SHR1":
+      return "SHR-1";
+    case "SHR2":
+      return "SHR-2";
+    case "RAID1":
+      return "RAID 1";
+    case "RAID5":
+      return "RAID 5";
+    case "RAID6":
+      return "RAID 6";
+    case "RAID10":
+      return "RAID 10";
+    case "ZFS_RAIDZ1":
+    case "RAIDZ1":
+      return "ZFS RAIDZ1";
+    case "ZFS_RAIDZ2":
+    case "RAIDZ2":
+      return "ZFS RAIDZ2";
+    default:
+      return mode.replaceAll("_", " ");
+  }
 }
 
 function formatExpansionLabel(nas: NasModel, t: ReturnType<typeof createTranslator>): string {
@@ -124,7 +151,7 @@ function renderCapacityCell(plan: TcoPlanResult) {
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="spec-mono font-semibold text-foreground">{cap.usableTib.toFixed(2)} TiB</span>
       <span className="spec-mono text-xs text-muted-foreground">
-        ({cap.rawTotalTb.toFixed(0)} TB {cap.raidMode} · {cap.filesystemProfile})
+        ({cap.rawTotalTb.toFixed(0)} TB {formatRaidLabel(cap.raidMode)} · {formatFilesystem(cap.filesystemProfile)})
       </span>
       <StatusBadge
         status={cap.smrDanger !== null ? "danger" : "safe"}
@@ -165,17 +192,37 @@ export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
               <TableHead className="min-w-[220px]">
                 <Link
                   href={localeHref(locale, `/nas/${nasA.id}/`)}
-                  className="font-semibold text-foreground hover:text-brand hover:underline"
+                  className="inline-flex items-center gap-2 font-semibold text-foreground hover:text-brand hover:underline"
                 >
-                  {t("tco.planA")} · {nasA.full_name}
+                  <ProductTile
+                    image={getNasImage(nasA.id)}
+                    alt=""
+                    fit="contain"
+                    sizes="28px"
+                    fallbackKind="nas"
+                    className="size-7 shrink-0 rounded-md border border-border/70"
+                  />
+                  <span>
+                    {t("tco.planA")} · {nasA.full_name}
+                  </span>
                 </Link>
               </TableHead>
               <TableHead className="min-w-[220px]">
                 <Link
                   href={localeHref(locale, `/nas/${nasB.id}/`)}
-                  className="font-semibold text-foreground hover:text-brand hover:underline"
+                  className="inline-flex items-center gap-2 font-semibold text-foreground hover:text-brand hover:underline"
                 >
-                  {t("tco.planB")} · {nasB.full_name}
+                  <ProductTile
+                    image={getNasImage(nasB.id)}
+                    alt=""
+                    fit="contain"
+                    sizes="28px"
+                    fallbackKind="nas"
+                    className="size-7 shrink-0 rounded-md border border-border/70"
+                  />
+                  <span>
+                    {t("tco.planB")} · {nasB.full_name}
+                  </span>
                 </Link>
               </TableHead>
             </TableRow>

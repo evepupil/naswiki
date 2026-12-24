@@ -5,6 +5,7 @@ import type { ScreenerModelEvaluation } from "@homenas/nas-core";
 import { Calculator, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ProductTile } from "@/components/catalog";
 import {
   Badge,
   buttonVariants,
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import { getConfidenceLabel, getScreenerExtraCopy, getTrafficStatusLabel } from "./screener-copy";
 
 export interface ScreenerMatrixTableProps {
@@ -46,13 +48,14 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
   return (
     <section aria-labelledby="screener-matrix-heading" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 id="screener-matrix-heading" className="text-[18px] leading-6 font-semibold text-foreground">
+        <div className="flex items-baseline gap-2">
+          <h2
+            id="screener-matrix-heading"
+            className="text-[18px] leading-6 font-semibold tracking-tight text-foreground"
+          >
             {t("screener.matrixHeading")}
           </h2>
-          <Badge variant="neutral" className="spec-mono">
-            {rows.length}
-          </Badge>
+          <span className="spec-mono text-xs text-muted-foreground">({rows.length})</span>
         </div>
 
         {recommended.length > 0 && (
@@ -73,7 +76,7 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
       <Table stickyFirstCol>
         <TableHeader>
           <TableRow>
-            <TableHead className="min-w-[180px]">{t("screener.colModel")}</TableHead>
+            <TableHead className="min-w-[230px]">{t("screener.colModel")}</TableHead>
             <TableHead className="min-w-[170px]">{t("screener.colTranscode")}</TableHead>
             <TableHead className="min-w-[210px]">
               {t("screener.colSataLock")} / {t("screener.colM2Lock")}
@@ -120,22 +123,32 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
 
             return (
               <TableRow key={nas.id}>
-                {/* Sticky Model Column */}
+                {/* Sticky Model Column with 44px real product thumbnail */}
                 <TableCell className="align-top">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex items-start gap-2.5">
+                    <Link href={detailHref} className="shrink-0">
+                      <ProductTile
+                        image={getNasImage(nas.id)}
+                        alt={nas.full_name}
+                        fit="contain"
+                        sizes="44px"
+                        fallbackKind="nas"
+                        className="size-11 rounded-lg border border-border/70"
+                      />
+                    </Link>
+                    <div className="flex min-w-0 flex-col gap-0.5">
                       <Link
                         href={detailHref}
                         className="break-long-word font-semibold text-foreground hover:text-brand hover:underline"
                       >
                         {nas.full_name}
                       </Link>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                      <span className="truncate">{cpu.name}</span>
-                      <span className="spec-mono">
-                        · {nas.bays_35_sata + nas.bays_25_dedicated}B · {extra.scoreBadge} {item.score.toFixed(0)}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+                        <span className="truncate">{cpu.name}</span>
+                        <span className="spec-mono">
+                          · {nas.bays_35_sata + nas.bays_25_dedicated}B · {extra.scoreBadge} {item.score.toFixed(0)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </TableCell>
@@ -208,7 +221,7 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                           href={driveLock.m2.scriptUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-brand hover:underline"
+                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-foreground underline decoration-border underline-offset-2 hover:text-brand"
                         >
                           <span>{extra.scriptUnlockTag}</span>
                           <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
@@ -241,12 +254,8 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                     <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
                       <span className="spec-mono">
                         {nas.ram_slots_total} {extra.slotsShort} · {nas.ram_stock_gb}GB stock
+                        {nas.ram_ecc_supported ? ` · ${extra.eccTag}` : ""}
                       </span>
-                      {nas.ram_ecc_supported && (
-                        <Badge variant="confidence" className="px-1.5 py-0 text-[10px]">
-                          {extra.eccTag}
-                        </Badge>
-                      )}
                     </div>
                   </div>
                 </TableCell>

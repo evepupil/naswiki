@@ -2,7 +2,7 @@
 
 import { ELECTRICITY_PRESETS } from "@homenas/catalog";
 import { encodeTcoState, exportTcoMarkdown, type TcoShareState } from "@homenas/nas-core";
-import { Check, Download, FileCode2, Link2, ShieldCheck } from "lucide-react";
+import { Check, Download, FileCode2, Link2 } from "lucide-react";
 import { useState } from "react";
 import { exportTcoCardPng } from "@/components/charts";
 import { Button, Card } from "@/components/ui";
@@ -106,54 +106,41 @@ export function TcoActionBar({ locale, state, evaluated }: TcoActionBarProps) {
 
   return (
     <Card variant="panel" className="px-5 py-4">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-safe-fg" aria-hidden="true" />
-          <span>{t("shell.cleanToolNotice")}</span>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" size="md" error={linkStatus === "error"} onClick={() => void handleCopyLink()}>
+          {linkStatus === "copied" ? (
+            <Check className="h-4 w-4 text-safe-fg" aria-hidden="true" />
+          ) : (
+            <Link2 className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>
+            {linkStatus === "copied"
+              ? t("shell.copied")
+              : linkStatus === "error"
+                ? t("shell.copyFailed")
+                : t("tco.copyLink")}
+          </span>
+        </Button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="md" error={linkStatus === "error"} onClick={() => void handleCopyLink()}>
-            {linkStatus === "copied" ? (
-              <Check className="h-4 w-4 text-safe-fg" aria-hidden="true" />
-            ) : (
-              <Link2 className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span>
-              {linkStatus === "copied"
-                ? t("shell.copied")
-                : linkStatus === "error"
-                  ? t("shell.copyFailed")
-                  : t("tco.copyLink")}
-            </span>
-          </Button>
+        <Button variant="outline" size="md" error={mdStatus === "error"} onClick={() => void handleCopyMarkdown()}>
+          {mdStatus === "copied" ? (
+            <Check className="h-4 w-4 text-safe-fg" aria-hidden="true" />
+          ) : (
+            <FileCode2 className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>
+            {mdStatus === "copied"
+              ? t("shell.copied")
+              : mdStatus === "error"
+                ? t("shell.copyFailed")
+                : t("tco.copyMarkdown")}
+          </span>
+        </Button>
 
-          <Button variant="outline" size="md" error={mdStatus === "error"} onClick={() => void handleCopyMarkdown()}>
-            {mdStatus === "copied" ? (
-              <Check className="h-4 w-4 text-safe-fg" aria-hidden="true" />
-            ) : (
-              <FileCode2 className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span>
-              {mdStatus === "copied"
-                ? t("shell.copied")
-                : mdStatus === "error"
-                  ? t("shell.copyFailed")
-                  : t("tco.copyMarkdown")}
-            </span>
-          </Button>
-
-          <Button
-            variant="brand"
-            size="md"
-            loading={pngLoading}
-            error={pngError}
-            onClick={() => void handleExportPng()}
-          >
-            {!pngLoading && <Download className="h-4 w-4" aria-hidden="true" />}
-            <span>{pngLoading ? t("tco.exportingPng") : t("tco.exportPng")}</span>
-          </Button>
-        </div>
+        <Button variant="brand" size="md" loading={pngLoading} error={pngError} onClick={() => void handleExportPng()}>
+          {!pngLoading && <Download className="h-4 w-4" aria-hidden="true" />}
+          <span>{pngLoading ? t("tco.exportingPng") : t("tco.exportPng")}</span>
+        </Button>
       </div>
 
       {pngError && (

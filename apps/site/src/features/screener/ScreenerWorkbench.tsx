@@ -10,7 +10,7 @@ import {
   type ScreenerConstraints,
   type ScreenerDimension,
 } from "@homenas/nas-core";
-import { AlertTriangle, Check, Copy, FileText, Link2, RotateCcw, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, FileText, Link2, RotateCcw, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Badge, Button, Card, CardContent, StatusBadge } from "@/components/ui";
 import { cpuProfiles, nasM2Slots, nasModels } from "@/lib/catalog-data";
@@ -308,7 +308,7 @@ export function ScreenerWorkbench({ locale }: ScreenerWorkbenchProps) {
 
         {/* Right Live Results Area */}
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          {/* Summary & Clean Share Strip */}
+          {/* Concise Summary & Share Bar */}
           <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -317,10 +317,6 @@ export function ScreenerWorkbench({ locale }: ScreenerWorkbenchProps) {
                   label={t("screener.matchCount", { count: result.recommended.length })}
                 />
                 <Badge variant="neutral">{t("screener.excludedCount", { count: result.excludedModels.length })}</Badge>
-                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <ShieldCheck className="h-3.5 w-3.5 text-safe-accent" aria-hidden="true" />
-                  <span>{t("shell.cleanToolNotice")}</span>
-                </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

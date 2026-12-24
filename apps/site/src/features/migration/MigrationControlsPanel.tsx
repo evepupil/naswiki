@@ -7,9 +7,11 @@ import {
   type SynologyEcosystemDependency,
 } from "@homenas/nas-core";
 import { Check, Cpu, HardDrive, Plus, RotateCcw, Server, X } from "lucide-react";
+import { ProductTile, formatRamType } from "@/components/catalog";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Select, Slider, Switch } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import { getDependencyLabel, getMigrationExtraCopy } from "./migration-copy";
 
 export interface MigrationControlsPanelProps {
@@ -68,7 +70,7 @@ export function MigrationControlsPanel({
     >
       <CardHeader className="flex-row items-center justify-between border-b border-border pb-3.5">
         <div className="flex items-center gap-2">
-          <Server className="h-4 w-4 text-brand" aria-hidden="true" />
+          <Server className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <CardTitle className="text-[16px] leading-6">{t("migration.legacyHeading")}</CardTitle>
         </div>
         <Button variant="ghost" size="xs" onClick={onReset}>
@@ -79,7 +81,7 @@ export function MigrationControlsPanel({
 
       <CardContent className="flex flex-col gap-5 pt-4">
         {/* 1. Current Synology Legacy Model */}
-        <section className="flex flex-col gap-2">
+        <section className="flex flex-col gap-2.5">
           <label
             htmlFor="migration-source-nas"
             className="text-xs font-semibold tracking-wide text-foreground uppercase"
@@ -98,26 +100,34 @@ export function MigrationControlsPanel({
             ))}
           </Select>
 
-          {/* Compact Baseline Spec Pill Strip */}
-          <div className="rounded-[var(--radius-card)] border border-border bg-background/80 p-2.5 text-xs">
-            <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-              <span>{extra.baselineSpecLabel}</span>
-              <Badge variant={sourceCpu.has_igpu ? "safe" : "neutral"} className="px-1.5 py-0 text-[10px]">
-                {sourceCpu.has_igpu ? extra.hasIgpuLabel : extra.noIgpuLabel}
-              </Badge>
-            </div>
-            <div className="flex flex-col gap-1 text-[11px] text-foreground">
-              <div className="flex items-center gap-1.5">
+          {/* Baseline Spec Card with Real Legacy Chassis Thumbnail */}
+          <div className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-border bg-background/80 p-2.5 text-xs">
+            <ProductTile
+              image={getNasImage(sourceNas.id)}
+              alt={sourceNas.full_name}
+              fit="contain"
+              sizes="48px"
+              fallbackKind="nas"
+              className="size-12 shrink-0 rounded-lg border border-border/70"
+            />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex items-center justify-between gap-1 text-[11px] font-medium text-muted-foreground">
+                <span className="truncate">{extra.baselineSpecLabel}</span>
+                <Badge variant={sourceCpu.has_igpu ? "safe" : "neutral"} className="shrink-0 px-1.5 py-0 text-[10px]">
+                  {sourceCpu.has_igpu ? extra.hasIgpuLabel : extra.noIgpuLabel}
+                </Badge>
+              </div>
+              <div className="flex items-center gap-1 text-[11px] text-foreground">
                 <Cpu className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="truncate">{sourceCpu.name}</span>
               </div>
-              <div className="spec-mono flex flex-wrap items-center gap-x-2 gap-y-0.5 text-muted-foreground">
+              <div className="spec-mono flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <HardDrive className="h-3 w-3" aria-hidden="true" />
                   {sourceNas.bays_35_sata}-Bay
                 </span>
                 <span>
-                  RAM {sourceNas.ram_official_max_gb}GB / {sourceCommRam}GB
+                  {sourceNas.ram_official_max_gb}/{sourceCommRam}GB {formatRamType(sourceNas.ram_type)}
                 </span>
                 <span>{sourceNas.max_native_lan_gbps}GbE</span>
               </div>
@@ -144,8 +154,8 @@ export function MigrationControlsPanel({
                     "break-long-word flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs leading-4 transition-colors duration-150",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     checked
-                      ? "border-brand bg-brand/10 font-semibold text-brand"
-                      : "border-input bg-card font-medium text-foreground hover:border-brand",
+                      ? "border-brand bg-brand/8 font-semibold text-foreground"
+                      : "border-input bg-card font-medium text-foreground hover:border-foreground/40",
                   )}
                 >
                   <span
@@ -173,7 +183,7 @@ export function MigrationControlsPanel({
               <label htmlFor="migration-data-tb" className="font-semibold text-foreground">
                 {t("migration.dataVolumeLabel")}
               </label>
-              <span className="spec-mono font-bold text-brand">{state.existingDataTb} TB</span>
+              <span className="spec-mono font-bold text-foreground">{state.existingDataTb} TB</span>
             </div>
             <Slider
               id="migration-data-tb"
@@ -252,7 +262,7 @@ export function MigrationControlsPanel({
                 return (
                   <span
                     key={id}
-                    className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-brand/40 bg-brand/10 px-2.5 py-1 text-xs font-medium text-brand"
+                    className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground"
                   >
                     <span className="max-w-[180px] truncate">{nas.full_name}</span>
                     {activeCrossBrandIds.length > 1 && (
@@ -260,7 +270,7 @@ export function MigrationControlsPanel({
                         type="button"
                         aria-label={`Remove ${nas.full_name}`}
                         onClick={() => onRemoveCrossBrandTarget(id)}
-                        className="rounded-full p-0.5 hover:bg-brand/20"
+                        className="rounded-full p-0.5 text-muted-foreground hover:bg-border/60 hover:text-foreground"
                       >
                         <X className="h-3 w-3" aria-hidden="true" />
                       </button>

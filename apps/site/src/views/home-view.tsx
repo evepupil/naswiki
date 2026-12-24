@@ -1,470 +1,488 @@
-import {
-  ArrowRight,
-  ArrowRightLeft,
-  BarChart3,
-  BookOpen,
-  Cpu,
-  Database,
-  HardDrive,
-  Scale,
-  ShieldCheck,
-  SlidersHorizontal,
-} from "lucide-react";
+import type { Locale, NasModel } from "@homenas/catalog";
 import Link from "next/link";
 import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  StatusBadge,
-} from "@/components/ui";
+  AllModelsDirectory,
+  BrandShowcaseCard,
+  CountryShowcaseCard,
+  ProductTile,
+  SectionHeading,
+  formatBaysBadge,
+  type DirectoryTabGroup,
+  type ImageStripItem,
+} from "@/components/catalog";
+import { HomeCarousels, type HomeCarouselGroup } from "@/features/home/HomeCarousels";
+import { HomeQuickTcoWidget } from "@/features/home/HomeQuickTcoWidget";
 import {
   brands,
+  cpuProfileById,
   curatedVsItems,
+  getBrandsByCountry,
+  getCountryCodes,
   getNasModelById,
   getNasModelsByBrand,
-  guides,
   nasModels,
-  refHdds,
 } from "@/lib/catalog-data";
-import { createTranslator, localeHref, pickLocalizedText, type Locale } from "@/lib/i18n";
+import { createTranslator, localeHref, pickLocalizedText } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 
 export interface HomeViewProps {
   readonly locale: Locale;
 }
 
+interface HomeSectionCopy {
+  readonly popular4Bay: string;
+  readonly quicksync4k: string;
+  readonly openAllFlash: string;
+  readonly browseByBrand: string;
+  readonly browseByCountry: string;
+  readonly popularMatchups: string;
+  readonly allModelsTitle: string;
+  readonly showMore: string;
+  readonly tab4Bay: string;
+  readonly tab2Bay: string;
+  readonly tab6Plus: string;
+  readonly tabAllFlash: string;
+  readonly tabRackmount: string;
+}
+
+const HOME_COPY: Readonly<Record<Locale, HomeSectionCopy>> = {
+  en: {
+    popular4Bay: "Popular 4-Bay NAS",
+    quicksync4k: "4K QuickSync Transcode Picks",
+    openAllFlash: "Open-Policy & All-Flash NAS",
+    browseByBrand: "Browse by Brand",
+    browseByCountry: "Browse by Country",
+    popularMatchups: "Popular Head-to-Head Matchups",
+    allModelsTitle: "All NAS Models",
+    showMore: "Show more",
+    tab4Bay: "4-Bay",
+    tab2Bay: "2-Bay",
+    tab6Plus: "6+ Bay",
+    tabAllFlash: "All-Flash",
+    tabRackmount: "Rackmount",
+  },
+  de: {
+    popular4Bay: "Beliebte 4-Bay-NAS",
+    quicksync4k: "4K-QuickSync-Transcoding-Empfehlungen",
+    openAllFlash: "Offene Politik & All-Flash-NAS",
+    browseByBrand: "Nach Marke entdecken",
+    browseByCountry: "Nach Land entdecken",
+    popularMatchups: "Beliebte Direktvergleiche",
+    allModelsTitle: "Alle NAS-Modelle",
+    showMore: "Mehr anzeigen",
+    tab4Bay: "4-Bay",
+    tab2Bay: "2-Bay",
+    tab6Plus: "6+ Bay",
+    tabAllFlash: "All-Flash",
+    tabRackmount: "Rackmount",
+  },
+  ja: {
+    popular4Bay: "定番4ベイNAS",
+    quicksync4k: "4K QuickSync ハードウェア変換対応",
+    openAllFlash: "HDD制限なし・オールフラッシュNAS",
+    browseByBrand: "メーカー別に探す",
+    browseByCountry: "国・地域別に探す",
+    popularMatchups: "注目の機種比較",
+    allModelsTitle: "全NASモデル一覧",
+    showMore: "もっと見る",
+    tab4Bay: "4ベイ",
+    tab2Bay: "2ベイ",
+    tab6Plus: "6ベイ以上",
+    tabAllFlash: "オールフラッシュ",
+    tabRackmount: "ラックマウント",
+  },
+  fr: {
+    popular4Bay: "NAS 4 baies populaires",
+    quicksync4k: "Sélection transcodage 4K QuickSync",
+    openAllFlash: "NAS ouverts & Tout-Flash",
+    browseByBrand: "Parcourir par marque",
+    browseByCountry: "Parcourir par pays",
+    popularMatchups: "Comparatifs populaires",
+    allModelsTitle: "Tous les modèles NAS",
+    showMore: "Voir plus",
+    tab4Bay: "4 baies",
+    tab2Bay: "2 baies",
+    tab6Plus: "6+ baies",
+    tabAllFlash: "Tout-Flash",
+    tabRackmount: "Rack",
+  },
+  es: {
+    popular4Bay: "NAS de 4 bahías populares",
+    quicksync4k: "Selección 4K QuickSync",
+    openAllFlash: "Política abierta y All-Flash",
+    browseByBrand: "Explorar por marca",
+    browseByCountry: "Explorar por país",
+    popularMatchups: "Comparativas populares",
+    allModelsTitle: "Todos los modelos NAS",
+    showMore: "Mostrar más",
+    tab4Bay: "4 bahías",
+    tab2Bay: "2 bahías",
+    tab6Plus: "6+ bahías",
+    tabAllFlash: "All-Flash",
+    tabRackmount: "Rack",
+  },
+  zh: {
+    popular4Bay: "热门 4 盘位 NAS",
+    quicksync4k: "4K 核显硬解精选",
+    openAllFlash: "无盘锁与全闪 NAS",
+    browseByBrand: "按品牌浏览",
+    browseByCountry: "按国家/地区浏览",
+    popularMatchups: "热门双机对比",
+    allModelsTitle: "全部 NAS 型号索引",
+    showMore: "展开更多",
+    tab4Bay: "4 盘位",
+    tab2Bay: "2 盘位",
+    tab6Plus: "6 盘位+",
+    tabAllFlash: "全闪 NVMe",
+    tabRackmount: "机架式",
+  },
+};
+
+const POPULAR_4BAY_PRIORITY: readonly string[] = [
+  "synology-ds925-plus",
+  "ugreen-dxp4800-plus",
+  "terramaster-f4-424-pro",
+  "qnap-ts-464",
+  "asustor-lockerstor-4-gen2-as6704t",
+  "ubiquiti-unas-4",
+  "synology-ds923-plus",
+  "synology-ds423-plus",
+  "ugreen-dxp4800",
+  "asustor-nimbustor-4-gen2-as5404t",
+];
+
+const QUICKSYNC_4K_PRIORITY: readonly string[] = [
+  "ugreen-dxp4800-plus",
+  "terramaster-f4-424-pro",
+  "qnap-ts-464",
+  "synology-ds423-plus",
+  "asustor-lockerstor-4-gen2-as6704t",
+  "ugreen-dxp6800-pro",
+  "terramaster-f6-424-max",
+  "ugreen-dxp2800",
+  "qnap-ts-664",
+  "aoostar-wtr-pro-n150",
+];
+
+const OPEN_ALLFLASH_PRIORITY: readonly string[] = [
+  "ugreen-dxp480t-plus",
+  "asustor-flashstor-6-fs6706t",
+  "terramaster-f8-ssd-plus",
+  "qnap-tbs-h574tx",
+  "asustor-flashstor-12-pro-fs6712x",
+  "beelink-me-mini",
+  "ugreen-dxp4800-plus",
+  "terramaster-f4-424-pro",
+  "asustor-lockerstor-4-gen3-as6804t",
+  "ubiquiti-unas-pro",
+];
+
+function rankWithPhotoFirst(models: readonly NasModel[], priorityIds: readonly string[]): readonly NasModel[] {
+  const priorityMap = new Map(priorityIds.map((id, idx) => [id, idx]));
+  return models.slice().sort((a, b) => {
+    const aImg = getNasImage(a.id) !== null ? 0 : 1;
+    const bImg = getNasImage(b.id) !== null ? 0 : 1;
+    if (aImg !== bImg) {
+      return aImg - bImg;
+    }
+    const aPri = priorityMap.get(a.id) ?? 999;
+    const bPri = priorityMap.get(b.id) ?? 999;
+    if (aPri !== bPri) {
+      return aPri - bPri;
+    }
+    const aCur = a.status === "current" ? 0 : 1;
+    const bCur = b.status === "current" ? 0 : 1;
+    if (aCur !== bCur) {
+      return aCur - bCur;
+    }
+    return b.release_year - a.release_year || a.full_name.localeCompare(b.full_name);
+  });
+}
+
+function pickCountryShowcaseStrip(countryCode: string): readonly ImageStripItem[] {
+  const countryBrands = getBrandsByCountry(countryCode);
+  const picked: NasModel[] = [];
+  const usedIds = new Set<string>();
+
+  // First pass: one model per brand, preferring real photography and current status
+  for (const brand of countryBrands) {
+    const best = getNasModelsByBrand(brand.id)
+      .slice()
+      .sort((a, b) => {
+        const aImg = getNasImage(a.id) !== null ? 0 : 1;
+        const bImg = getNasImage(b.id) !== null ? 0 : 1;
+        if (aImg !== bImg) {
+          return aImg - bImg;
+        }
+        return b.release_year - a.release_year;
+      })[0];
+    if (best !== undefined && !usedIds.has(best.id)) {
+      picked.push(best);
+      usedIds.add(best.id);
+    }
+    if (picked.length >= 3) {
+      break;
+    }
+  }
+
+  // Second pass: fill up to 3 items from all models in the country
+  if (picked.length < 3) {
+    const allCountryModels = countryBrands
+      .flatMap((brand) => getNasModelsByBrand(brand.id))
+      .sort((a, b) => {
+        const aImg = getNasImage(a.id) !== null ? 0 : 1;
+        const bImg = getNasImage(b.id) !== null ? 0 : 1;
+        if (aImg !== bImg) {
+          return aImg - bImg;
+        }
+        return b.release_year - a.release_year;
+      });
+    for (const model of allCountryModels) {
+      if (!usedIds.has(model.id)) {
+        picked.push(model);
+        usedIds.add(model.id);
+      }
+      if (picked.length >= 3) {
+        break;
+      }
+    }
+  }
+
+  return picked.map((nas) => ({
+    id: nas.id,
+    image: getNasImage(nas.id),
+    label: nas.model_name,
+  }));
+}
+
 export function HomeView({ locale }: HomeViewProps) {
   const t = createTranslator(locale);
+  const copy = HOME_COPY[locale];
 
-  const featuredVs = curatedVsItems.slice(0, 8);
-  const sortedBrands = brands
+  // Carousel 1: Popular 4-Bay NAS
+  const popular4Bay = rankWithPhotoFirst(
+    nasModels.filter((n) => n.bays_35_sata === 4),
+    POPULAR_4BAY_PRIORITY,
+  ).slice(0, 10);
+
+  // Carousel 2: 4K QuickSync Transcode Picks
+  const quicksync4k = rankWithPhotoFirst(
+    nasModels.filter((n) => {
+      const cpu = cpuProfileById.get(n.cpu_id);
+      return cpu !== undefined && cpu.has_igpu && cpu.est_4k_streams >= 1;
+    }),
+    QUICKSYNC_4K_PRIORITY,
+  ).slice(0, 10);
+
+  // Carousel 3: Open-Policy & All-Flash NAS
+  const openAllFlash = rankWithPhotoFirst(
+    nasModels.filter(
+      (n) =>
+        n.sata_drive_lock_policy === "open" &&
+        (n.m2_drive_lock_policy === "open" || n.m2_drive_lock_policy === "not_applicable"),
+    ),
+    OPEN_ALLFLASH_PRIORITY,
+  ).slice(0, 10);
+
+  const carouselGroups: readonly HomeCarouselGroup[] = [
+    {
+      id: "popular-4-bay",
+      title: copy.popular4Bay,
+      seeAllHref: localeHref(locale, "/nas/?bays=4"),
+      items: popular4Bay,
+      badgeMode: "lan10g",
+    },
+    {
+      id: "4k-quicksync",
+      title: copy.quicksync4k,
+      seeAllHref: localeHref(locale, "/nas/?transcode=igpu"),
+      items: quicksync4k,
+      badgeMode: "av1",
+    },
+    {
+      id: "open-all-flash",
+      title: copy.openAllFlash,
+      seeAllHref: localeHref(locale, "/nas/?noLock=1"),
+      items: openAllFlash,
+      badgeMode: "allFlash",
+    },
+  ];
+
+  // Browse by Brand (top 8 brands by model count)
+  const topBrands = brands
     .slice()
-    .sort((a, b) => getNasModelsByBrand(b.id).length - getNasModelsByBrand(a.id).length);
+    .sort((a, b) => getNasModelsByBrand(b.id).length - getNasModelsByBrand(a.id).length || a.name.localeCompare(b.name))
+    .slice(0, 8);
 
-  const coreTools = [
-    {
-      id: "screener",
-      href: localeHref(locale, "/screener/"),
-      title: t("home.toolScreenerTitle"),
-      desc: t("home.toolScreenerDesc"),
-      cta: t("home.toolScreenerCta"),
-      icon: SlidersHorizontal,
-      featured: false,
-    },
-    {
-      id: "tco",
-      href: localeHref(locale, "/tco-calculator/"),
-      title: t("home.toolTcoTitle"),
-      desc: t("home.toolTcoDesc"),
-      cta: t("home.toolTcoCta"),
-      icon: BarChart3,
-      featured: true,
-    },
-    {
-      id: "migration",
-      href: localeHref(locale, "/migration/"),
-      title: t("home.toolMigrationTitle"),
-      desc: t("home.toolMigrationDesc"),
-      cta: t("home.toolMigrationCta"),
-      icon: ArrowRightLeft,
-      featured: false,
-    },
-  ] as const;
+  // Browse by Country (sorted by total models desc)
+  const countryEntries = getCountryCodes()
+    .map((upperCode) => {
+      const countryBrands = getBrandsByCountry(upperCode);
+      const modelCount = countryBrands.reduce((sum, b) => sum + getNasModelsByBrand(b.id).length, 0);
+      return {
+        upperCode,
+        lowerCode: upperCode.toLowerCase(),
+        countryName: t(`countries.${upperCode}`),
+        brandNames: countryBrands.map((b) => b.name),
+        modelCount,
+        showcaseItems: pickCountryShowcaseStrip(upperCode),
+      };
+    })
+    .filter((entry) => entry.modelCount > 0)
+    .sort((a, b) => b.modelCount - a.modelCount || a.countryName.localeCompare(b.countryName))
+    .slice(0, 8);
 
-  const quickRequirements = [
-    { label: t("home.quickBay2"), href: localeHref(locale, "/nas/?bays=2") },
-    { label: t("home.quickBay4"), href: localeHref(locale, "/nas/?bays=4") },
-    { label: t("home.quickBay6Plus"), href: localeHref(locale, "/nas/?bays=6") },
-    { label: t("home.quickAllFlash"), href: localeHref(locale, "/nas/?bays=all_flash") },
-    { label: t("home.quick4k"), href: localeHref(locale, "/screener/?s4k=2") },
-    { label: t("home.quickNoLock"), href: localeHref(locale, "/screener/?dl=om") },
-    { label: t("home.quick10g"), href: localeHref(locale, "/screener/?net=10g") },
-    { label: t("home.quickEcc"), href: localeHref(locale, "/screener/?ecc=1") },
-  ] as const;
+  // Popular Head-to-Head Matchups (top 6 curated pairs)
+  const featuredVs = curatedVsItems
+    .map((item) => ({
+      item,
+      nasA: getNasModelById(item.nas_a_id),
+      nasB: getNasModelById(item.nas_b_id),
+    }))
+    .filter(
+      (entry): entry is { item: (typeof curatedVsItems)[number]; nasA: NasModel; nasB: NasModel } =>
+        entry.nasA !== undefined && entry.nasB !== undefined,
+    )
+    .slice(0, 6);
+
+  // Bottom SEO Directory: All NAS Models grouped by 5 tabs
+  const toDirectoryLink = (nas: NasModel) => ({
+    id: nas.id,
+    name: nas.full_name,
+    meta: `${formatBaysBadge(nas, locale)} · ${String(nas.max_native_lan_gbps)}GbE`,
+    href: localeHref(locale, `/nas/${nas.id}/`),
+  });
+
+  const sortedAll = nasModels.slice().sort((a, b) => a.full_name.localeCompare(b.full_name));
+
+  const directoryGroups: readonly DirectoryTabGroup[] = [
+    {
+      id: "4-bay",
+      label: copy.tab4Bay,
+      items: sortedAll.filter((n) => n.bays_35_sata === 4).map(toDirectoryLink),
+    },
+    {
+      id: "2-bay",
+      label: copy.tab2Bay,
+      items: sortedAll.filter((n) => n.bays_35_sata === 2).map(toDirectoryLink),
+    },
+    {
+      id: "6-plus-bay",
+      label: copy.tab6Plus,
+      items: sortedAll.filter((n) => n.bays_35_sata + n.bays_25_dedicated >= 6).map(toDirectoryLink),
+    },
+    {
+      id: "all-flash",
+      label: copy.tabAllFlash,
+      items: sortedAll
+        .filter((n) => n.form_factor === "all_flash" || (n.bays_35_sata === 0 && n.bays_25_dedicated === 0))
+        .map(toDirectoryLink),
+    },
+    {
+      id: "rackmount",
+      label: copy.tabRackmount,
+      items: sortedAll.filter((n) => n.form_factor.startsWith("rackmount")).map(toDirectoryLink),
+    },
+  ].filter((group) => group.items.length > 0);
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* 1. Above-the-Fold Hero + Telemetry Strip */}
-      <section aria-labelledby="home-hero-heading" className="flex flex-col gap-5">
-        <Card variant="panel">
-          <CardHeader className="pb-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="brand">{t("home.eyebrow")}</Badge>
-              <StatusBadge status="safe" label={t("home.statZeroAds")} />
-              <Badge variant="caution" className="spec-mono">
-                DSM 7.3+
-              </Badge>
-            </div>
+    <div className="flex flex-col gap-10 pb-6">
+      {/* Block 1: Quick 3-Year NAS TCO & Pitfall Check (GolfSimWiki benchmark) */}
+      <HomeQuickTcoWidget locale={locale} />
 
-            <h1
-              id="home-hero-heading"
-              className="mt-2 max-w-4xl text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[32px] sm:leading-[38px]"
-            >
-              {t("home.title")}
-            </h1>
+      {/* Blocks 2–4: 3 Horizontal 5-Card Real-Photo Carousels (grinderwiki benchmark) */}
+      <HomeCarousels locale={locale} groups={carouselGroups} />
 
-            <p className="max-w-3xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-              {t("home.subtitle")}
-            </p>
-          </CardHeader>
-
-          <CardContent className="flex flex-col gap-5">
-            {/* Core Stats Strip */}
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <Link
-                href={localeHref(locale, "/nas/")}
-                className="group flex flex-col gap-1 rounded-[var(--radius-card)] border border-border bg-background/70 px-4 py-3 transition-colors duration-150 hover:border-brand"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="spec-mono text-2xl font-bold text-foreground">{nasModels.length}</span>
-                  <Cpu
-                    className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-brand"
-                    aria-hidden="true"
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  {t("home.statModels", { count: nasModels.length })}
-                </span>
-              </Link>
-
-              <Link
-                href={localeHref(locale, "/brands/")}
-                className="group flex flex-col gap-1 rounded-[var(--radius-card)] border border-border bg-background/70 px-4 py-3 transition-colors duration-150 hover:border-brand"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="spec-mono text-2xl font-bold text-foreground">{brands.length}</span>
-                  <Scale
-                    className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-brand"
-                    aria-hidden="true"
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground">{t("nav.brands")}</span>
-              </Link>
-
-              <Link
-                href={localeHref(locale, "/drives/")}
-                className="group flex flex-col gap-1 rounded-[var(--radius-card)] border border-border bg-background/70 px-4 py-3 transition-colors duration-150 hover:border-brand"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="spec-mono text-2xl font-bold text-foreground">{refHdds.length}</span>
-                  <HardDrive
-                    className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-brand"
-                    aria-hidden="true"
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground">{t("home.statDrives", { count: refHdds.length })}</span>
-              </Link>
-
-              <Link
-                href={localeHref(locale, "/data/")}
-                className="group flex flex-col gap-1 rounded-[var(--radius-card)] border border-border bg-background/70 px-4 py-3 transition-colors duration-150 hover:border-brand"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="spec-mono text-2xl font-bold text-foreground">6</span>
-                  <Database
-                    className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-brand"
-                    aria-hidden="true"
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  {t("home.statLocales")} · {t("nav.openData")}
-                </span>
-              </Link>
-            </div>
-
-            {/* 3 Core Interactive Workbenches */}
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-[18px] leading-[24px] font-semibold text-foreground">{t("home.toolsHeading")}</h2>
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <ShieldCheck className="h-3.5 w-3.5 text-safe-fg" aria-hidden="true" />
-                  <span>{t("home.toolsSubheading")}</span>
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {coreTools.map((tool) => {
-                  const Icon = tool.icon;
-                  return (
-                    <Link
-                      key={tool.id}
-                      href={tool.href}
-                      className="group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      <Card
-                        variant="interactive"
-                        className={
-                          tool.featured
-                            ? "flex h-full flex-col justify-between border-brand/70 bg-brand/[0.03]"
-                            : "flex h-full flex-col justify-between"
-                        }
-                      >
-                        <CardHeader className="pb-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={
-                                tool.featured
-                                  ? "inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-brand-foreground"
-                                  : "inline-flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-brand"
-                              }
-                            >
-                              <Icon className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                            <Badge variant={tool.featured ? "brand" : "neutral"}>0ms</Badge>
-                          </div>
-                          <CardTitle className="mt-2 text-[16px] leading-[22px] group-hover:text-brand">
-                            {tool.title}
-                          </CardTitle>
-                          <CardDescription className="text-xs leading-5">{tool.desc}</CardDescription>
-                        </CardHeader>
-                        <CardFooter className="border-t-0 pt-2 pb-4">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
-                            <span>{tool.cta}</span>
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </CardFooter>
-                      </Card>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* 2. Jump by Requirement + 15 Brands Quick Entry */}
-      <section aria-labelledby="home-quick-heading" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
-          <CardHeader className="pb-3">
-            <CardTitle id="home-quick-heading" className="text-[16px] leading-[22px]">
-              {t("home.quickFiltersHeading")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {quickRequirements.map((req) => (
-              <Link
-                key={req.label}
-                href={req.href}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-input bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:border-brand hover:text-brand"
-              >
-                <span>{req.label}</span>
-                <ArrowRight className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-7">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-[16px] leading-[22px]">
-                {t("home.quickBrandsLabel")} ({brands.length})
-              </CardTitle>
-              <Link href={localeHref(locale, "/brands/")} className="text-xs font-medium text-brand hover:underline">
-                {t("nav.brands")} →
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {sortedBrands.map((brand) => {
-              const count = getNasModelsByBrand(brand.id).length;
-              return (
-                <Link
-                  key={brand.id}
-                  href={localeHref(locale, `/brands/${brand.id}/`)}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:border-brand hover:text-brand"
-                >
-                  <span>{brand.name}</span>
-                  <span className="spec-mono rounded-full bg-secondary px-1.5 py-0.2 text-[11px] text-muted-foreground">
-                    {count}
-                  </span>
-                </Link>
-              );
-            })}
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* 3. Featured Pitfall Matchups (A vs B) */}
-      <section aria-labelledby="home-matchups-heading" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2
-              id="home-matchups-heading"
-              className="text-[20px] leading-[26px] font-bold tracking-tight text-foreground"
-            >
-              {t("home.matchupsHeading")}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">{t("home.matchupsSubheading")}</p>
-          </div>
-          <Link
-            href={localeHref(locale, "/compare/")}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
-          >
-            <span>{t("home.matchupsViewAll")}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+      {/* Browse by Brand (4-column BrandShowcaseCard grid) */}
+      <section aria-labelledby="home-brands-heading" className="flex flex-col gap-4">
+        <SectionHeading id="home-brands-heading" title={copy.browseByBrand} href={localeHref(locale, "/brands/")} />
+        <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {topBrands.map((brand) => (
+            <BrandShowcaseCard
+              key={brand.id}
+              brand={brand}
+              locale={locale}
+              products={getNasModelsByBrand(brand.id)}
+              headingLevel="h3"
+            />
+          ))}
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredVs.map((item) => {
-            const nasA = getNasModelById(item.nas_a_id);
-            const nasB = getNasModelById(item.nas_b_id);
+      {/* Browse by Country (4-column CountryShowcaseCard grid) */}
+      <section aria-labelledby="home-countries-heading" className="flex flex-col gap-4">
+        <SectionHeading
+          id="home-countries-heading"
+          title={copy.browseByCountry}
+          href={localeHref(locale, "/countries/")}
+        />
+        <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {countryEntries.map((entry) => (
+            <CountryShowcaseCard
+              key={entry.upperCode}
+              countryCode={entry.upperCode}
+              countryName={entry.countryName}
+              href={localeHref(locale, `/countries/${entry.lowerCode}/`)}
+              modelCount={entry.modelCount}
+              brandNames={entry.brandNames}
+              showcaseItems={entry.showcaseItems}
+              subtitle={`${t("brands.modelCount", { count: entry.modelCount })} · ${entry.brandNames.join(", ")}`}
+              headingLevel="h3"
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Popular Head-to-Head Matchups (3-column dual-photo comparison cards) */}
+      <section aria-labelledby="home-matchups-heading" className="flex flex-col gap-4">
+        <SectionHeading
+          id="home-matchups-heading"
+          title={copy.popularMatchups}
+          href={localeHref(locale, "/compare/")}
+        />
+        <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredVs.map(({ item, nasA, nasB }) => {
             const title = pickLocalizedText(item.titles, locale);
-            const summary = pickLocalizedText(item.summaries, locale);
-
+            const caption = `${formatBaysBadge(nasA, locale)} ${String(nasA.max_native_lan_gbps)}GbE · ${formatBaysBadge(nasB, locale)} ${String(nasB.max_native_lan_gbps)}GbE`;
             return (
-              <Card key={item.slug} variant="interactive" className="flex flex-col justify-between">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="neutral" className="text-[11px]">
-                      VS
-                    </Badge>
-                    {nasA !== undefined && nasB !== undefined && (
-                      <span className="spec-mono text-[11px] text-muted-foreground">
-                        {nasA.bays_35_sata}-Bay / {nasB.bays_35_sata}-Bay
-                      </span>
-                    )}
-                  </div>
-                  <CardTitle className="mt-1 line-clamp-2 text-[15px] leading-[21px]">
-                    <Link href={localeHref(locale, `/vs/${item.slug}/`)} className="hover:text-brand hover:underline">
-                      {title}
-                    </Link>
-                  </CardTitle>
-                  <CardDescription className="line-clamp-3 text-xs leading-5">{summary}</CardDescription>
-                </CardHeader>
-
-                <CardFooter className="flex items-center justify-between gap-2 pt-2.5 pb-3 text-xs">
+              <article key={item.slug} className="group relative">
+                <div className="grid grid-cols-2 gap-0.5 overflow-hidden rounded-xl border border-border/60">
+                  {[nasA, nasB].map((nas) => (
+                    <ProductTile
+                      key={nas.id}
+                      image={getNasImage(nas.id)}
+                      fit="contain"
+                      alt=""
+                      sizes="(min-width: 1024px) 180px, 45vw"
+                      fallbackLabel={nas.model_name}
+                      fallbackKind="nas"
+                      className="aspect-square"
+                      imageClassName="transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
+                    />
+                  ))}
+                </div>
+                <h3 className="mt-3 line-clamp-1 text-[15px] leading-5 font-medium text-foreground">
                   <Link
                     href={localeHref(locale, `/vs/${item.slug}/`)}
-                    className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                    className="after:absolute after:inset-0 after:rounded-xl"
                   >
-                    <span>{t("nav.compare")}</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    {title}
                   </Link>
-                  <Link
-                    href={localeHref(locale, `/tco-calculator/?a=${item.nas_a_id}&b=${item.nas_b_id}`)}
-                    className="text-muted-foreground hover:text-brand hover:underline"
-                  >
-                    {t("nav.tco")}
-                  </Link>
-                </CardFooter>
-              </Card>
+                </h3>
+                <p className="mt-0.5 truncate text-sm text-muted-foreground tabular-nums">{caption}</p>
+              </article>
             );
           })}
         </div>
       </section>
 
-      {/* 4. Practical Storage Guides + Open Data Entry */}
-      <section aria-labelledby="home-guides-heading" className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:col-span-8">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2
-                id="home-guides-heading"
-                className="text-[20px] leading-[26px] font-bold tracking-tight text-foreground"
-              >
-                {t("guides.title")}
-              </h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">{t("guides.subtitle")}</p>
-            </div>
-            <Link
-              href={localeHref(locale, "/guides/")}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
-            >
-              <span>{t("guides.backToGuides")}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            {guides.map((guide) => (
-              <Link key={guide.slug} href={localeHref(locale, `/guides/${guide.slug}/`)} className="group">
-                <Card variant="interactive" className="flex h-full flex-col justify-between">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                        <BookOpen className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                        <span className="spec-mono">{guide.reading_time_min} min</span>
-                      </span>
-                      <span className="spec-mono text-[11px] text-muted-foreground">{guide.updated_at}</span>
-                    </div>
-                    <CardTitle className="mt-1 line-clamp-2 text-[15px] leading-[21px] group-hover:text-brand">
-                      {pickLocalizedText(guide.titles, locale)}
-                    </CardTitle>
-                    <CardDescription className="line-clamp-2 text-xs leading-5">
-                      {pickLocalizedText(guide.summaries, locale)}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardFooter className="border-t-0 pt-1 pb-3.5">
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
-                      <span>{t("guides.readGuide")}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  </CardFooter>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Open Hardware Dataset Card */}
-        <div className="flex flex-col gap-4 lg:col-span-4">
-          <div className="hidden lg:block">
-            <h2 className="text-[20px] leading-[26px] font-bold tracking-tight text-foreground">
-              {t("home.openDataHeading")}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">{t("openData.datasetName")}</p>
-          </div>
-
-          <Card variant="panel" className="flex h-full flex-col justify-between">
-            <CardHeader>
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
-                  <Database className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <Badge variant="neutral" className="spec-mono text-[11px]">
-                    MIT
-                  </Badge>
-                  <Badge variant="neutral" className="spec-mono text-[11px]">
-                    CC-BY-4.0
-                  </Badge>
-                </div>
-              </div>
-              <CardTitle className="mt-2 text-[18px] leading-[24px]">{t("home.openDataHeading")}</CardTitle>
-              <CardDescription className="text-sm leading-6">{t("home.openDataDesc")}</CardDescription>
-            </CardHeader>
-
-            <CardContent className="flex flex-col gap-2">
-              <div className="spec-mono flex flex-col gap-1.5 rounded-[var(--radius-card)] border border-border bg-background/70 p-3 text-xs text-muted-foreground">
-                <span>• nas-models.json / .csv ({nasModels.length})</span>
-                <span>• hdd-cmr-smr.json ({refHdds.length})</span>
-                <span>• drive-lock-history.json</span>
-                <span>• m2-slots.json · llms.txt</span>
-              </div>
-              <p className="text-xs leading-5 text-muted-foreground">{t("openData.cleanGuarantee")}</p>
-            </CardContent>
-
-            <CardFooter>
-              <Link
-                href={localeHref(locale, "/data/")}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground shadow-[var(--shadow-pill)] transition-[filter] duration-150 hover:brightness-92"
-              >
-                <span>{t("home.openDataCta")}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </CardFooter>
-          </Card>
-        </div>
-      </section>
+      {/* Bottom SEO Full-Model Directory (6 columns, 5 tabs, 17 shown + Show more) */}
+      <AllModelsDirectory
+        title={copy.allModelsTitle}
+        groups={directoryGroups}
+        showMoreLabel={copy.showMore}
+        className="border-t border-border pt-10"
+      />
     </div>
   );
 }

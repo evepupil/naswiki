@@ -2,6 +2,7 @@
 
 import type { TcoPlanResult } from "@homenas/nas-core";
 import { HardDrive } from "lucide-react";
+import { formatFilesystem } from "@/components/catalog";
 import { Badge, Card, CardContent, CardHeader, CardTitle, StatusBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, type Locale } from "@/lib/i18n";
@@ -11,6 +12,31 @@ export interface CapacityTibGaugeProps {
   readonly planB: TcoPlanResult;
   readonly locale: Locale;
   readonly className?: string;
+}
+
+function formatRaidModeLabel(mode: string): string {
+  switch (mode.toUpperCase()) {
+    case "SHR1":
+      return "SHR-1";
+    case "SHR2":
+      return "SHR-2";
+    case "RAID1":
+      return "RAID 1";
+    case "RAID5":
+      return "RAID 5";
+    case "RAID6":
+      return "RAID 6";
+    case "RAID10":
+      return "RAID 10";
+    case "ZFS_RAIDZ1":
+    case "RAIDZ1":
+      return "ZFS RAIDZ1";
+    case "ZFS_RAIDZ2":
+    case "RAIDZ2":
+      return "ZFS RAIDZ2";
+    default:
+      return mode.replaceAll("_", " ");
+  }
 }
 
 interface SingleCapacityRowProps {
@@ -40,11 +66,11 @@ function SingleCapacityRow({ plan, planLabel, locale }: SingleCapacityRowProps) 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Badge variant="neutral">{planLabel}</Badge>
           <span className="truncate text-sm font-semibold text-foreground">{plan.nasName}</span>
           <span className="spec-mono text-xs text-muted-foreground">
-            {cap.raidMode} · {cap.filesystemProfile}
+            {formatRaidModeLabel(cap.raidMode)} · {formatFilesystem(cap.filesystemProfile)}
           </span>
         </div>
 
@@ -52,7 +78,7 @@ function SingleCapacityRow({ plan, planLabel, locale }: SingleCapacityRowProps) 
           {!cap.valid && cap.validationError !== null ? (
             <StatusBadge status="danger" label={cap.validationError} />
           ) : (
-            <span className="spec-mono text-sm font-bold text-brand">
+            <span className="spec-mono text-sm font-bold text-foreground">
               {cap.usableTib.toFixed(2)} TiB{" "}
               <span className="text-xs font-normal text-muted-foreground">({cap.efficiencyPct.toFixed(1)}%)</span>
             </span>
@@ -132,7 +158,7 @@ export function CapacityTibGauge({ planA, planB, locale, className }: CapacityTi
     <Card className={cn("h-full", className)}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-[15px] leading-[22px]">
-          <HardDrive className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+          <HardDrive className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span>{t("tco.capacityHeading")}</span>
         </CardTitle>
       </CardHeader>

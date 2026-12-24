@@ -2,12 +2,14 @@
 
 import type { Brand, NasModel, RefHdd } from "@homenas/catalog";
 import { routeHddOffers, routeNasOffers } from "@homenas/nas-core";
-import { ExternalLink, HardDrive, ShoppingBag } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, StatusBadge } from "@/components/ui";
+import { ProductTile, SectionHeading } from "@/components/catalog";
+import { StatusBadge } from "@/components/ui";
 import { brandById, nasModels, retailersConfig } from "@/lib/catalog-data";
 import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
+import { getHddImage, getNasImage } from "@/lib/media";
 import { usePreferences } from "@/lib/preferences-context";
 import { formatNasPrice } from "./compare-helpers";
 
@@ -18,6 +20,13 @@ export interface VsPurchasePanelProps {
   readonly nasB: NasModel;
   readonly brandB: Brand;
   readonly companionHdds: readonly RefHdd[];
+}
+
+function shortenRetailerLabel(name: string): string {
+  return name
+    .replace(/\s+NAS\s+Official\s+Store$/i, " Store")
+    .replace(/\s+Official\s+Store$/i, " Store")
+    .replace(/\s+Direct\s+Store$/i, " Store");
 }
 
 export function VsPurchasePanel({ locale, nasA, brandA, nasB, brandB, companionHdds }: VsPurchasePanelProps) {
@@ -54,17 +63,15 @@ export function VsPurchasePanel({ locale, nasA, brandA, nasB, brandB, companionH
   );
 
   return (
-    <section aria-labelledby="vs-purchase-heading" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section aria-labelledby="vs-purchase-heading" className="flex flex-col gap-4 border-t border-border pt-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 id="vs-purchase-heading" className="text-[18px] leading-[24px] font-bold text-foreground">
-            {t("detail.buyChassisHeading", { region })}
-          </h2>
+          <SectionHeading id="vs-purchase-heading" title={t("detail.buyChassisHeading", { region })} />
           <p className="mt-0.5 text-xs text-muted-foreground">{t("detail.buyChassisNote")}</p>
         </div>
         <Link
           href={localeHref(locale, "/disclosure/")}
-          className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-brand hover:underline"
+          className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
         >
           {t("shell.footerDisclosure")}
         </Link>
@@ -76,112 +83,114 @@ export function VsPurchasePanel({ locale, nasA, brandA, nasB, brandB, companionH
           { nas: nasA, route: routeA },
           { nas: nasB, route: routeB },
         ].map(({ nas, route }) => (
-          <Card key={nas.id}>
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <CardTitle>{nas.full_name}</CardTitle>
-                  <CardDescription className="spec-mono text-xs">
-                    {t("catalog.colPrice")}: {formatNasPrice(nas, currency, locale)}
-                  </CardDescription>
-                </div>
-                <ShoppingBag className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div key={nas.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+            <div className="flex items-center gap-3">
+              <ProductTile
+                image={getNasImage(nas.id)}
+                fit="contain"
+                alt=""
+                sizes="44px"
+                fallbackKind="nas"
+                className="size-11 shrink-0 rounded-lg border border-border"
+              />
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-base font-semibold text-foreground">{nas.full_name}</h3>
+                <p className="spec-mono text-xs text-muted-foreground">
+                  {t("catalog.colPrice")}: {formatNasPrice(nas, currency, locale)}
+                </p>
               </div>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
+            </div>
+
+            <div className="flex flex-col gap-2">
               {route.chassisOffers.slice(0, 3).map((offer) => (
                 <a
                   key={offer.retailerId}
                   href={offer.url}
                   target={offer.target}
                   rel={offer.rel}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-input bg-card px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
                 >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="truncate">{offer.retailerName}</span>
-                    {offer.isHighCommissionDirect && (
-                      <Badge variant="brand" className="text-[11px]">
-                        {t("detail.officialStore")}
-                      </Badge>
-                    )}
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand">
-                    <span>{t("detail.checkLatestPrice")}</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="whitespace-nowrap">{shortenRetailerLabel(offer.retailerName)}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-foreground">
+                    <span>Check price</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </span>
                 </a>
               ))}
               <Link
                 href={localeHref(locale, `/nas/${nas.id}/`)}
-                className="mt-1 text-xs font-medium text-brand hover:underline"
+                className="mt-1 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
               >
                 {t("screener.actionViewSpecs")} →
               </Link>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ))}
       </div>
 
       {/* Tier 2: WD Red Plus CMR Companion Drives */}
-      {hddRoutes.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <HardDrive className="h-4 w-4 text-brand" aria-hidden="true" />
-                <CardTitle>{t("detail.accessoryKitHeading")}</CardTitle>
-              </div>
-              <StatusBadge status="safe" label={t("detail.wdRedPlusBadge")} />
+      {hddRoutes.length > 0 ? (
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-semibold text-foreground">{t("detail.accessoryKitHeading")}</h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("detail.accessoryKitSubheading")}</p>
             </div>
-            <CardDescription>{t("detail.accessoryKitSubheading")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {hddRoutes.map(({ hdd, route }) => {
-                const topOffer = route.offers[0];
-                if (route.suppressedForSafety || topOffer === undefined) {
-                  return null;
-                }
-                return (
-                  <div
-                    key={hdd.id}
-                    className="flex flex-col justify-between gap-3 rounded-[var(--radius-card)] border border-border bg-background p-3.5"
-                  >
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-foreground">
-                          {hdd.brand} {hdd.series} {hdd.capacity_tb}TB
-                        </span>
-                        <Badge variant="safe">CMR</Badge>
+            <StatusBadge status="safe" label={t("detail.wdRedPlusBadge")} />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {hddRoutes.map(({ hdd, route }) => {
+              const topOffer = route.offers[0];
+              if (route.suppressedForSafety || topOffer === undefined) {
+                return null;
+              }
+              return (
+                <div
+                  key={hdd.id}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background p-3.5"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <ProductTile
+                      image={getHddImage(hdd.id)}
+                      fit="contain"
+                      alt=""
+                      sizes="44px"
+                      fallbackKind="hdd"
+                      className="size-11 shrink-0 rounded-lg border border-border"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold text-foreground">
+                        {hdd.brand} {hdd.series} {hdd.capacity_tb}TB
                       </div>
-                      <span className="spec-mono text-xs text-muted-foreground">
-                        {hdd.model_code} · {hdd.rpm} RPM · {hdd.power_idle_w.toFixed(1)}W idle
+                      <span className="spec-mono block truncate text-xs text-muted-foreground">
+                        {hdd.model_code} · {hdd.rpm} RPM
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <a
-                        href={topOffer.url}
-                        target={topOffer.target}
-                        rel={topOffer.rel}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground transition-[filter] duration-150 hover:brightness-92"
-                      >
-                        <span>{topOffer.retailerName}</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                      <Link
-                        href={localeHref(locale, `/drives/${hdd.id}/`)}
-                        className="text-xs font-medium text-muted-foreground hover:text-brand"
-                      >
-                        {t("screener.actionViewSpecs")}
-                      </Link>
-                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <a
+                      href={topOffer.url}
+                      target={topOffer.target}
+                      rel={topOffer.rel}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-input bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-foreground"
+                    >
+                      <span>{shortenRetailerLabel(topOffer.retailerName)}</span>
+                      <ArrowUpRight className="size-3" aria-hidden="true" />
+                    </a>
+                    <Link
+                      href={localeHref(locale, `/drives/${hdd.id}/`)}
+                      className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
+                    >
+                      {t("screener.actionViewSpecs")}
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

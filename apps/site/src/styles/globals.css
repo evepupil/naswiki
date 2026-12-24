@@ -14,6 +14,7 @@
 
 @theme inline {
   --font-sans: var(--font-sans-stack);
+  --font-heading: var(--font-sans-stack);
   --font-mono: var(--font-mono-stack);
 
   --color-background: var(--background);
@@ -23,6 +24,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-tile: var(--tile);
+  --color-tile-inverse: var(--tile-inverse);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -85,6 +87,13 @@
   --shadow-float: var(--shadow-float);
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   *,
   *::before,
@@ -96,6 +105,20 @@
     font-family: var(--font-sans-stack);
     color-scheme: light dark;
     overflow-x: clip;
+  }
+
+  /* Japanese locale: fallback to native system Japanese sans-serif fonts after Figtree */
+  html:lang(ja) {
+    font-family:
+      "Figtree", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP",
+      sans-serif;
+  }
+
+  /* Simplified Chinese locale: fallback to native system Chinese sans-serif fonts after Figtree */
+  html:lang(zh) {
+    font-family:
+      "Figtree", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC",
+      "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
   }
 
   body {
@@ -173,7 +196,7 @@ input[type="range"].homenas-slider::-webkit-slider-thumb {
   width: 18px;
   margin-top: -7px;
   border-radius: var(--radius-pill);
-  background: var(--brand);
+  background: var(--primary);
   border: 2px solid var(--card);
   box-shadow: var(--shadow-pill);
 }
@@ -189,7 +212,7 @@ input[type="range"].homenas-slider::-moz-range-thumb {
   height: 18px;
   width: 18px;
   border-radius: var(--radius-pill);
-  background: var(--brand);
+  background: var(--primary);
   border: 2px solid var(--card);
   box-shadow: var(--shadow-pill);
 }

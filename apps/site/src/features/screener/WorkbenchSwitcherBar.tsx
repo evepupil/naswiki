@@ -71,7 +71,7 @@ export function WorkbenchSwitcherBar({ locale, activeTool, className }: Workbenc
 
   return (
     <nav aria-label={labels.ariaLabel} className={cn("flex justify-center", className)}>
-      <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-[var(--radius-card)] border border-border bg-card p-1.5 shadow-[var(--shadow-pill)]">
+      <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-[var(--radius-panel)] border border-border bg-card p-1.5 shadow-[var(--shadow-pill)]">
         {items.map((item) => {
           const isActive = item.id === activeTool;
           return (
@@ -80,7 +80,7 @@ export function WorkbenchSwitcherBar({ locale, activeTool, className }: Workbenc
               href={localeHref(locale, item.href)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "rounded-lg px-3.5 py-2 text-xs leading-4 whitespace-nowrap transition-colors duration-150 sm:px-4 sm:text-sm sm:leading-5",
+                "rounded-[var(--radius-card)] px-3.5 py-2 text-xs leading-4 whitespace-nowrap transition-colors duration-150 sm:px-4 sm:text-sm sm:leading-5",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 isActive
                   ? "bg-brand font-semibold text-brand-foreground shadow-[var(--shadow-pill)]"

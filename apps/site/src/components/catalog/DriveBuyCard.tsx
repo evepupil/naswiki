@@ -19,8 +19,11 @@ import {
 import { retailersConfig } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
+import { getHddImage } from "@/lib/media";
 import { usePreferences } from "@/lib/preferences-context";
+import { formatRetailerShortName, getShortCheckPriceLabel } from "./DualTierBuyCard";
 import { formatCatalogPrice, getCatalogUiCopy } from "./format-helpers";
+import { ProductTile } from "./ProductTile";
 
 export interface DriveBuyCardProps {
   readonly hdd: RefHdd;
@@ -32,6 +35,13 @@ const REGION_OPTIONS: readonly { readonly value: MarketRegion; readonly label: s
   value: r,
   label: r,
 }));
+
+function formatCompactDriveLabel(hdd: RefHdd): string {
+  if (hdd.series.startsWith("WD ")) {
+    return `${hdd.series} ${String(hdd.capacity_tb)}TB`;
+  }
+  return `${hdd.brand} ${hdd.series} ${String(hdd.capacity_tb)}TB`;
+}
 
 /**
  * Regional buy box for `/drives/[slug]`.
@@ -47,7 +57,7 @@ export function DriveBuyCard({ hdd, safeReplacements, locale }: DriveBuyCardProp
   const route = useMemo(() => routeHddOffers(hdd, retailersConfig, region), [hdd, region]);
 
   const formattedMsrp = formatCatalogPrice(hdd, currency, locale);
-  const checkPriceLabel = t("detail.checkLatestPrice");
+  const checkPriceLabel = getShortCheckPriceLabel(locale);
 
   if (!risk.isRaidSafe || route.suppressedForSafety) {
     return (
@@ -72,26 +82,36 @@ export function DriveBuyCard({ hdd, safeReplacements, locale }: DriveBuyCardProp
                 return (
                   <div
                     key={rep.id}
-                    className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-safe-accent/40 bg-background p-3"
+                    className="flex flex-col gap-2.5 rounded-xl border border-safe-accent/40 bg-background p-3"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="break-long-word text-xs font-semibold text-foreground">
-                          {rep.brand} {rep.series} {rep.capacity_tb}TB
+                    <div className="flex items-start gap-2.5">
+                      <ProductTile
+                        image={getHddImage(rep.id)}
+                        alt={formatCompactDriveLabel(rep)}
+                        fit="contain"
+                        sizes="44px"
+                        fallbackKind="hdd"
+                        className="size-11 shrink-0 rounded-lg border border-border/70"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-1.5">
+                          <div className="break-long-word text-xs font-semibold text-foreground">
+                            {formatCompactDriveLabel(rep)}
+                          </div>
+                          <StatusBadge status="safe" label="CMR" showIcon={false} className="shrink-0" />
                         </div>
-                        <div className="spec-mono text-[11px] text-muted-foreground">
+                        <div className="spec-mono mt-0.5 text-[11px] text-muted-foreground">
                           {rep.model_code} · {rep.rpm} RPM
                           {repPrice !== null ? ` · ~${repPrice}` : ""}
                         </div>
                       </div>
-                      <StatusBadge status="safe" label="CMR" className="shrink-0" />
                     </div>
                     <Link
                       href={localeHref(locale, `/drives/${rep.id}/`)}
-                      className={cn(buttonVariants({ variant: "brand", size: "sm" }), "w-full justify-between")}
+                      className={cn(buttonVariants({ variant: "brand", size: "sm" }), "h-9 w-full justify-between")}
                     >
                       <span>{ui.smrReplacementCta}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </Link>
                   </div>
                 );
@@ -108,7 +128,7 @@ export function DriveBuyCard({ hdd, safeReplacements, locale }: DriveBuyCardProp
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Store className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <Store className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <CardTitle>{t("detail.buyChassisHeading", { region })}</CardTitle>
           </div>
           {formattedMsrp !== null && (
@@ -137,25 +157,21 @@ export function DriveBuyCard({ hdd, safeReplacements, locale }: DriveBuyCardProp
         {route.offers.map((offer, idx) => (
           <div key={offer.retailerId} className="flex flex-col gap-1">
             {offer.isHighCommissionDirect && (
-              <div>
-                <Badge variant="brand" className="text-[11px] leading-[14px]">
-                  {t("detail.officialStore")}
-                </Badge>
-              </div>
+              <span className="text-[11px] font-medium text-muted-foreground">{t("detail.officialStore")}</span>
             )}
             <a
               href={offer.url}
               rel={offer.rel}
               target={offer.target}
               className={cn(
-                buttonVariants({ variant: idx === 0 ? "brand" : "outline", size: "sm" }),
-                "w-full justify-between",
+                buttonVariants({ variant: idx === 0 ? "primary" : "outline", size: "sm" }),
+                "h-9 w-full justify-between gap-2 px-3",
               )}
             >
-              <span className="truncate">{offer.retailerName}</span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs">
+              <span className="whitespace-nowrap font-semibold">{formatRetailerShortName(offer)}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs opacity-90">
                 <span>{checkPriceLabel}</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
               </span>
             </a>
           </div>

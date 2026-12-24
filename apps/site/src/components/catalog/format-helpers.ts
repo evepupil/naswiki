@@ -1,13 +1,24 @@
 import {
   formatCurrency,
   getMissingReasonI18nKey,
+  type CommunityCompatStatus,
+  type CompatPartCategory,
   type CurrencyCode,
+  type HddFormFactor,
+  type HdrToneMappingTier,
+  type ImmichAccelMode,
   type LanPort,
   type Locale,
+  type M2DriveLockPolicy,
   type MissingReason,
+  type NasFormFactor,
   type NasM2Slot,
   type NasModel,
+  type OfficialCompatStatus,
   type PcieExpansionSlot,
+  type RamFormFactor,
+  type RamType,
+  type SataDriveLockPolicy,
 } from "@homenas/catalog";
 import { resolveRegionalPrice, type RegionalPriceFields } from "@homenas/nas-core";
 import { getLocaleMeta, type TranslatorFn } from "@/lib/i18n";
@@ -600,4 +611,218 @@ export function formatBaysBadge(
   }
   const total = nas.bays_35_sata + nas.bays_25_dedicated;
   return interpolateTemplate(copy.baysUnit, { n: total });
+}
+
+function humanizeSnakeFallback(value: string): string {
+  return value
+    .split("_")
+    .filter((segment) => segment.length > 0)
+    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+    .join(" ");
+}
+
+/**
+ * Formats internal RAM type enums (e.g. `DDR4_ECC`) into clean human-readable labels.
+ */
+export function formatRamType(ramType: RamType | string): string {
+  switch (ramType) {
+    case "DDR3":
+      return "DDR3";
+    case "DDR4":
+      return "DDR4";
+    case "DDR4_ECC":
+      return "DDR4 ECC";
+    case "DDR5":
+      return "DDR5";
+    case "DDR5_ECC":
+      return "DDR5 ECC";
+    case "LPDDR4X":
+      return "LPDDR4X";
+    case "LPDDR5":
+      return "LPDDR5";
+    default:
+      return ramType.replaceAll("_", " ");
+  }
+}
+
+/**
+ * Formats RAM form factor enums (e.g. `soldered_only` -> `Soldered`).
+ */
+export function formatRamFormFactor(ff: RamFormFactor | string): string {
+  switch (ff) {
+    case "soldered_only":
+      return "Soldered";
+    case "SO-DIMM":
+      return "SO-DIMM";
+    case "UDIMM":
+      return "UDIMM";
+    default:
+      return humanizeSnakeFallback(ff);
+  }
+}
+
+/**
+ * Formats NAS chassis form factor enums into readable labels.
+ */
+export function formatNasFormFactor(ff: NasFormFactor | string): string {
+  switch (ff) {
+    case "desktop":
+      return "Desktop";
+    case "all_flash":
+      return "All-Flash";
+    case "rackmount_1u":
+      return "1U Rackmount";
+    case "rackmount_2u":
+      return "2U Rackmount";
+    case "compact":
+      return "Compact";
+    default:
+      return humanizeSnakeFallback(ff);
+  }
+}
+
+/**
+ * Formats HDD physical form factor enums (`3.5_sata` -> `3.5" SATA`).
+ */
+export function formatHddFormFactor(ff: HddFormFactor | string): string {
+  switch (ff) {
+    case "3.5_sata":
+      return '3.5" SATA';
+    case "2.5_sata":
+      return '2.5" SATA';
+    default:
+      return humanizeSnakeFallback(ff);
+  }
+}
+
+/**
+ * Formats SATA and M.2 drive-lock policy enums into concise user-facing text.
+ */
+export function formatDriveLockStatus(policy: SataDriveLockPolicy | M2DriveLockPolicy | string): string {
+  switch (policy) {
+    case "open":
+      return "Open";
+    case "warn_only":
+      return "Warning only";
+    case "hcl_required_pool":
+      return "HCL required";
+    case "cache_only_hcl":
+      return "Cache only / HCL";
+    case "vendor_locked":
+      return "Vendor locked";
+    case "not_applicable":
+      return "N/A";
+    default:
+      return humanizeSnakeFallback(policy);
+  }
+}
+
+/**
+ * Formats CPU HDR tone-mapping capability tiers into readable labels.
+ */
+export function formatHdrToneMappingTier(tier: HdrToneMappingTier | string): string {
+  switch (tier) {
+    case "quicksync_hdr_av1":
+      return "QuickSync HDR + AV1";
+    case "quicksync_hdr":
+      return "QuickSync HDR";
+    case "quicksync_basic":
+      return "QuickSync";
+    case "high_perf":
+      return "Hardware HDR";
+    case "software_only":
+      return "Software only";
+    case "none":
+      return "None";
+    default:
+      return humanizeSnakeFallback(tier);
+  }
+}
+
+/**
+ * Formats Immich AI hardware acceleration modes into readable labels.
+ */
+export function formatImmichAccel(accel: ImmichAccelMode | string): string {
+  switch (accel) {
+    case "openvino_igpu":
+      return "Intel OpenVINO iGPU";
+    case "cuda":
+      return "NVIDIA CUDA";
+    case "cpu_only":
+      return "CPU only";
+    default:
+      return humanizeSnakeFallback(accel);
+  }
+}
+
+/**
+ * Formats both official HCL and community compatibility report statuses.
+ */
+export function formatCompatStatus(status: OfficialCompatStatus | CommunityCompatStatus | string): string {
+  switch (status) {
+    case "hcl_verified":
+      return "HCL Verified";
+    case "supported":
+      return "Supported";
+    case "unsupported":
+      return "Unsupported";
+    case "unlisted":
+      return "Unlisted";
+    case "verified_working":
+      return "Verified Working";
+    case "works_with_warning":
+      return "Works (Warning)";
+    case "works_with_script":
+      return "Works (Script)";
+    case "incompatible":
+      return "Incompatible";
+    case "unknown":
+      return "Unknown";
+    default:
+      return humanizeSnakeFallback(status);
+  }
+}
+
+/**
+ * Formats compatibility report part categories into readable labels.
+ */
+export function formatPartCategory(cat: CompatPartCategory | string): string {
+  switch (cat) {
+    case "expansion_unit":
+      return "Expansion Unit";
+    case "hdd":
+      return "HDD";
+    case "nvme":
+      return "NVMe";
+    case "ram":
+      return "RAM";
+    case "ups":
+      return "UPS";
+    case "nic":
+      return "NIC";
+    default:
+      return humanizeSnakeFallback(cat);
+  }
+}
+
+/**
+ * Formats filesystem profile enums into readable labels.
+ */
+export function formatFilesystem(fs: string): string {
+  switch (fs) {
+    case "btrfs_dsm":
+      return "Btrfs (DSM)";
+    case "btrfs_generic":
+    case "btrfs":
+      return "Btrfs";
+    case "zfs":
+      return "ZFS";
+    case "ext4_dsm":
+      return "EXT4 (DSM)";
+    case "ext4_generic":
+    case "ext4":
+      return "EXT4";
+    default:
+      return humanizeSnakeFallback(fs);
+  }
 }

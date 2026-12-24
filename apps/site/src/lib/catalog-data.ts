@@ -24,6 +24,7 @@ import i18nFrRaw from "@/data/i18n-fr.json";
 import i18nJaRaw from "@/data/i18n-ja.json";
 import i18nZhRaw from "@/data/i18n-zh.json";
 import siteContentRaw from "@/data/site-content.json";
+import { getHddImage, getNasImage, type SiteImageMeta } from "./media";
 
 export type LocalizedTextMap = Readonly<Record<Locale, string>>;
 
@@ -98,6 +99,7 @@ export interface QuickSearchItem {
   readonly subtitle: string;
   readonly keywords: string;
   readonly routePath: string;
+  readonly image?: SiteImageMeta | null;
   readonly badge?: string;
   readonly badgeTone?: "safe" | "caution" | "danger";
 }
@@ -341,6 +343,7 @@ export function getQuickSearchItems(): readonly QuickSearchItem[] {
         .join(" ")
         .toLowerCase(),
       routePath: `/nas/${nas.id}/`,
+      image: getNasImage(nas.id),
       badge: baysLabel,
     });
   }
@@ -356,6 +359,7 @@ export function getQuickSearchItems(): readonly QuickSearchItem[] {
         .join(" ")
         .toLowerCase(),
       routePath: `/drives/${hdd.id}/`,
+      image: getHddImage(hdd.id),
       badge: hdd.recording_tech,
       badgeTone: techTone,
     });
@@ -372,6 +376,7 @@ export function getQuickSearchItems(): readonly QuickSearchItem[] {
         .join(" ")
         .toLowerCase(),
       routePath: `/memory/`,
+      image: null,
       badge: ram.ecc ? "ECC" : ram.ddr_gen,
     });
   }

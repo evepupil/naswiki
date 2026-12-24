@@ -4,6 +4,7 @@ import type { NasModel } from "@homenas/catalog";
 import { DEFAULT_SYNOLOGY_M2_SCRIPT_URL, evaluateDriveLock } from "@homenas/nas-core";
 import { ExternalLink, Info } from "lucide-react";
 import Link from "next/link";
+import { ProductTile, formatDriveLockStatus, formatRamType } from "@/components/catalog";
 import {
   Badge,
   ConfidenceBadge,
@@ -18,7 +19,8 @@ import {
 } from "@/components/ui";
 import { getNasModelById, nasM2Slots } from "@/lib/catalog-data";
 import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
-import { getConfidenceLabel, getTrafficStatusLabel } from "../screener/screener-copy";
+import { getNasImage } from "@/lib/media";
+import { getConfidenceLabel } from "../screener/screener-copy";
 import { getMigrationExtraCopy } from "./migration-copy";
 
 const BENCHMARK_MODEL_IDS: readonly string[] = [
@@ -73,14 +75,17 @@ export function MigrationRamScriptMatrix({
   return (
     <section aria-labelledby="migration-ram-matrix-heading" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="migration-ram-matrix-heading" className="text-[18px] leading-6 font-semibold text-foreground">
+        <h2
+          id="migration-ram-matrix-heading"
+          className="text-[18px] leading-6 font-semibold tracking-tight text-foreground"
+        >
           {t("migration.scriptTableHeading")}
         </h2>
         <a
           href={DEFAULT_SYNOLOGY_M2_SCRIPT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-medium text-foreground underline decoration-border underline-offset-2 hover:text-brand"
         >
           <span>007revad / Synology_enable_M2_volume</span>
           <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -90,10 +95,10 @@ export function MigrationRamScriptMatrix({
       <Table stickyFirstCol>
         <TableHeader>
           <TableRow>
-            <TableHead className="min-w-[180px]">{t("migration.colChassis")}</TableHead>
+            <TableHead className="min-w-[230px]">{t("migration.colChassis")}</TableHead>
             <TableHead className="min-w-[115px]">{t("migration.colOffRam")}</TableHead>
             <TableHead className="min-w-[155px]">{t("migration.colUnoffRam")}</TableHead>
-            <TableHead className="min-w-[150px]">{t("migration.colSlots")}</TableHead>
+            <TableHead className="min-w-[155px]">{t("migration.colSlots")}</TableHead>
             <TableHead className="min-w-[140px]">{t("migration.colSataPolicy")}</TableHead>
             <TableHead className="min-w-[180px]">{t("migration.colM2Policy")}</TableHead>
             <TableHead className="min-w-[155px]">{t("migration.colScript")}</TableHead>
@@ -114,30 +119,42 @@ export function MigrationRamScriptMatrix({
 
             return (
               <TableRow key={nas.id}>
-                {/* Sticky Model */}
+                {/* Sticky Model with 40px real chassis thumbnail */}
                 <TableCell className="align-top">
-                  <div className="flex flex-col gap-1">
-                    <Link
-                      href={localeHref(locale, `/nas/${nas.id}/`)}
-                      className="break-long-word font-semibold text-foreground hover:text-brand hover:underline"
-                    >
-                      {nas.full_name}
-                    </Link>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {isSource && (
-                        <Badge variant="brand" className="px-1.5 py-0 text-[10px]">
-                          {extra.sourceTag}
-                        </Badge>
-                      )}
-                      {isTarget && (
-                        <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-                          {extra.targetTag}
-                        </Badge>
-                      )}
-                      <ConfidenceBadge
-                        tier={nas.ram_confidence}
-                        label={getConfidenceLabel(locale, nas.ram_confidence)}
+                  <div className="flex items-start gap-2.5">
+                    <Link href={localeHref(locale, `/nas/${nas.id}/`)} className="shrink-0">
+                      <ProductTile
+                        image={getNasImage(nas.id)}
+                        alt={nas.full_name}
+                        fit="contain"
+                        sizes="40px"
+                        fallbackKind="nas"
+                        className="size-10 rounded-lg border border-border/70"
                       />
+                    </Link>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <Link
+                        href={localeHref(locale, `/nas/${nas.id}/`)}
+                        className="break-long-word font-semibold text-foreground hover:text-brand hover:underline"
+                      >
+                        {nas.full_name}
+                      </Link>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {isSource && (
+                          <Badge variant="brand" className="px-1.5 py-0 text-[10px]">
+                            {extra.sourceTag}
+                          </Badge>
+                        )}
+                        {isTarget && (
+                          <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                            {extra.targetTag}
+                          </Badge>
+                        )}
+                        <ConfidenceBadge
+                          tier={nas.ram_confidence}
+                          label={getConfidenceLabel(locale, nas.ram_confidence)}
+                        />
+                      </div>
                     </div>
                   </div>
                 </TableCell>
@@ -178,7 +195,7 @@ export function MigrationRamScriptMatrix({
                   </div>
                 </TableCell>
 
-                {/* Physical Slots + Soldered + ECC */}
+                {/* Physical Slots + Soldered + Clean RAM Type */}
                 <TableCell className="align-top">
                   <div className="flex flex-col gap-1">
                     <span className="spec-mono text-xs font-medium text-foreground">
@@ -186,9 +203,9 @@ export function MigrationRamScriptMatrix({
                       {nas.ram_soldered_gb > 0 ? ` + ${String(nas.ram_soldered_gb)}GB ${extra.solderedShort}` : ""}
                     </span>
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-[11px] text-muted-foreground">{nas.ram_type}</span>
+                      <span className="text-[11px] text-muted-foreground">{formatRamType(nas.ram_type)}</span>
                       {nas.ram_ecc_supported && (
-                        <Badge variant="confidence" className="px-1.5 py-0 text-[10px]">
+                        <Badge variant="neutral" className="px-1.5 py-0 text-[10px]">
                           {extra.eccTag}
                         </Badge>
                       )}
@@ -199,10 +216,7 @@ export function MigrationRamScriptMatrix({
                 {/* SATA Policy */}
                 <TableCell className="align-top">
                   <div className="flex flex-wrap items-center gap-1">
-                    <StatusBadge
-                      status={driveLock.sata.status}
-                      label={getTrafficStatusLabel(locale, driveLock.sata.status)}
-                    />
+                    <StatusBadge status={driveLock.sata.status} label={formatDriveLockStatus(driveLock.sata.policy)} />
                     {driveLock.sata.versionBadge !== null && (
                       <Badge variant="caution" className="px-1.5 py-0 text-[10px]">
                         {driveLock.sata.versionBadge}
@@ -220,7 +234,7 @@ export function MigrationRamScriptMatrix({
                       label={
                         driveLock.m2.policy === "not_applicable"
                           ? t("missing.not_applicable")
-                          : getTrafficStatusLabel(locale, driveLock.m2.status)
+                          : formatDriveLockStatus(driveLock.m2.policy)
                       }
                     />
                     <SourceCitationPopover
@@ -246,7 +260,7 @@ export function MigrationRamScriptMatrix({
                       href={driveLock.m2.scriptUrl ?? DEFAULT_SYNOLOGY_M2_SCRIPT_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-foreground underline decoration-border underline-offset-2 hover:text-brand"
                     >
                       <span>{t("migration.scriptAvailable")}</span>
                       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />

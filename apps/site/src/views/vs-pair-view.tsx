@@ -1,14 +1,19 @@
-import { formatCurrency } from "@homenas/catalog";
+import { formatCurrency, type NasModel } from "@homenas/catalog";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowRightLeft, Calculator, ChevronRight, Zap } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, Calculator, Zap } from "lucide-react";
 import Link from "next/link";
 import {
+  ProductTile,
+  SectionHeading,
+  formatBaysBadge,
+  formatDriveLockStatus,
+  formatHdrToneMappingTier,
+  formatImmichAccel,
+  formatRamFormFactor,
+  formatRamType,
+} from "@/components/catalog";
+import {
   Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   ConfidenceBadge,
   SourceCitationPopover,
   StatusBadge,
@@ -26,19 +31,24 @@ import {
   formatExpansionProtocol,
   formatLanPorts,
   formatM2AllowedUsage,
-  formatM2LockLabel,
   formatM2SlotCompact,
   formatNoisePair,
   formatPcieExpansionSlot,
   formatPowerTriplet,
   formatRamHeadline,
-  formatSataLockLabel,
   getRecommendedWdRedPlusHdds,
   type RegionalPowerComparison,
 } from "@/features/dynamic-compare/compare-helpers";
 import { VsPurchasePanel } from "@/features/dynamic-compare/VsPurchasePanel";
-import { curatedVsItems, getBrandById, getNasModelById, type CuratedVsItem } from "@/lib/catalog-data";
+import {
+  curatedVsItems,
+  getBrandById,
+  getCpuProfileById,
+  getNasModelById,
+  type CuratedVsItem,
+} from "@/lib/catalog-data";
 import { createTranslator, getLocaleMeta, localeHref, pickLocalizedText, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export function buildVsPairMetadata(locale: Locale, item: CuratedVsItem): Metadata {
@@ -87,50 +97,46 @@ function PowerRegionCard({
   const winnerName = estimate.lowerCostSide === "A" ? nasAName : estimate.lowerCostSide === "B" ? nasBName : null;
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-caution-accent" aria-hidden="true" />
-            <span>{label}</span>
-          </CardTitle>
-          <Badge variant="neutral" className="spec-mono">
-            {estimate.driveCount}× 8TB CMR · 3 yr
-          </Badge>
-        </div>
-        <CardDescription className="spec-mono text-xs">4h load / 14h idle / 6h sleep · 26,280 h</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-[var(--radius-md)] border border-border bg-background p-3">
-            <div className="truncate text-xs font-semibold text-muted-foreground">{nasAName}</div>
-            <div className="spec-mono mt-1 text-xl font-bold text-foreground">{costA}</div>
-            <div className="spec-mono mt-1 text-[11px] text-muted-foreground">
-              {t("tco.avgPower", { watts: estimate.powerA.averageWatts.toFixed(1) })} ·{" "}
-              {t("tco.threeYearKwh", { kwh: Math.round(estimate.powerA.threeYearKwh) })}
-            </div>
-          </div>
-          <div className="rounded-[var(--radius-md)] border border-border bg-background p-3">
-            <div className="truncate text-xs font-semibold text-muted-foreground">{nasBName}</div>
-            <div className="spec-mono mt-1 text-xl font-bold text-foreground">{costB}</div>
-            <div className="spec-mono mt-1 text-[11px] text-muted-foreground">
-              {t("tco.avgPower", { watts: estimate.powerB.averageWatts.toFixed(1) })} ·{" "}
-              {t("tco.threeYearKwh", { kwh: Math.round(estimate.powerB.threeYearKwh) })}
-            </div>
+    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+          <Zap className="size-4 text-muted-foreground" aria-hidden="true" />
+          <span>{label}</span>
+        </h3>
+        <span className="spec-mono text-xs text-muted-foreground">{estimate.driveCount}× 8TB CMR · 3 yr</span>
+      </div>
+      <p className="spec-mono text-xs text-muted-foreground">4h load / 14h idle / 6h sleep · 26,280 h</p>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-border bg-background p-3">
+          <div className="truncate text-xs font-medium text-muted-foreground">{nasAName}</div>
+          <div className="spec-mono mt-1 text-xl font-bold text-foreground">{costA}</div>
+          <div className="spec-mono mt-1 text-[11px] text-muted-foreground">
+            {t("tco.avgPower", { watts: estimate.powerA.averageWatts.toFixed(1) })} ·{" "}
+            {t("tco.threeYearKwh", { kwh: Math.round(estimate.powerA.threeYearKwh) })}
           </div>
         </div>
-        <div className="rounded-[var(--radius-sm)] bg-secondary px-3 py-2 text-xs font-medium text-foreground">
-          {winnerName !== null ? (
-            <span>
-              <strong className="text-brand">{winnerName}</strong> · <span className="spec-mono">-{savings}</span> (
-              {t("tco.legendPower")})
-            </span>
-          ) : (
-            <span>{t("tco.tieBanner")}</span>
-          )}
+        <div className="rounded-lg border border-border bg-background p-3">
+          <div className="truncate text-xs font-medium text-muted-foreground">{nasBName}</div>
+          <div className="spec-mono mt-1 text-xl font-bold text-foreground">{costB}</div>
+          <div className="spec-mono mt-1 text-[11px] text-muted-foreground">
+            {t("tco.avgPower", { watts: estimate.powerB.averageWatts.toFixed(1) })} ·{" "}
+            {t("tco.threeYearKwh", { kwh: Math.round(estimate.powerB.threeYearKwh) })}
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      <div className="rounded-lg bg-secondary px-3 py-2 text-xs font-medium text-foreground">
+        {winnerName !== null ? (
+          <span>
+            <strong className="font-semibold">{winnerName}</strong> · <span className="spec-mono">-{savings}</span> (
+            {t("tco.legendPower")})
+          </span>
+        ) : (
+          <span>{t("tco.tieBanner")}</span>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -166,6 +172,15 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
           candidate.nas_a_id === nasB.id ||
           candidate.nas_b_id === nasB.id),
     )
+    .map((rel) => ({
+      rel,
+      relA: getNasModelById(rel.nas_a_id),
+      relB: getNasModelById(rel.nas_b_id),
+    }))
+    .filter(
+      (entry): entry is { rel: (typeof curatedVsItems)[number]; relA: NasModel; relB: NasModel } =>
+        entry.relA !== undefined && entry.relB !== undefined,
+    )
     .slice(0, 6);
 
   const tcoUrl = localeHref(
@@ -178,162 +193,193 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10 pb-8">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-        <Link href={localeHref(locale, "/")} className="hover:text-brand">
-          {t("detail.breadcrumbHome")}
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        <Link href={localeHref(locale, "/compare/")} className="hover:text-brand">
-          {t("nav.compare")}
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="font-medium text-foreground">{title}</span>
+      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link href={localeHref(locale, "/")} className="hover:text-foreground hover:underline">
+              {t("detail.breadcrumbHome")}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href={localeHref(locale, "/compare/")} className="hover:text-foreground hover:underline">
+              {t("nav.compare")}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="text-foreground">
+            {title}
+          </li>
+        </ol>
       </nav>
 
-      {/* Hero Summary Card */}
-      <Card variant="panel">
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="brand">{item.category}</Badge>
-            <span className="spec-mono text-xs text-muted-foreground">
-              {nasA.full_name} vs {nasB.full_name}
-            </span>
+      {/* Hero Summary Panel with Dual Real NAS Product Photos */}
+      <section className="rounded-xl border border-border bg-card p-5 md:p-6">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          <div className="flex flex-col gap-3 lg:col-span-7">
+            <h1 className="break-long-word text-[26px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
+              {title}
+            </h1>
+            <p className="text-sm leading-6 text-muted-foreground sm:text-base">{summary}</p>
+            <p className="rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground">
+              {item.highlight_reason}
+            </p>
+
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <Link
+                href={tcoUrl}
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground shadow-[var(--shadow-pill)] transition-[filter] duration-150 hover:brightness-92"
+              >
+                <Calculator className="size-4" aria-hidden="true" />
+                <span>{t("compare.openInTco")}</span>
+              </Link>
+              <Link
+                href={localeHref(locale, "/migration/")}
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-input bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <span>{t("detail.sendToMigration")}</span>
+              </Link>
+              <Link
+                href={compareUrl}
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-input bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <ArrowRightLeft className="size-4" aria-hidden="true" />
+                <span>{t("home.matchupsViewAll")}</span>
+              </Link>
+            </div>
           </div>
-          <h1 className="break-long-word mt-1 text-[28px] leading-[34px] font-bold tracking-tight text-foreground">
-            {title}
-          </h1>
-          <p className="max-w-3xl text-base leading-6 text-muted-foreground">{summary}</p>
-          <p className="mt-1 rounded-[var(--radius-md)] border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground">
-            {item.highlight_reason}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={tcoUrl}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-pill)] transition-[filter] duration-150 hover:brightness-92"
-            >
-              <Calculator className="h-4 w-4" aria-hidden="true" />
-              <span>{t("compare.openInTco")}</span>
-            </Link>
-            <Link
-              href={localeHref(locale, "/migration/")}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
-            >
-              <span>{t("detail.sendToMigration")}</span>
-            </Link>
-            <Link
-              href={compareUrl}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
-            >
-              <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{t("home.matchupsViewAll")}</span>
-            </Link>
+
+          <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+            {[nasA, nasB].map((nas) => (
+              <Link
+                key={nas.id}
+                href={localeHref(locale, `/nas/${nas.id}/`)}
+                className="group flex flex-col gap-2 rounded-xl border border-border bg-background p-2.5 transition-colors hover:border-foreground"
+              >
+                <ProductTile
+                  image={getNasImage(nas.id)}
+                  fit="contain"
+                  priority
+                  alt={nas.full_name}
+                  sizes="(min-width: 1024px) 220px, 44vw"
+                  fallbackLabel={nas.model_name}
+                  fallbackKind="nas"
+                  className="aspect-square w-full rounded-lg"
+                  imageClassName="transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
+                />
+                <span className="truncate text-center text-xs font-semibold text-foreground">{nas.full_name}</span>
+              </Link>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* A vs B Critical Pitfall Traffic-Light Cards */}
       <section aria-labelledby="vs-pitfalls-heading" className="flex flex-col gap-4">
-        <h2 id="vs-pitfalls-heading" className="text-[22px] leading-[28px] font-bold text-foreground">
-          {t("detail.pitfallsHeading")}
-        </h2>
+        <SectionHeading id="vs-pitfalls-heading" title={t("detail.pitfallsHeading")} />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {[
             { bundle: evalA, brand: brandA },
             { bundle: evalB, brand: brandB },
           ].map(({ bundle, brand }) => {
             const { nas, transcode, driveLock } = bundle;
+            const cpu = getCpuProfileById(nas.cpu_id);
             return (
-              <Card key={nas.id}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      {brand !== undefined && (
+              <div key={nas.id} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ProductTile
+                      image={getNasImage(nas.id)}
+                      fit="contain"
+                      alt=""
+                      sizes="48px"
+                      fallbackKind="nas"
+                      className="size-12 shrink-0 rounded-lg border border-border"
+                    />
+                    <div className="min-w-0">
+                      {brand !== undefined ? (
                         <Link
                           href={localeHref(locale, `/brands/${brand.id}/`)}
-                          className="text-xs font-semibold uppercase tracking-wide text-brand hover:underline"
+                          className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
                         >
                           {brand.name}
                         </Link>
-                      )}
-                      <CardTitle className="mt-0.5 text-lg">
-                        <Link href={localeHref(locale, `/nas/${nas.id}/`)} className="hover:text-brand">
+                      ) : null}
+                      <h3 className="truncate text-base font-semibold text-foreground">
+                        <Link href={localeHref(locale, `/nas/${nas.id}/`)} className="hover:underline">
                           {nas.full_name}
                         </Link>
-                      </CardTitle>
-                      <CardDescription className="spec-mono text-xs">
+                      </h3>
+                      <p className="spec-mono truncate text-xs text-muted-foreground">
                         {formatBaysSummary(nas)} · {formatLanPorts(nas)} · {nas.os_name}
-                      </CardDescription>
+                      </p>
                     </div>
-                    <ConfidenceBadge tier={nas.confidence} label={t(`confidence.${nas.confidence}`)} />
                   </div>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <ConfidenceBadge tier={nas.confidence} label={t(`confidence.${nas.confidence}`)} />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {/* 4K Transcode */}
-                  <div className="rounded-[var(--radius-md)] border border-border bg-background p-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("detail.pitfallTranscode")}
-                    </div>
+                  <div className="rounded-lg border border-border bg-background p-3">
+                    <div className="text-[11px] font-medium text-muted-foreground">{t("detail.pitfallTranscode")}</div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      {transcode !== null && (
+                      {transcode !== null ? (
                         <StatusBadge
                           status={transcode.status}
                           striped={transcode.status === "danger"}
                           label={transcode.hasIgpu ? `~${String(transcode.est4kStreams)}× 4K` : t("status.blocked")}
                         />
-                      )}
-                      {transcode?.av1DecodeSupported && <Badge variant="neutral">AV1</Badge>}
+                      ) : null}
+                      {transcode?.av1DecodeSupported ? <Badge variant="neutral">AV1</Badge> : null}
                     </div>
-                    <p className="mt-1.5 text-xs text-muted-foreground">{transcode?.cpuName ?? nas.cpu_id}</p>
+                    <p className="mt-1.5 truncate text-xs text-muted-foreground">
+                      {transcode?.cpuName ?? nas.cpu_id}
+                      {cpu !== undefined ? ` · ${formatHdrToneMappingTier(cpu.hdr_tone_mapping_tier)}` : ""}
+                    </p>
                   </div>
 
                   {/* SATA & M.2 Drive Lock */}
-                  <div className="rounded-[var(--radius-md)] border border-border bg-background p-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("detail.pitfallDriveLock")}
-                    </div>
+                  <div className="rounded-lg border border-border bg-background p-3">
+                    <div className="text-[11px] font-medium text-muted-foreground">{t("detail.pitfallDriveLock")}</div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <StatusBadge
                         status={driveLock.sata.status}
-                        label={`SATA: ${formatSataLockLabel(nas.sata_drive_lock_policy, t)}`}
+                        label={`SATA: ${formatDriveLockStatus(nas.sata_drive_lock_policy)}`}
                         striped={driveLock.sata.status === "danger"}
                       />
                       <StatusBadge
                         status={driveLock.m2.status}
-                        label={`M.2: ${formatM2LockLabel(nas.m2_drive_lock_policy, t)}`}
+                        label={`M.2: ${formatDriveLockStatus(nas.m2_drive_lock_policy)}`}
                         striped={driveLock.m2.status === "danger"}
                       />
                     </div>
-                    {nas.drive_lock_min_os_ver !== null && (
+                    {nas.drive_lock_min_os_ver !== null ? (
                       <div className="mt-1.5">
-                        <Badge variant="caution" className="spec-mono text-[11px]">
+                        <Badge variant="outline" className="spec-mono text-[11px]">
                           {nas.drive_lock_min_os_ver}
                         </Badge>
                       </div>
-                    )}
+                    ) : null}
                   </div>
 
                   {/* Dual RAM Limits */}
-                  <div className="rounded-[var(--radius-md)] border border-border bg-background p-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("detail.pitfallRam")}
-                    </div>
+                  <div className="rounded-lg border border-border bg-background p-3">
+                    <div className="text-[11px] font-medium text-muted-foreground">{t("detail.pitfallRam")}</div>
                     <div className="spec-mono mt-1.5 text-sm font-bold text-foreground">{formatRamHeadline(nas)}</div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                      <span>{t("detail.ramSlotsTotal", { count: nas.ram_slots_total })}</span>
+                    <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                      <span>{formatRamType(nas.ram_type)}</span>
                       <span>·</span>
-                      <span>{nas.ram_ecc_supported ? t("detail.ramEccYes") : t("detail.ramEccNo")}</span>
+                      <span>{formatRamFormFactor(nas.ram_form_factor)}</span>
+                      <span>·</span>
+                      <span>{t("detail.ramSlotsTotal", { count: nas.ram_slots_total })}</span>
                     </div>
                   </div>
 
                   {/* M.2 Speed & Power */}
-                  <div className="rounded-[var(--radius-md)] border border-border bg-background p-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("detail.pitfallM2Power")}
-                    </div>
+                  <div className="rounded-lg border border-border bg-background p-3">
+                    <div className="text-[11px] font-medium text-muted-foreground">{t("detail.pitfallM2Power")}</div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <StatusBadge
                         status={driveLock.m2SlotAnalysis.status}
@@ -349,8 +395,8 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
                     </div>
                     <p className="spec-mono mt-1 text-[11px] text-muted-foreground">{formatPowerTriplet(nas, t)}</p>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -358,16 +404,35 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
 
       {/* Per-Slot M.2 & Dual-Limit RAM & Hardware Spec Matrix */}
       <section aria-labelledby="vs-matrix-heading" className="flex flex-col gap-4">
-        <h2 id="vs-matrix-heading" className="text-[22px] leading-[28px] font-bold text-foreground">
-          {t("detail.m2TableHeading")} & {t("detail.specGroupMemory")}
-        </h2>
+        <SectionHeading
+          id="vs-matrix-heading"
+          title={`${t("detail.m2TableHeading")} & ${t("detail.specGroupMemory")}`}
+        />
 
         <Table stickyFirstCol>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="w-[200px] min-w-[150px]">{t("catalog.colModel")}</TableHead>
-              <TableHead className="min-w-[240px]">{nasA.full_name}</TableHead>
-              <TableHead className="min-w-[240px]">{nasB.full_name}</TableHead>
+            <TableRow className="bg-card hover:bg-transparent">
+              <TableHead className="w-[200px] min-w-[150px] align-top pt-4">{t("catalog.colModel")}</TableHead>
+              {[nasA, nasB].map((nas) => (
+                <TableHead key={nas.id} className="min-w-[240px] py-4 align-top whitespace-normal">
+                  <div className="flex items-center gap-3">
+                    <ProductTile
+                      image={getNasImage(nas.id)}
+                      fit="contain"
+                      alt=""
+                      sizes="48px"
+                      fallbackKind="nas"
+                      className="size-12 shrink-0 rounded-lg border border-border"
+                    />
+                    <Link
+                      href={localeHref(locale, `/nas/${nas.id}/`)}
+                      className="text-sm font-semibold text-foreground hover:underline"
+                    >
+                      {nas.full_name}
+                    </Link>
+                  </div>
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -380,7 +445,8 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
                   <div className="flex flex-col gap-1">
                     <span className="spec-mono font-semibold text-foreground">{formatRamHeadline(entry.nas)}</span>
                     <span className="text-xs text-muted-foreground">
-                      {entry.nas.ram_stock_gb} GB {entry.nas.ram_type} ({entry.nas.ram_form_factor}) ·{" "}
+                      {entry.nas.ram_stock_gb} GB {formatRamType(entry.nas.ram_type)} (
+                      {formatRamFormFactor(entry.nas.ram_form_factor)}) ·{" "}
                       {t("detail.ramSlotsTotal", { count: entry.nas.ram_slots_total })}
                       {entry.nas.ram_soldered_gb > 0
                         ? ` · ${t("detail.ramSoldered", { gb: entry.nas.ram_soldered_gb })}`
@@ -389,6 +455,28 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
                   </div>
                 </TableCell>
               ))}
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="text-xs font-semibold text-muted-foreground">
+                {t("detail.pitfallTranscode")}
+              </TableCell>
+              {[evalA, evalB].map((entry) => {
+                const cpu = getCpuProfileById(entry.nas.cpu_id);
+                return (
+                  <TableCell key={`tc-${entry.nas.id}`}>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-medium text-foreground">
+                        {entry.transcode?.cpuName ?? entry.nas.cpu_id}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {cpu !== undefined ? formatHdrToneMappingTier(cpu.hdr_tone_mapping_tier) : "—"}
+                        {entry.transcode !== null ? ` · ${formatImmichAccel(entry.transcode.immichAccel)}` : ""}
+                      </span>
+                    </div>
+                  </TableCell>
+                );
+              })}
             </TableRow>
 
             {Array.from({ length: Math.max(maxM2Slots, 1) }, (_, idx) => {
@@ -443,11 +531,11 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
                     <span className="font-medium text-foreground">
                       {formatExpansionProtocol(entry.nas.expansion_port_protocol, t)}
                     </span>
-                    {entry.nas.expansion_unit_models.length > 0 && (
+                    {entry.nas.expansion_unit_models.length > 0 ? (
                       <span className="spec-mono text-xs text-muted-foreground">
                         {entry.nas.expansion_unit_models.join(", ")}
                       </span>
-                    )}
+                    ) : null}
                   </div>
                 </TableCell>
               ))}
@@ -461,9 +549,11 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
                 <TableCell key={`os-${entry.nas.id}`}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium text-foreground">{entry.nas.os_name}</span>
-                    <Badge variant={entry.nas.supports_third_party_os ? "safe" : "neutral"}>
+                    <span className="text-xs text-muted-foreground">
+                      (
                       {entry.nas.supports_third_party_os ? t("detail.specThirdPartyYes") : t("detail.specThirdPartyNo")}
-                    </Badge>
+                      )
+                    </span>
                   </div>
                 </TableCell>
               ))}
@@ -506,25 +596,23 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
       </section>
 
       {/* 3-Year Germany & US Electricity Cost Delta */}
-      {(powerDe !== null || powerUs !== null) && (
+      {powerDe !== null || powerUs !== null ? (
         <section aria-labelledby="vs-power-heading" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 id="vs-power-heading" className="text-[22px] leading-[28px] font-bold text-foreground">
-                {t("tco.stackedHeading")} — {t("tco.electricityHeading")}
-              </h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">{t("tco.subtitle")}</p>
-            </div>
+            <SectionHeading
+              id="vs-power-heading"
+              title={`${t("tco.stackedHeading")} — ${t("tco.electricityHeading")}`}
+            />
             <Link
               href={tcoUrl}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-2"
             >
               <span>{t("compare.openInTco")}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {powerDe !== null && (
+            {powerDe !== null ? (
               <PowerRegionCard
                 estimate={powerDe}
                 label={t("electricity.region.de")}
@@ -533,8 +621,8 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
                 locale={locale}
                 t={t}
               />
-            )}
-            {powerUs !== null && (
+            ) : null}
+            {powerUs !== null ? (
               <PowerRegionCard
                 estimate={powerUs}
                 label={t("electricity.region.us")}
@@ -543,13 +631,13 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
                 locale={locale}
                 t={t}
               />
-            )}
+            ) : null}
           </div>
         </section>
-      )}
+      ) : null}
 
       {/* Dual-Tier Regional Purchase Exits */}
-      {brandA !== undefined && brandB !== undefined && (
+      {brandA !== undefined && brandB !== undefined ? (
         <VsPurchasePanel
           locale={locale}
           nasA={nasA}
@@ -558,30 +646,52 @@ export function VsPairView({ locale, item }: VsPairViewProps) {
           brandB={brandB}
           companionHdds={companionHdds}
         />
-      )}
+      ) : null}
 
       {/* Related Matchups */}
-      {relatedMatchups.length > 0 && (
-        <section aria-labelledby="vs-related-heading" className="flex flex-col gap-4">
-          <h2 id="vs-related-heading" className="text-[18px] leading-[24px] font-bold text-foreground">
-            {t("home.matchupsHeading")}
-          </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {relatedMatchups.map((rel) => (
-              <Link key={rel.slug} href={localeHref(locale, `/vs/${rel.slug}/`)} className="group block">
-                <Card variant="interactive" className="h-full">
-                  <CardHeader className="pb-4">
-                    <CardTitle className="group-hover:text-brand">{pickLocalizedText(rel.titles, locale)}</CardTitle>
-                    <CardDescription className="line-clamp-2 text-xs">
-                      {pickLocalizedText(rel.summaries, locale)}
-                    </CardDescription>
-                  </CardHeader>
-                </Card>
-              </Link>
-            ))}
+      {relatedMatchups.length > 0 ? (
+        <section aria-labelledby="vs-related-heading" className="flex flex-col gap-4 border-t border-border pt-8">
+          <SectionHeading
+            id="vs-related-heading"
+            title={t("home.matchupsHeading")}
+            href={localeHref(locale, "/compare/")}
+          />
+          <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedMatchups.map(({ rel, relA, relB }) => {
+              const relTitle = pickLocalizedText(rel.titles, locale);
+              const caption = `${formatBaysBadge(relA, locale)} ${String(relA.max_native_lan_gbps)}GbE · ${formatBaysBadge(relB, locale)} ${String(relB.max_native_lan_gbps)}GbE`;
+              return (
+                <article key={rel.slug} className="group relative">
+                  <div className="grid grid-cols-2 gap-0.5 overflow-hidden rounded-xl border border-border/60">
+                    {[relA, relB].map((nas) => (
+                      <ProductTile
+                        key={nas.id}
+                        image={getNasImage(nas.id)}
+                        fit="contain"
+                        alt=""
+                        sizes="(min-width: 1024px) 180px, 45vw"
+                        fallbackLabel={nas.model_name}
+                        fallbackKind="nas"
+                        className="aspect-square"
+                        imageClassName="transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
+                      />
+                    ))}
+                  </div>
+                  <h3 className="mt-3 line-clamp-1 text-[15px] leading-5 font-medium text-foreground">
+                    <Link
+                      href={localeHref(locale, `/vs/${rel.slug}/`)}
+                      className="after:absolute after:inset-0 after:rounded-xl"
+                    >
+                      {relTitle}
+                    </Link>
+                  </h3>
+                  <p className="mt-0.5 truncate text-sm text-muted-foreground tabular-nums">{caption}</p>
+                </article>
+              );
+            })}
           </div>
         </section>
-      )}
+      ) : null}
     </div>
   );
 }

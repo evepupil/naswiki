@@ -26,6 +26,14 @@ const FEATURED_PRESET_IDS: readonly string[] = [
   "f4-424-pro-vs-dxp4800-plus-us",
 ];
 
+const FEATURED_PRESET_SHORT_LABELS: Readonly<Record<string, string>> = {
+  "ds925-plus-vs-dxp4800-plus-de": "DS925+ vs DXP4800+",
+  "smr-trap-wd60efax-vs-wd80efpx-us": "SMR Trap Demo",
+  "ds923-plus-vs-f4-424-pro-us": "DS923+ vs F4-424 Pro",
+  "ds423-plus-vs-ts-464-jp": "DS423+ vs TS-464",
+  "f4-424-pro-vs-dxp4800-plus-us": "F4-424 Pro vs DXP4800+",
+};
+
 export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) {
   const t = createTranslator(locale);
 
@@ -157,10 +165,10 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Centered 3-Tool Switcher Pill (Direction A Blueprint) */}
+      {/* Centered 3-Tool Switcher Pill */}
       <TcoToolTabs locale={locale} active="tco" />
 
-      {/* Page Title & Preset Strip */}
+      {/* Page Title & Single-Row Preset Strip */}
       <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="text-[24px] leading-[30px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
@@ -171,26 +179,28 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
           </p>
         </div>
 
-        {/* One-Click Presets */}
+        {/* One-Click Presets — crisp short labels, single-line whitespace-nowrap, zero truncation */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground">
+            <Sparkles className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             <span>Presets:</span>
           </span>
           {quickPresets.map((preset) => {
             const isActive = activePresetId === preset.id;
             const isSmrDemo = preset.id.includes("smr-trap");
+            const shortLabel = FEATURED_PRESET_SHORT_LABELS[preset.id] ?? preset.title_en;
             return (
               <button
                 key={preset.id}
                 type="button"
+                title={preset.title_en}
                 onClick={() => handleSelectPreset(preset.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 py-1 text-xs font-medium transition-colors duration-150",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   isActive
                     ? "border-brand bg-brand text-brand-foreground"
-                    : "border-input bg-card text-foreground hover:border-brand",
+                    : "border-input bg-card text-foreground hover:border-foreground/40",
                 )}
               >
                 {isSmrDemo && (
@@ -198,7 +208,7 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
                     SMR
                   </Badge>
                 )}
-                <span className="max-w-[240px] truncate">{preset.title_en}</span>
+                <span>{shortLabel}</span>
               </button>
             );
           })}

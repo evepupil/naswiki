@@ -2,11 +2,8 @@ import type { Locale, NasM2Slot, NasModel } from "@homenas/catalog";
 import { evaluateM2Slots } from "@homenas/nas-core";
 import { AlertTriangle } from "lucide-react";
 import {
-  Badge,
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
   SourceCitationPopover,
   StatusBadge,
   Table,
@@ -53,13 +50,11 @@ export function M2SlotTable({ nas, m2Slots, locale }: M2SlotTableProps) {
   return (
     <section aria-labelledby="m2-slots-heading" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="m2-slots-heading" className="text-[18px] leading-[24px] font-semibold text-foreground">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <h2 id="m2-slots-heading" className="text-[18px] leading-[24px] font-semibold tracking-tight text-foreground">
             {t("detail.m2TableHeading")}
           </h2>
-          <Badge variant="neutral" className="spec-mono">
-            {sortedSlots.length}
-          </Badge>
+          <span className="spec-mono text-xs text-muted-foreground">({sortedSlots.length})</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -70,14 +65,14 @@ export function M2SlotTable({ nas, m2Slots, locale }: M2SlotTableProps) {
 
       {sortedSlots.length === 0 ? (
         <Card>
-          <CardContent className="py-5 text-sm text-muted-foreground">{ui.noM2Slots}</CardContent>
+          <CardContent className="py-4 text-sm text-muted-foreground">{ui.noM2Slots}</CardContent>
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {(analysis.isAsymmetric || analysis.hasPcie3x1Bottleneck) && (
             <div
               role="note"
-              className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-dashed border-caution-accent bg-caution-bg px-4 py-3 text-xs leading-5 text-caution-fg"
+              className="flex items-start gap-2.5 rounded-xl border border-dashed border-caution-accent bg-caution-bg px-4 py-3 text-xs leading-5 text-caution-fg"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div className="flex flex-col gap-1">
@@ -167,23 +162,18 @@ export function M2SlotTable({ nas, m2Slots, locale }: M2SlotTableProps) {
           </Table>
 
           {sortedSlots.some((s) => s.notes !== null) && (
-            <Card>
-              <CardHeader className="py-3">
-                <CardTitle className="text-xs font-semibold text-muted-foreground">{ui.compatNotes}</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-1.5 pt-0 pb-3.5 text-xs leading-5 text-muted-foreground">
-                {sortedSlots
-                  .filter((s) => s.notes !== null)
-                  .map((s) => (
-                    <p key={s.id} className="break-long-word">
-                      <span className="spec-mono font-semibold text-foreground">
-                        {t("detail.m2Slot", { index: s.slot_index })}:
-                      </span>{" "}
-                      {s.notes}
-                    </p>
-                  ))}
-              </CardContent>
-            </Card>
+            <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-secondary/40 px-4 py-3 text-xs leading-5 text-muted-foreground">
+              {sortedSlots
+                .filter((s) => s.notes !== null)
+                .map((s) => (
+                  <p key={s.id} className="break-long-word">
+                    <span className="spec-mono font-semibold text-foreground">
+                      {t("detail.m2Slot", { index: s.slot_index })}:
+                    </span>{" "}
+                    {s.notes}
+                  </p>
+                ))}
+            </div>
           )}
         </div>
       )}

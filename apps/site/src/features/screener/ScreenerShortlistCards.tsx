@@ -2,8 +2,9 @@
 
 import { formatCurrency } from "@homenas/catalog";
 import type { ScreenerModelEvaluation } from "@homenas/nas-core";
-import { ArrowRight, Calculator, Cpu, HardDrive, MemoryStick, Network, Volume2 } from "lucide-react";
+import { ArrowRight, Calculator } from "lucide-react";
 import Link from "next/link";
+import { ProductTile } from "@/components/catalog";
 import {
   Badge,
   buttonVariants,
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import { getScreenerExtraCopy, getTrafficStatusLabel } from "./screener-copy";
 
 export interface ScreenerShortlistCardsProps {
@@ -35,7 +37,7 @@ export function ScreenerShortlistCards({ locale, top3 }: ScreenerShortlistCardsP
   return (
     <section aria-labelledby="screener-top3-heading" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="screener-top3-heading" className="text-[18px] leading-6 font-semibold text-foreground">
+        <h2 id="screener-top3-heading" className="text-[18px] leading-6 font-semibold tracking-tight text-foreground">
           {t("screener.topShortlistHeading")}
         </h2>
       </div>
@@ -57,104 +59,103 @@ export function ScreenerShortlistCards({ locale, top3 }: ScreenerShortlistCardsP
                 })
               : "—";
           const ramComm = item.nas.ram_community_max_gb ?? item.nas.ram_official_max_gb;
+          const driveLockLabel =
+            item.driveLock.overallStatus === "safe"
+              ? t("status.open")
+              : item.driveLock.m2.scriptWorkaroundAvailable
+                ? extra.scriptUnlockTag
+                : t("status.conditional");
 
           return (
-            <Card key={item.nas.id} variant="interactive" className="flex flex-col justify-between">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant={idx === 0 ? "brand" : "neutral"}>
-                    {extra.rankLabel} #{idx + 1}
-                  </Badge>
-                  <div className="flex items-center gap-1.5">
-                    <span className="spec-mono text-xs font-semibold text-muted-foreground">
-                      {extra.scoreBadge} {item.score.toFixed(0)}
-                    </span>
+            <Card key={item.nas.id} variant="interactive" className="flex flex-col justify-between overflow-hidden">
+              <div>
+                <CardHeader className="gap-2.5 pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={idx === 0 ? "brand" : "neutral"}>
+                        {extra.rankLabel} #{idx + 1}
+                      </Badge>
+                      <span className="spec-mono text-[11px] font-medium text-muted-foreground">
+                        {extra.scoreBadge} {item.score.toFixed(0)}
+                      </span>
+                    </div>
                     <StatusBadge
                       status={item.overallStatus}
                       label={getTrafficStatusLabel(locale, item.overallStatus)}
                     />
                   </div>
-                </div>
 
-                <CardTitle className="mt-2 text-[16px] leading-6">
-                  <Link href={detailHref} className="hover:text-brand hover:underline">
-                    {item.nas.full_name}
-                  </Link>
-                </CardTitle>
-
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-xs text-muted-foreground">{item.cpu.name}</span>
-                  <span className="spec-mono shrink-0 text-sm font-bold text-foreground">{priceLabel}</span>
-                </div>
-              </CardHeader>
-
-              <CardContent className="flex flex-col gap-2 py-2.5 text-xs">
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-background/80 px-2.5 py-1.5">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
-                    <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t("screener.colTranscode")}</span>
-                  </span>
-                  <StatusBadge
-                    status={item.cells.transcode.status}
-                    label={item.transcode.hasIgpu ? `~${String(item.transcode.est4kStreams)}× 4K` : "Direct Play"}
-                    className="max-w-[140px]"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-background/80 px-2.5 py-1.5">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
-                    <HardDrive className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t("screener.colSataLock")}</span>
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {item.driveLock.sata.versionBadge !== null && (
-                      <Badge variant="caution" className="px-1.5 py-0 text-[10px]">
-                        {item.driveLock.sata.versionBadge}
-                      </Badge>
-                    )}
-                    <StatusBadge
-                      status={item.cells.drive_lock.status}
-                      label={
-                        item.driveLock.overallStatus === "safe"
-                          ? t("status.open")
-                          : item.driveLock.m2.scriptWorkaroundAvailable
-                            ? extra.scriptUnlockTag
-                            : t("status.conditional")
-                      }
+                  {/* High-res real NAS chassis photo */}
+                  <Link href={detailHref} className="block">
+                    <ProductTile
+                      image={getNasImage(item.nas.id)}
+                      alt={item.nas.full_name}
+                      fit="contain"
+                      sizes="(min-width: 1024px) 260px, (min-width: 768px) 30vw, 90vw"
+                      fallbackKind="nas"
+                      className="aspect-[16/10] w-full rounded-lg border border-border/70"
                     />
+                  </Link>
+
+                  <div className="flex flex-col gap-0.5">
+                    <CardTitle className="text-[15px] leading-5">
+                      <Link href={detailHref} className="hover:text-brand hover:underline">
+                        {item.nas.full_name}
+                      </Link>
+                    </CardTitle>
+
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="truncate text-xs text-muted-foreground">{item.cpu.name}</span>
+                      <span className="spec-mono shrink-0 text-sm font-bold text-foreground">{priceLabel}</span>
+                    </div>
                   </div>
-                </div>
+                </CardHeader>
 
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-background/80 px-2.5 py-1.5">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
-                    <MemoryStick className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{extra.dimLabels.memory}</span>
-                  </span>
-                  <span className="spec-mono text-foreground">
-                    {item.nas.ram_official_max_gb}GB / {ramComm}GB ({item.nas.ram_slots_total} {extra.slotsShort})
-                  </span>
-                </div>
+                <CardContent className="pt-0 pb-3.5 text-xs">
+                  <dl className="divide-y divide-border/70 border-t border-border/70">
+                    <div className="flex items-center justify-between gap-2 py-2">
+                      <dt className="text-muted-foreground">{t("screener.colTranscode")}</dt>
+                      <dd className="spec-mono font-medium text-foreground">
+                        {item.transcode.hasIgpu ? `~${String(item.transcode.est4kStreams)}× 4K` : "Direct Play"}
+                      </dd>
+                    </div>
 
-                <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
-                  <span className="spec-mono inline-flex items-center gap-1">
-                    <Network className="h-3 w-3" aria-hidden="true" />
-                    {item.cells.network.summary}
-                  </span>
-                  <span className="spec-mono inline-flex items-center gap-1">
-                    <Volume2 className="h-3 w-3" aria-hidden="true" />
-                    {item.nas.noise_idle_dba !== null ? `${String(item.nas.noise_idle_dba)} dBA` : "N/A"}
-                  </span>
-                </div>
-              </CardContent>
+                    <div className="flex items-center justify-between gap-2 py-2">
+                      <dt className="text-muted-foreground">{t("screener.colSataLock")}</dt>
+                      <dd className="font-medium text-foreground">
+                        {driveLockLabel}
+                        {item.driveLock.sata.versionBadge !== null ? ` (${item.driveLock.sata.versionBadge})` : ""}
+                      </dd>
+                    </div>
 
-              <CardFooter className="flex flex-wrap gap-2 pt-3">
-                <Link href={detailHref} className={cn(buttonVariants({ variant: "outline", size: "xs" }), "flex-1")}>
-                  {t("screener.actionViewSpecs")}
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    <div className="flex items-center justify-between gap-2 py-2">
+                      <dt className="text-muted-foreground">{extra.dimLabels.memory}</dt>
+                      <dd className="spec-mono text-right font-medium text-foreground">
+                        {item.nas.ram_official_max_gb}GB / {ramComm}GB
+                      </dd>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 text-[11px] text-muted-foreground">
+                      <span className="spec-mono">{item.cells.network.summary}</span>
+                      <span className="spec-mono">
+                        {item.nas.noise_idle_dba !== null ? `${String(item.nas.noise_idle_dba)} dBA` : "—"}
+                      </span>
+                    </div>
+                  </dl>
+                </CardContent>
+              </div>
+
+              <CardFooter className="flex flex-col gap-2 pt-3">
+                <Link
+                  href={detailHref}
+                  className={cn(buttonVariants({ variant: "outline", size: "xs" }), "h-8 w-full")}
+                >
+                  <span>{t("screener.actionViewSpecs")}</span>
+                  <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </Link>
-                <Link href={tcoHref} className={cn(buttonVariants({ variant: "brand", size: "xs" }), "flex-1")}>
-                  <Calculator className="h-3 w-3" aria-hidden="true" />
-                  {t("screener.actionSendToTco")}
+                <Link href={tcoHref} className={cn(buttonVariants({ variant: "brand", size: "xs" }), "h-8 w-full")}>
+                  <Calculator className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{t("screener.actionSendToTco")}</span>
                 </Link>
               </CardFooter>
             </Card>

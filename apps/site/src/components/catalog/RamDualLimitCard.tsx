@@ -12,7 +12,7 @@ import {
   StatusBadge,
 } from "@/components/ui";
 import { createTranslator, localeHref } from "@/lib/i18n";
-import { getCatalogUiCopy } from "./format-helpers";
+import { formatRamFormFactor, formatRamType, getCatalogUiCopy } from "./format-helpers";
 
 export interface RamDualLimitCardProps {
   readonly nas: NasModel;
@@ -61,7 +61,8 @@ export function RamDualLimitCard({ nas, compatibleRam, locale }: RamDualLimitCar
                 {nas.ram_official_max_gb} GB
               </div>
               <div className="spec-mono text-xs text-muted-foreground">
-                Stock: {nas.ram_stock_gb} GB · {nas.ram_type} ({nas.ram_form_factor})
+                Stock: {nas.ram_stock_gb} GB · {formatRamType(nas.ram_type)} ({formatRamFormFactor(nas.ram_form_factor)}
+                )
               </div>
             </div>
 
@@ -90,7 +91,7 @@ export function RamDualLimitCard({ nas, compatibleRam, locale }: RamDualLimitCar
             <Badge variant="neutral">{t("detail.ramSlotsTotal", { count: nas.ram_slots_total })}</Badge>
             <Badge variant="outline">{t("detail.ramSoldered", { gb: nas.ram_soldered_gb })}</Badge>
             <Badge variant="outline" className="spec-mono">
-              {nas.ram_type} · {nas.ram_form_factor}
+              {formatRamType(nas.ram_type)} · {formatRamFormFactor(nas.ram_form_factor)}
             </Badge>
             <StatusBadge
               status={nas.ram_ecc_supported ? "safe" : "caution"}

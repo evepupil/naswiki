@@ -10,9 +10,9 @@ import {
   type MigrationShareState,
   type SynologyEcosystemDependency,
 } from "@homenas/nas-core";
-import { AlertTriangle, Check, FileText, Link2, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, Check, FileText, Link2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Button, Card, CardContent } from "@/components/ui";
+import { Badge, Button, Card, CardContent } from "@/components/ui";
 import { cpuProfiles, getNasModelById, nasM2Slots, nasModels } from "@/lib/catalog-data";
 import { createTranslator, getLocaleMeta, type Locale } from "@/lib/i18n";
 import { usePreferences } from "@/lib/preferences-context";
@@ -506,13 +506,17 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
 
         {/* Right Live Scorecard, RAM/Script Matrix & Checklist */}
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          {/* Clean Notice + Share Bar */}
+          {/* Concise Context & Share Bar */}
           <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-safe-accent" aria-hidden="true" />
-                <span>{t("shell.cleanToolNotice")}</span>
-              </span>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <Badge variant="neutral">
+                  {extra.sourceTag}: {analysis.sourceNas.model_name}
+                </Badge>
+                <span className="spec-mono text-muted-foreground">
+                  {effectiveState.existingDataTb} TB · {orderedCandidates.length} {extra.targetTag}
+                </span>
+              </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => void handleCopyShareLink()}>

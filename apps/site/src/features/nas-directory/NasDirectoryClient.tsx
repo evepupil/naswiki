@@ -1,94 +1,236 @@
 "use client";
 
 import type { Locale, NasModel } from "@homenas/catalog";
-import { evaluateDriveLock, gradeTranscode, resolveRegionalPrice } from "@homenas/nas-core";
-import { ArrowRight, Check, Plus, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { resolveRegionalPrice } from "@homenas/nas-core";
+import {
+  Check,
+  Database,
+  Film,
+  HardDrive,
+  LayoutGrid,
+  List,
+  Network,
+  Plus,
+  RotateCcw,
+  Search,
+  Server,
+  SlidersHorizontal,
+  Unlock,
+  X,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
-  NasChassisPlaceholder,
+  NasProductCard,
+  ProductTile,
   formatBaysBadge,
   formatCatalogPrice,
+  formatRamType,
   getCatalogUiCopy,
-  interpolateTemplate,
 } from "@/components/catalog";
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Input,
-  PillGroup,
-  Select,
-  StatusBadge,
-  Switch,
-  buttonVariants,
-} from "@/components/ui";
-import { brandById, brands, cpuProfileById, getM2SlotsForNas, nasModels } from "@/lib/catalog-data";
+import { Select } from "@/components/ui";
+import { brandById, cpuProfileById, getNasModelById, nasModels } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import { usePreferences } from "@/lib/preferences-context";
+import {
+  EMPTY_NAS_MODAL_FILTERS,
+  NasFilterModal,
+  countActiveModalFilters,
+  matchesModalFilters,
+  type FilterableNasRow,
+  type LanFilter,
+  type NasFilterModalState,
+  type TranscodeFilter,
+} from "./NasFilterModal";
 
 export interface NasDirectoryClientProps {
   readonly locale: Locale;
 }
 
-type BaysFilter = "all" | "2" | "4" | "6" | "8plus" | "all_flash";
-type TranscodeFilter = "any" | "igpu" | "av1";
-type LanFilter = "all" | "1" | "2.5" | "10";
-type RamSlotsFilter = "all" | "1plus" | "2plus" | "0";
-type NoiseFilter = "any" | "bedroom" | "living";
+type CategoryTabId = "all" | "2bay" | "4bay" | "6plus" | "all_flash" | "quicksync" | "10gbe" | "no_lock";
 type SortOption = "default" | "price_asc" | "power_asc" | "bays_desc";
+type ViewMode = "grid" | "table";
 
 const MAX_COMPARE = 4;
 
-interface EnrichedNasRow {
-  readonly nas: NasModel;
-  readonly brandName: string;
-  readonly cpuName: string;
-  readonly hasIgpu: boolean;
-  readonly est4kStreams: number;
-  readonly av1Decode: boolean;
-  readonly transcodeStatus: "safe" | "caution" | "danger";
-  readonly lockOverallStatus: "safe" | "caution" | "danger";
-  readonly isCompletelyOpen: boolean;
-  readonly m2Count: number;
-  readonly m2HasWarning: boolean;
+interface EnrichedNasRow extends FilterableNasRow {
   readonly searchHaystack: string;
 }
 
-function parseInitialBays(raw: string | null): BaysFilter {
-  if (raw === "2" || raw === "4" || raw === "6" || raw === "8plus" || raw === "all_flash") {
-    return raw;
-  }
-  if (raw === "0") {
-    return "all_flash";
-  }
-  if (raw === "6plus") {
-    return "6";
-  }
+interface DirectoryCategoryCopy {
+  readonly all: string;
+  readonly bay2: string;
+  readonly bay4: string;
+  readonly bay6Plus: string;
+  readonly allFlash: string;
+  readonly quicksync: string;
+  readonly lan10g: string;
+  readonly noLock: string;
+  readonly filtersBtn: string;
+  readonly gridView: string;
+  readonly tableView: string;
+  readonly noIgpu: string;
+}
+
+const CATEGORY_COPY: Readonly<Record<Locale, DirectoryCategoryCopy>> = {
+  en: {
+    all: "All",
+    bay2: "2-Bay",
+    bay4: "4-Bay",
+    bay6Plus: "6+ Bay",
+    allFlash: "All-Flash",
+    quicksync: "4K QuickSync",
+    lan10g: "10GbE",
+    noLock: "No Drive Lock",
+    filtersBtn: "Filters",
+    gridView: "Card view",
+    tableView: "Table view",
+    noIgpu: "No iGPU",
+  },
+  de: {
+    all: "Alle",
+    bay2: "2-Bay",
+    bay4: "4-Bay",
+    bay6Plus: "6+ Bay",
+    allFlash: "All-Flash",
+    quicksync: "4K QuickSync",
+    lan10g: "10GbE",
+    noLock: "Keine Sperre",
+    filtersBtn: "Filter",
+    gridView: "Kartenansicht",
+    tableView: "Tabellenansicht",
+    noIgpu: "Keine iGPU",
+  },
+  ja: {
+    all: "すべて",
+    bay2: "2ベイ",
+    bay4: "4ベイ",
+    bay6Plus: "6ベイ+",
+    allFlash: "オールフラッシュ",
+    quicksync: "4K QuickSync",
+    lan10g: "10GbE",
+    noLock: "制限なし",
+    filtersBtn: "フィルター",
+    gridView: "カード表示",
+    tableView: "テーブル表示",
+    noIgpu: "iGPUなし",
+  },
+  fr: {
+    all: "Tous",
+    bay2: "2 baies",
+    bay4: "4 baies",
+    bay6Plus: "6+ baies",
+    allFlash: "Tout-Flash",
+    quicksync: "4K QuickSync",
+    lan10g: "10GbE",
+    noLock: "Sans verrou",
+    filtersBtn: "Filtres",
+    gridView: "Vue cartes",
+    tableView: "Vue tableau",
+    noIgpu: "Sans iGPU",
+  },
+  es: {
+    all: "Todos",
+    bay2: "2 bahías",
+    bay4: "4 bahías",
+    bay6Plus: "6+ bahías",
+    allFlash: "All-Flash",
+    quicksync: "4K QuickSync",
+    lan10g: "10GbE",
+    noLock: "Sin bloqueo",
+    filtersBtn: "Filtros",
+    gridView: "Vista tarjetas",
+    tableView: "Vista tabla",
+    noIgpu: "Sin iGPU",
+  },
+  zh: {
+    all: "全部",
+    bay2: "2 盘位",
+    bay4: "4 盘位",
+    bay6Plus: "6 盘位+",
+    allFlash: "全闪 NVMe",
+    quicksync: "4K 核显硬解",
+    lan10g: "10GbE 万兆",
+    noLock: "无盘锁",
+    filtersBtn: "筛选",
+    gridView: "卡片视图",
+    tableView: "表格视图",
+    noIgpu: "无核显",
+  },
+};
+
+function parseInitialCategory(params: URLSearchParams): CategoryTabId {
+  const bays = params.get("bays");
+  if (bays === "2") return "2bay";
+  if (bays === "4") return "4bay";
+  if (bays === "6" || bays === "6plus" || bays === "8plus") return "6plus";
+  if (bays === "all_flash" || bays === "0") return "all_flash";
+
+  const transcode = params.get("transcode");
+  if (transcode === "igpu" || transcode === "4k") return "quicksync";
+
+  if (params.get("lan") === "10") return "10gbe";
+  if (params.get("noLock") === "1" || params.get("nolock") === "1") return "no_lock";
+
   return "all";
 }
 
-function parseInitialTranscode(raw: string | null): TranscodeFilter {
-  if (raw === "igpu" || raw === "4k") {
-    return "igpu";
-  }
-  if (raw === "av1") {
-    return "av1";
-  }
-  return "any";
+function parseInitialModalFilters(params: URLSearchParams): NasFilterModalState {
+  const brandParam = params.get("brand");
+  const brandIds = brandParam && brandParam !== "all" ? [brandParam] : [];
+
+  const lanRaw = params.get("lan");
+  const minLan: LanFilter = lanRaw === "1" || lanRaw === "2.5" ? lanRaw : "all";
+
+  const tcRaw = params.get("transcode");
+  const transcode: TranscodeFilter = tcRaw === "av1" ? "av1" : "any";
+
+  const eccOnly = params.get("ecc") === "1";
+
+  return {
+    ...EMPTY_NAS_MODAL_FILTERS,
+    brandIds,
+    minLan,
+    transcode,
+    eccOnly,
+  };
 }
 
-function parseInitialLan(raw: string | null): LanFilter {
-  if (raw === "1" || raw === "2.5" || raw === "10") {
-    return raw;
+function matchesCategory(row: EnrichedNasRow, cat: CategoryTabId): boolean {
+  const { nas } = row;
+  switch (cat) {
+    case "all":
+      return true;
+    case "2bay":
+      return row.totalBays === 2;
+    case "4bay":
+      return row.totalBays === 4;
+    case "6plus":
+      return row.totalBays >= 6;
+    case "all_flash":
+      return nas.form_factor === "all_flash" || row.totalBays === 0;
+    case "quicksync":
+      return row.hasIgpu && row.est4kStreams >= 1;
+    case "10gbe":
+      return nas.max_native_lan_gbps >= 10 || nas.pcie_expansion_slot !== "none";
+    case "no_lock":
+      return row.isCompletelyOpen;
   }
-  return "all";
+}
+
+function resolveSubtleBadge(row: EnrichedNasRow): string | null {
+  if (row.nas.form_factor === "all_flash" || row.totalBays === 0) {
+    return "All-Flash";
+  }
+  if (row.nas.max_native_lan_gbps >= 10) {
+    return "10GbE";
+  }
+  return null;
 }
 
 export function NasDirectoryClient({ locale }: NasDirectoryClientProps) {
@@ -96,35 +238,31 @@ export function NasDirectoryClient({ locale }: NasDirectoryClientProps) {
   const { currency } = usePreferences();
   const t = createTranslator(locale);
   const ui = getCatalogUiCopy(locale);
+  const catCopy = CATEGORY_COPY[locale];
 
+  const [category, setCategory] = useState<CategoryTabId>(() => parseInitialCategory(searchParams));
   const [query, setQuery] = useState<string>(() => searchParams.get("q") ?? "");
-  const [brandId, setBrandId] = useState<string>(() => searchParams.get("brand") ?? "all");
-  const [bays, setBays] = useState<BaysFilter>(() => parseInitialBays(searchParams.get("bays")));
-  const [transcode, setTranscode] = useState<TranscodeFilter>(() =>
-    parseInitialTranscode(searchParams.get("transcode")),
-  );
-  const [noLockOnly, setNoLockOnly] = useState<boolean>(
-    () => searchParams.get("noLock") === "1" || searchParams.get("nolock") === "1",
-  );
-  const [eccOnly, setEccOnly] = useState<boolean>(() => searchParams.get("ecc") === "1");
-  const [minLan, setMinLan] = useState<LanFilter>(() => parseInitialLan(searchParams.get("lan")));
-  const [ramSlots, setRamSlots] = useState<RamSlotsFilter>("all");
-  const [noise, setNoise] = useState<NoiseFilter>("any");
+  const [modalFilters, setModalFilters] = useState<NasFilterModalState>(() => parseInitialModalFilters(searchParams));
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("default");
+  const [viewMode, setViewMode] = useState<ViewMode>(() => (searchParams.get("view") === "table" ? "table" : "grid"));
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
+
+  const categoryTabs: readonly { readonly id: CategoryTabId; readonly label: string; readonly icon: LucideIcon }[] = [
+    { id: "all", label: catCopy.all, icon: LayoutGrid },
+    { id: "2bay", label: catCopy.bay2, icon: HardDrive },
+    { id: "4bay", label: catCopy.bay4, icon: Server },
+    { id: "6plus", label: catCopy.bay6Plus, icon: Database },
+    { id: "all_flash", label: catCopy.allFlash, icon: Zap },
+    { id: "quicksync", label: catCopy.quicksync, icon: Film },
+    { id: "10gbe", label: catCopy.lan10g, icon: Network },
+    { id: "no_lock", label: catCopy.noLock, icon: Unlock },
+  ];
 
   const enrichedRows = useMemo<readonly EnrichedNasRow[]>(() => {
     return nasModels.map((nas) => {
       const brand = brandById.get(nas.brand_id);
       const cpu = cpuProfileById.get(nas.cpu_id);
-      const m2Slots = getM2SlotsForNas(nas.id);
-      const lockEval = evaluateDriveLock(nas, m2Slots, {
-        freedomPolicy: "require_open_sata",
-        allowCommunityScript: true,
-      });
-      const transcodeEval =
-        cpu !== undefined ? gradeTranscode(cpu, { required4kStreams: 1, requiresHdrToneMapping: true }) : null;
-
       const isCompletelyOpen =
         nas.sata_drive_lock_policy === "open" &&
         (nas.m2_drive_lock_policy === "open" || nas.m2_drive_lock_policy === "not_applicable");
@@ -136,14 +274,11 @@ export function NasDirectoryClient({ locale }: NasDirectoryClientProps) {
         nas,
         brandName,
         cpuName,
+        totalBays: nas.bays_35_sata + nas.bays_25_dedicated,
         hasIgpu: cpu?.has_igpu ?? false,
         est4kStreams: cpu?.est_4k_streams ?? 0,
         av1Decode: cpu?.codec_av1_decode ?? false,
-        transcodeStatus: transcodeEval?.status ?? "caution",
-        lockOverallStatus: lockEval.overallStatus,
         isCompletelyOpen,
-        m2Count: m2Slots.length,
-        m2HasWarning: lockEval.m2SlotAnalysis.isAsymmetric || lockEval.m2SlotAnalysis.hasPcie3x1Bottleneck,
         searchHaystack: [nas.full_name, nas.model_name, nas.id, brandName, cpuName, nas.os_name]
           .join(" ")
           .toLowerCase(),
@@ -151,83 +286,22 @@ export function NasDirectoryClient({ locale }: NasDirectoryClientProps) {
     });
   }, []);
 
-  const sortedBrands = useMemo(() => brands.slice().sort((a, b) => a.name.localeCompare(b.name)), []);
-
-  const filteredRows = useMemo(() => {
+  // Scope rows for the filter modal = rows matching current category + text query
+  const scopeRows = useMemo(() => {
     const q = query.trim().toLowerCase();
-
-    const matched = enrichedRows.filter((row) => {
-      const { nas } = row;
+    return enrichedRows.filter((row) => {
+      if (!matchesCategory(row, category)) {
+        return false;
+      }
       if (q.length > 0 && !row.searchHaystack.includes(q)) {
         return false;
       }
-      if (brandId !== "all" && nas.brand_id !== brandId) {
-        return false;
-      }
-
-      const totalBays = nas.bays_35_sata + nas.bays_25_dedicated;
-      if (bays === "all_flash") {
-        if (nas.form_factor !== "all_flash" && totalBays > 0) {
-          return false;
-        }
-      } else if (bays === "2") {
-        if (totalBays !== 2) {
-          return false;
-        }
-      } else if (bays === "4") {
-        if (totalBays !== 4) {
-          return false;
-        }
-      } else if (bays === "6") {
-        if (totalBays !== 6) {
-          return false;
-        }
-      } else if (bays === "8plus") {
-        if (totalBays < 8) {
-          return false;
-        }
-      }
-
-      if (transcode === "igpu" && (!row.hasIgpu || row.est4kStreams < 1)) {
-        return false;
-      }
-      if (transcode === "av1" && (!row.hasIgpu || !row.av1Decode)) {
-        return false;
-      }
-
-      if (noLockOnly && !row.isCompletelyOpen) {
-        return false;
-      }
-      if (eccOnly && !nas.ram_ecc_supported) {
-        return false;
-      }
-
-      if (minLan === "2.5" && nas.max_native_lan_gbps < 2.5) {
-        return false;
-      }
-      if (minLan === "10" && nas.max_native_lan_gbps < 10 && nas.pcie_expansion_slot === "none") {
-        return false;
-      }
-
-      if (ramSlots === "0" && nas.ram_slots_total !== 0) {
-        return false;
-      }
-      if (ramSlots === "1plus" && nas.ram_slots_total < 1) {
-        return false;
-      }
-      if (ramSlots === "2plus" && nas.ram_slots_total < 2) {
-        return false;
-      }
-
-      if (noise === "bedroom" && (nas.noise_idle_dba === null || nas.noise_idle_dba > 21)) {
-        return false;
-      }
-      if (noise === "living" && (nas.noise_idle_dba === null || nas.noise_idle_dba > 24)) {
-        return false;
-      }
-
       return true;
     });
+  }, [enrichedRows, category, query]);
+
+  const filteredRows = useMemo(() => {
+    const matched = scopeRows.filter((row) => matchesModalFilters(row, modalFilters, currency));
 
     return matched.slice().sort((a, b) => {
       if (sortBy === "price_asc") {
@@ -241,44 +315,33 @@ export function NasDirectoryClient({ locale }: NasDirectoryClientProps) {
         return wa - wb || a.nas.full_name.localeCompare(b.nas.full_name);
       }
       if (sortBy === "bays_desc") {
-        const ba = a.nas.bays_35_sata + a.nas.bays_25_dedicated;
-        const bb = b.nas.bays_35_sata + b.nas.bays_25_dedicated;
-        return bb - ba || b.nas.release_year - a.nas.release_year;
+        return b.totalBays - a.totalBays || b.nas.release_year - a.nas.release_year;
       }
-      // Default: current models first, then newest release year, then name
+      // Default: real photos + current models first, then newest release year, then name
       const aCur = a.nas.status === "current" ? 0 : 1;
       const bCur = b.nas.status === "current" ? 0 : 1;
       if (aCur !== bCur) {
         return aCur - bCur;
+      }
+      const aImg = getNasImage(a.nas.id) !== null ? 0 : 1;
+      const bImg = getNasImage(b.nas.id) !== null ? 0 : 1;
+      if (aImg !== bImg) {
+        return aImg - bImg;
       }
       if (b.nas.release_year !== a.nas.release_year) {
         return b.nas.release_year - a.nas.release_year;
       }
       return a.nas.full_name.localeCompare(b.nas.full_name);
     });
-  }, [enrichedRows, query, brandId, bays, transcode, noLockOnly, eccOnly, minLan, ramSlots, noise, sortBy, currency]);
+  }, [scopeRows, modalFilters, currency, sortBy]);
 
-  const hasActiveFilters =
-    query.trim().length > 0 ||
-    brandId !== "all" ||
-    bays !== "all" ||
-    transcode !== "any" ||
-    noLockOnly ||
-    eccOnly ||
-    minLan !== "all" ||
-    ramSlots !== "all" ||
-    noise !== "any";
+  const modalFilterCount = countActiveModalFilters(modalFilters);
+  const hasAnyFilter = category !== "all" || query.trim().length > 0 || modalFilterCount > 0;
 
-  function clearAllFilters(): void {
+  function clearEverything(): void {
+    setCategory("all");
     setQuery("");
-    setBrandId("all");
-    setBays("all");
-    setTranscode("any");
-    setNoLockOnly(false);
-    setEccOnly(false);
-    setMinLan("all");
-    setRamSlots("all");
-    setNoise("any");
+    setModalFilters(EMPTY_NAS_MODAL_FILTERS);
     setSortBy("default");
   }
 
@@ -294,358 +357,384 @@ export function NasDirectoryClient({ locale }: NasDirectoryClientProps) {
     });
   }
 
-  const compareHref = localeHref(locale, `/compare/?models=${selectedIds.join(",")}`);
+  const selectedModels = selectedIds.map((id) => getNasModelById(id)).filter((m): m is NasModel => m !== undefined);
+
+  const compareHref = localeHref(locale, `/compare/?models=${encodeURIComponent(selectedIds.join(","))}`);
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Filter Control Panel */}
-      <Card variant="panel">
-        <CardContent className="flex flex-col gap-4 pt-5">
-          {/* Row 1: Search, Brand, Sort */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="relative md:col-span-5">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("catalog.filterSearch")}
-                aria-label={t("catalog.filterSearch")}
-                className="pl-9"
-              />
-            </div>
-
-            <div className="md:col-span-4">
-              <Select
-                aria-label={t("catalog.filterBrand")}
-                value={brandId}
-                onChange={(e) => setBrandId(e.target.value)}
-              >
-                <option value="all">{t("catalog.filterBrandAll")}</option>
-                {sortedBrands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            <div className="md:col-span-3">
-              <Select
-                aria-label={t("catalog.sortLabel")}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-              >
-                <option value="default">{t("catalog.sortDefault")}</option>
-                <option value="price_asc">{t("catalog.sortPriceAsc")}</option>
-                <option value="power_asc">{t("catalog.sortPowerAsc")}</option>
-                <option value="bays_desc">{t("catalog.sortBaysDesc")}</option>
-              </Select>
-            </div>
-          </div>
-
-          {/* Row 2: Bays & 4K Transcode pills */}
-          <div className="flex flex-col gap-3 border-t border-border pt-3.5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-muted-foreground">{t("catalog.filterBays")}:</span>
-              <PillGroup<BaysFilter>
-                ariaLabel={t("catalog.filterBays")}
-                value={bays}
-                onValueChange={setBays}
-                size="xs"
-                options={[
-                  { value: "all", label: ui.allOption },
-                  { value: "2", label: interpolateTemplate(ui.baysUnit, { n: 2 }) },
-                  { value: "4", label: interpolateTemplate(ui.baysUnit, { n: 4 }) },
-                  { value: "6", label: ui.bays6Plus },
-                  { value: "8plus", label: ui.bays8Plus },
-                  { value: "all_flash", label: ui.allFlash },
-                ]}
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-muted-foreground">{t("catalog.filterTranscode")}:</span>
-              <PillGroup<TranscodeFilter>
-                ariaLabel={t("catalog.filterTranscode")}
-                value={transcode}
-                onValueChange={setTranscode}
-                size="xs"
-                options={[
-                  { value: "any", label: ui.transcodeAny },
-                  { value: "igpu", label: ui.transcodeIgpu },
-                  { value: "av1", label: ui.transcodeAv1 },
-                ]}
-              />
-            </div>
-          </div>
-
-          {/* Row 3: LAN, RAM slots, Noise, Switches */}
-          <div className="grid grid-cols-1 gap-3 border-t border-border pt-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="nas-filter-lan" className="text-xs font-medium text-muted-foreground">
-                {t("catalog.filterLan")}
-              </label>
-              <Select id="nas-filter-lan" value={minLan} onChange={(e) => setMinLan(e.target.value as LanFilter)}>
-                <option value="all">{ui.allOption}</option>
-                <option value="1">{t("screener.lan1g")}</option>
-                <option value="2.5">{t("screener.lan25g")}</option>
-                <option value="10">{t("screener.lan10g")}</option>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="nas-filter-ram-slots" className="text-xs font-medium text-muted-foreground">
-                {ui.ramSlotsFilter}
-              </label>
-              <Select
-                id="nas-filter-ram-slots"
-                value={ramSlots}
-                onChange={(e) => setRamSlots(e.target.value as RamSlotsFilter)}
-              >
-                <option value="all">{ui.allOption}</option>
-                <option value="1plus">{ui.ramSlots1Plus}</option>
-                <option value="2plus">{ui.ramSlots2Plus}</option>
-                <option value="0">{ui.ramSlots0}</option>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="nas-filter-noise" className="text-xs font-medium text-muted-foreground">
-                {ui.noiseFilter}
-              </label>
-              <Select id="nas-filter-noise" value={noise} onChange={(e) => setNoise(e.target.value as NoiseFilter)}>
-                <option value="any">{t("screener.noiseAny")}</option>
-                <option value="bedroom">{t("screener.noiseBedroom")}</option>
-                <option value="living">{t("screener.noiseLiving")}</option>
-              </Select>
-            </div>
-
-            <div className="flex flex-col justify-center gap-2.5 pt-1">
-              <label className="inline-flex cursor-pointer items-center justify-between gap-2 text-xs font-medium text-foreground">
-                <span className="break-long-word">{t("catalog.filterNoLock")}</span>
-                <Switch checked={noLockOnly} onCheckedChange={setNoLockOnly} label={t("catalog.filterNoLock")} />
-              </label>
-              <label className="inline-flex cursor-pointer items-center justify-between gap-2 text-xs font-medium text-foreground">
-                <span className="break-long-word">{t("catalog.filterEcc")}</span>
-                <Switch checked={eccOnly} onCheckedChange={setEccOnly} label={t("catalog.filterEcc")} />
-              </label>
-            </div>
-          </div>
-
-          {/* Results summary bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-              <span className="spec-mono font-semibold text-foreground">
-                {t("catalog.resultsCount", { count: filteredRows.length })}
-              </span>
-              {selectedIds.length >= MAX_COMPARE && <Badge variant="caution">{t("compare.maxReached")}</Badge>}
-            </div>
-
-            {hasActiveFilters && (
-              <Button variant="ghost" size="xs" onClick={clearAllFilters}>
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("catalog.clearFilters")}
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Results Grid or Empty State */}
-      {filteredRows.length === 0 ? (
-        <Card variant="panel">
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <p className="text-base font-semibold text-foreground">{ui.noMatchesTitle}</p>
-            <p className="max-w-md text-sm text-muted-foreground">{ui.noMatchesHint}</p>
-            <Button variant="brand" size="md" onClick={clearAllFilters}>
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              {t("catalog.clearFilters")}
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredRows.map((row) => {
-            const { nas } = row;
-            const isSelected = selectedIds.includes(nas.id);
-            const compareFull = !isSelected && selectedIds.length >= MAX_COMPARE;
-            const priceStr = formatCatalogPrice(nas, currency, locale);
-            const detailHref = localeHref(locale, `/nas/${nas.id}/`);
-
-            return (
-              <Card
-                key={nas.id}
-                variant="interactive"
-                className={cn("group flex flex-col", isSelected && "border-brand ring-1 ring-brand/40")}
-              >
-                <CardHeader className="pb-3">
-                  <Link href={detailHref} className="block overflow-hidden rounded-[var(--radius-card)]">
-                    <div className="transition-transform duration-150 group-hover:scale-[1.03]">
-                      <NasChassisPlaceholder
-                        bays35Sata={nas.bays_35_sata}
-                        bays25Dedicated={nas.bays_25_dedicated}
-                        m2SlotCount={row.m2Count}
-                        formFactor={nas.form_factor}
-                        modelName={nas.model_name}
-                        brandName={row.brandName}
-                        size="sm"
-                      />
-                    </div>
-                  </Link>
-
-                  <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <Badge variant="neutral">{row.brandName}</Badge>
-                      <Badge variant="outline" className="spec-mono">
-                        {formatBaysBadge(nas, locale)}
-                      </Badge>
-                    </div>
-                    {priceStr !== null && (
-                      <span className="spec-mono shrink-0 font-semibold text-foreground">{priceStr}</span>
-                    )}
-                  </div>
-
-                  <CardTitle className="mt-1 line-clamp-2">
-                    <Link href={detailHref} className="hover:text-brand hover:underline">
-                      {nas.full_name}
-                    </Link>
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent className="flex flex-1 flex-col justify-between gap-3 pt-0 pb-4">
-                  {/* Pitfall traffic-light badges */}
-                  <div className="flex flex-wrap gap-1.5">
-                    <StatusBadge
-                      status={row.transcodeStatus}
-                      striped={row.transcodeStatus === "danger"}
-                      label={row.hasIgpu ? `4K (${String(row.est4kStreams)}×)` : "No iGPU"}
-                    />
-                    <StatusBadge
-                      status={row.lockOverallStatus}
-                      striped={row.lockOverallStatus === "danger"}
-                      label={
-                        row.isCompletelyOpen
-                          ? t("status.open")
-                          : nas.drive_lock_min_os_ver !== null
-                            ? nas.drive_lock_min_os_ver
-                            : t("status.conditional")
-                      }
-                    />
-                    {row.m2HasWarning && <StatusBadge status="caution" label={ui.asymmetricBadge} />}
-                  </div>
-
-                  {/* Engineering spec grid */}
-                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-[var(--radius-md)] border border-border bg-background p-2.5 text-xs">
-                    <div className="min-w-0">
-                      <dt className="text-[11px] text-muted-foreground">{t("catalog.colCpu")}</dt>
-                      <dd className="truncate font-medium text-foreground" title={row.cpuName}>
-                        {row.cpuName}
-                      </dd>
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-[11px] text-muted-foreground">{t("catalog.colLan")}</dt>
-                      <dd className="spec-mono truncate font-medium text-foreground">
-                        {nas.max_native_lan_gbps}GbE
-                        {nas.pcie_expansion_slot !== "none" ? " + PCIe" : ""}
-                      </dd>
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-[11px] text-muted-foreground">{t("catalog.colRam")}</dt>
-                      <dd className="spec-mono truncate font-medium text-foreground">
-                        {nas.ram_official_max_gb}
-                        {nas.ram_community_max_gb !== null ? `/${String(nas.ram_community_max_gb)}` : ""} GB
-                        {" · "}
-                        {nas.ram_slots_total}s
-                      </dd>
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-[11px] text-muted-foreground">{t("catalog.colPower")}</dt>
-                      <dd className="spec-mono truncate font-medium text-foreground">
-                        {nas.power_idle_w !== null ? `${nas.power_idle_w.toFixed(1)}W` : "—"}
-                        {nas.noise_idle_dba !== null ? ` · ${nas.noise_idle_dba.toFixed(0)}dBA` : ""}
-                      </dd>
-                    </div>
-                  </dl>
-                </CardContent>
-
-                <CardFooter className="gap-2 pt-3 pb-3">
-                  <Button
-                    variant={isSelected ? "brand" : "outline"}
-                    size="xs"
-                    disabled={compareFull}
-                    title={compareFull ? t("compare.maxReached") : undefined}
-                    onClick={() => toggleCompare(nas.id)}
-                    className="flex-1"
-                  >
-                    {isSelected ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t("catalog.addedToCompare")}
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t("catalog.addToCompare")}
-                      </>
-                    )}
-                  </Button>
-
-                  <Link
-                    href={detailHref}
-                    className={cn(buttonVariants({ variant: "secondary", size: "xs" }), "flex-1")}
-                  >
-                    <span>{ui.viewSpecs}</span>
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                  </Link>
-                </CardFooter>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Sticky Compare Selection Bar */}
-      {selectedIds.length > 0 && (
-        <div
-          role="region"
-          aria-label={t("nav.compare")}
-          className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-brand/50 bg-card px-4 py-3 shadow-[var(--shadow-float)]"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="brand" className="spec-mono">
-              {interpolateTemplate(ui.compareTrayCount, { count: selectedIds.length })}
-            </Badge>
-            {selectedIds.map((id) => {
-              const model = nasModels.find((n) => n.id === id);
+    <div className="flex flex-col gap-6 pb-8">
+      {/* Sticky Minimal Horizontal Icon Category Bar + Right Fixed Outlined Filters Button */}
+      <div className="sticky top-[72px] z-30 -mx-5 border-b border-border bg-background/95 px-5 backdrop-blur-xs md:top-20 md:-mx-6 md:px-6">
+        <div className="flex items-center gap-4 md:gap-8">
+          <nav
+            aria-label={t("catalog.nasTitle")}
+            className="no-scrollbar flex min-w-0 flex-1 items-center gap-6 overflow-x-auto md:gap-8"
+          >
+            {categoryTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = category === tab.id;
               return (
                 <button
-                  key={id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => toggleCompare(id)}
-                  className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-foreground hover:border-danger-accent"
+                  aria-pressed={isActive}
+                  onClick={() => setCategory(tab.id)}
+                  className={cn(
+                    "group relative flex shrink-0 flex-col items-center gap-1.5 pt-3 pb-2.5 transition-colors",
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
                 >
-                  <span className="max-w-[160px] truncate">{model?.model_name ?? id}</span>
-                  <X className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+                  <Icon className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                  <span className={cn("text-xs whitespace-nowrap", isActive ? "font-semibold" : "font-medium")}>
+                    {tab.label}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-x-0 bottom-0 h-0.5 rounded-full transition-colors",
+                      isActive ? "bg-foreground" : "bg-transparent group-hover:bg-input",
+                    )}
+                  />
                 </button>
               );
             })}
+          </nav>
+
+          {/* Right Fixed Outlined Filters Button */}
+          <button
+            type="button"
+            onClick={() => setFilterModalOpen(true)}
+            className="relative flex h-11 shrink-0 items-center gap-2 rounded-xl border border-input bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:border-foreground"
+          >
+            <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden="true" />
+            <span className="hidden sm:inline">{catCopy.filtersBtn}</span>
+            {modalFilterCount > 0 ? (
+              <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-foreground text-[10px] font-bold text-background tabular-nums">
+                {modalFilterCount}
+              </span>
+            ) : null}
+          </button>
+        </div>
+      </div>
+
+      {/* Toolbar: Result Count + Search + Sort + Card/Table Toggle */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-sm font-semibold text-foreground tabular-nums">
+            {t("catalog.resultsCount", { count: filteredRows.length })}
+          </span>
+          {hasAnyFilter ? (
+            <button
+              type="button"
+              onClick={clearEverything}
+              className="inline-flex items-center gap-1 rounded-full border border-input bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+            >
+              <RotateCcw className="size-3" aria-hidden="true" />
+              <span>{t("catalog.clearFilters")}</span>
+            </button>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Compact Inline Search */}
+          <div className="relative flex-1 sm:w-52 sm:flex-none">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("catalog.filterSearch")}
+              aria-label={t("catalog.filterSearch")}
+              className="h-9 w-full rounded-full border border-input bg-card pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
+            />
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="xs" onClick={() => setSelectedIds([])}>
-              {ui.clearSelection}
-            </Button>
-            <Link href={compareHref} className={buttonVariants({ variant: "brand", size: "sm" })}>
-              <span>{ui.openCompare}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+          {/* Sort Dropdown */}
+          <div className="w-44">
+            <Select
+              aria-label={t("catalog.sortLabel")}
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as SortOption)}
+              className="h-9 rounded-full text-xs"
+            >
+              <option value="default">{t("catalog.sortDefault")}</option>
+              <option value="price_asc">{t("catalog.sortPriceAsc")}</option>
+              <option value="power_asc">{t("catalog.sortPowerAsc")}</option>
+              <option value="bays_desc">{t("catalog.sortBaysDesc")}</option>
+            </Select>
+          </div>
+
+          {/* Card / Table Dual-View Switcher */}
+          <div
+            role="group"
+            aria-label="View mode"
+            className="inline-flex h-9 items-center rounded-full border border-input bg-card p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === "grid"}
+              aria-label={catCopy.gridView}
+              title={catCopy.gridView}
+              onClick={() => setViewMode("grid")}
+              className={cn(
+                "grid size-8 place-items-center rounded-full transition-colors",
+                viewMode === "grid" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <LayoutGrid className="size-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "table"}
+              aria-label={catCopy.tableView}
+              title={catCopy.tableView}
+              onClick={() => setViewMode("table")}
+              className={cn(
+                "grid size-8 place-items-center rounded-full transition-colors",
+                viewMode === "table" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <List className="size-4" strokeWidth={2} aria-hidden="true" />
+            </button>
           </div>
         </div>
+      </div>
+
+      {/* Results Area: Empty / Card Grid / Table View */}
+      {filteredRows.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-14 text-center">
+          <p className="text-base font-semibold text-foreground">{ui.noMatchesTitle}</p>
+          <p className="max-w-md text-sm text-muted-foreground">{ui.noMatchesHint}</p>
+          <button
+            type="button"
+            onClick={clearEverything}
+            className="mt-1 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            <span>{t("catalog.clearFilters")}</span>
+          </button>
+        </div>
+      ) : viewMode === "grid" ? (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {filteredRows.map((row, idx) => (
+            <NasProductCard
+              key={row.nas.id}
+              nas={row.nas}
+              locale={locale}
+              badge={resolveSubtleBadge(row)}
+              priority={idx < 5}
+              isCompared={selectedIds.includes(row.nas.id)}
+              compareDisabled={selectedIds.length >= MAX_COMPARE}
+              onToggleCompare={toggleCompare}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-xs font-medium text-muted-foreground">
+                <th scope="col" className="py-3 pr-3 pl-4 font-medium">
+                  {t("catalog.colModel")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  {t("catalog.colBays")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  {t("catalog.colCpu")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  {t("catalog.colRam")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  {t("catalog.colLan")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  4K
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("detail.specIdleW")}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("catalog.colPrice")}
+                </th>
+                <th scope="col" className="w-14 px-3 py-3">
+                  <span className="sr-only">{t("nav.compare")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredRows.map((row) => {
+                const { nas } = row;
+                const isSelected = selectedIds.includes(nas.id);
+                const compareDisabled = !isSelected && selectedIds.length >= MAX_COMPARE;
+                const priceStr = formatCatalogPrice(nas, currency, locale);
+                const maxRam = nas.ram_community_max_gb ?? nas.ram_official_max_gb;
+                const detailHref = localeHref(locale, `/nas/${nas.id}/`);
+
+                return (
+                  <tr
+                    key={nas.id}
+                    className="h-[70px] border-b border-border transition-colors last:border-b-0 hover:bg-muted/40"
+                  >
+                    <td className="py-2.5 pr-3 pl-4">
+                      <div className="flex min-w-52 items-center gap-3">
+                        <ProductTile
+                          image={getNasImage(nas.id)}
+                          fit="contain"
+                          alt=""
+                          sizes="48px"
+                          fallbackKind="nas"
+                          className="size-12 shrink-0 rounded-lg border border-border"
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            href={detailHref}
+                            className="block truncate font-medium text-foreground hover:underline"
+                          >
+                            {nas.model_name}
+                          </Link>
+                          <p className="truncate text-xs text-muted-foreground">{row.brandName}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap tabular-nums text-foreground">
+                      {formatBaysBadge(nas, locale)}
+                    </td>
+                    <td className="max-w-[200px] truncate px-3 py-2.5 text-muted-foreground" title={row.cpuName}>
+                      {row.cpuName}
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap tabular-nums text-foreground">
+                      {nas.ram_stock_gb}→{maxRam} GB{" "}
+                      <span className="text-muted-foreground">{formatRamType(nas.ram_type)}</span>
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap tabular-nums text-foreground">
+                      {nas.max_native_lan_gbps}GbE
+                      {nas.pcie_expansion_slot !== "none" ? (
+                        <span className="text-muted-foreground"> + PCIe</span>
+                      ) : null}
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap tabular-nums text-foreground">
+                      {row.hasIgpu ? (
+                        <span>{row.est4kStreams}× 4K</span>
+                      ) : (
+                        <span className="text-muted-foreground">{catCopy.noIgpu}</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums text-foreground">
+                      {nas.power_idle_w !== null ? `${nas.power_idle_w.toFixed(1)} W` : "—"}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums text-foreground">
+                      {priceStr ?? "—"}
+                    </td>
+                    <td className="px-3 py-2.5 text-right">
+                      <button
+                        type="button"
+                        disabled={compareDisabled}
+                        aria-pressed={isSelected}
+                        aria-label={isSelected ? `Remove ${nas.full_name}` : `Compare ${nas.full_name}`}
+                        onClick={() => toggleCompare(nas.id)}
+                        className={cn(
+                          "inline-grid size-8 place-items-center rounded-full border transition-colors",
+                          isSelected
+                            ? "border-foreground bg-foreground text-background"
+                            : "border-input bg-card text-foreground hover:border-foreground disabled:cursor-not-allowed disabled:opacity-40",
+                        )}
+                      >
+                        {isSelected ? (
+                          <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+                        ) : (
+                          <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
+
+      {/* Centered 16px Rounded Filter Modal */}
+      <NasFilterModal
+        open={filterModalOpen}
+        onClose={() => setFilterModalOpen(false)}
+        locale={locale}
+        currency={currency}
+        scopeRows={scopeRows}
+        allRows={enrichedRows}
+        filters={modalFilters}
+        onApply={setModalFilters}
+      />
+
+      {/* Sticky Floating Compare Pill Bar (1-4 models selected) */}
+      {selectedModels.length > 0 ? (
+        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 md:bottom-6">
+          <div
+            role="region"
+            aria-label={t("nav.compare")}
+            className="pointer-events-auto flex items-center gap-3 rounded-full border border-border bg-card p-2 shadow-[var(--shadow-float)]"
+          >
+            <ul className="flex -space-x-2">
+              {selectedModels.map((nas) => (
+                <li key={nas.id}>
+                  <button
+                    type="button"
+                    onClick={() => toggleCompare(nas.id)}
+                    aria-label={`${t("compare.removeModel")} ${nas.full_name}`}
+                    className="group/thumb relative grid size-10 place-items-center overflow-hidden rounded-full border-2 border-card bg-tile"
+                  >
+                    <ProductTile
+                      image={getNasImage(nas.id)}
+                      fit="contain"
+                      alt=""
+                      sizes="40px"
+                      fallbackKind="nas"
+                      className="size-full"
+                    />
+                    <span className="absolute inset-0 hidden place-items-center bg-foreground/75 text-background group-hover/thumb:grid">
+                      <X className="size-4" strokeWidth={2.5} aria-hidden="true" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <span className="hidden text-sm font-medium text-foreground tabular-nums sm:inline">
+              {selectedModels.length}/{MAX_COMPARE}
+            </span>
+
+            {selectedModels.length >= 2 ? (
+              <Link
+                href={compareHref}
+                className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+              >
+                {t("nav.compare")}
+              </Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="inline-flex h-10 items-center rounded-full bg-muted px-5 text-sm font-semibold text-muted-foreground"
+              >
+                {t("nav.compare")}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              aria-label={t("compare.clearAll")}
+              className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-4" strokeWidth={2.5} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -137,6 +137,46 @@ function buildRamSnapshot(nas: NasModel): RamSpecSnapshot {
   };
 }
 
+function formatHumanExpansionProtocol(protocol: NasModel["expansion_port_protocol"]): string {
+  switch (protocol) {
+    case "esata_dx517":
+      return "eSATA";
+    case "usbc_proprietary_dx525":
+      return "Proprietary USB-C";
+    case "usb_generic":
+      return "USB";
+    case "sas_sff":
+      return "SAS SFF";
+    case "pcie_external":
+      return "External PCIe";
+    case "none":
+      return "None";
+  }
+}
+
+function formatHumanPcieSlot(slot: NasModel["pcie_expansion_slot"]): string {
+  switch (slot) {
+    case "proprietary_mini_10g":
+      return "Proprietary Mini 10GbE slot";
+    case "pcie_gen3_x2_half":
+      return "PCIe Gen3 x2 slot";
+    case "pcie_gen3_x4_half":
+      return "PCIe Gen3 x4 slot";
+    case "pcie_gen3_x8_half":
+      return "PCIe Gen3 x8 slot";
+    case "pcie_gen4_x4_half":
+      return "PCIe Gen4 x4 slot";
+    case "pcie_gen4_x8_half":
+      return "PCIe Gen4 x8 slot";
+    case "none":
+      return "None";
+  }
+}
+
+function formatHumanRamType(ramType: NasModel["ram_type"]): string {
+  return ramType.replace(/_/g, " ");
+}
+
 function detectReverseDowngrades(
   sourceNas: NasModel,
   sourceCpu: CpuProfile,
@@ -165,7 +205,7 @@ function detectReverseDowngrades(
       code: "ten_gbe_slot_loss",
       severity: sourceNas.max_native_lan_gbps >= 10 ? "danger" : "caution",
       title: "Reverse Downgrade: Loses 10GbE / Mini PCIe Upgrade Slot",
-      detail: `${sourceNas.model_name} provides ${sourceNas.max_native_lan_gbps >= 10 ? "native 10GbE" : sourceNas.pcie_expansion_slot}, while ${targetNas.model_name} caps at ${String(targetNas.max_native_lan_gbps)}GbE with no PCIe/Mini 10GbE expansion slot.`,
+      detail: `${sourceNas.model_name} provides ${sourceNas.max_native_lan_gbps >= 10 ? "native 10GbE" : formatHumanPcieSlot(sourceNas.pcie_expansion_slot)}, while ${targetNas.model_name} caps at ${String(targetNas.max_native_lan_gbps)}GbE with no PCIe/Mini 10GbE expansion slot.`,
     });
   }
 
@@ -179,7 +219,7 @@ function detectReverseDowngrades(
       code: "expansion_unit_incompatible",
       severity: "caution",
       title: "Expansion Unit Protocol Changed",
-      detail: `${sourceNas.model_name} uses ${sourceNas.expansion_port_protocol} (${sourceNas.expansion_unit_models.join(", ") || "legacy unit"}), while ${targetNas.model_name} requires ${targetNas.expansion_port_protocol} (${targetNas.expansion_unit_models.join(", ") || "new proprietary unit"}); older expansion enclosures cannot attach.`,
+      detail: `${sourceNas.model_name} uses ${formatHumanExpansionProtocol(sourceNas.expansion_port_protocol)} (${sourceNas.expansion_unit_models.join(", ") || "legacy unit"}), while ${targetNas.model_name} requires ${formatHumanExpansionProtocol(targetNas.expansion_port_protocol)} (${targetNas.expansion_unit_models.join(", ") || "new proprietary unit"}); older expansion enclosures cannot attach.`,
     });
   }
 
@@ -199,7 +239,7 @@ function detectReverseDowngrades(
       code: "ecc_ram_loss",
       severity: "caution",
       title: "Loses ECC Memory Support",
-      detail: `${sourceNas.model_name} supports ECC memory, whereas ${targetNas.model_name} uses non-ECC ${targetNas.ram_type}.`,
+      detail: `${sourceNas.model_name} supports ECC memory, whereas ${targetNas.model_name} uses non-ECC ${formatHumanRamType(targetNas.ram_type)}.`,
     });
   }
 

@@ -1,6 +1,10 @@
+export { FooterLanguage, LanguageMenu } from "./LanguageMenu";
+export type { LanguageMenuProps } from "./LanguageMenu";
 export { LocaleLangSync } from "./LocaleLangSync";
 export { QuickSearchModal } from "./QuickSearchModal";
 export type { QuickSearchLabels, QuickSearchModalProps } from "./QuickSearchModal";
+export { SearchPill } from "./SearchPill";
+export type { SearchPillProps } from "./SearchPill";
 export { SiteFooter } from "./SiteFooter";
 export type { SiteFooterProps } from "./SiteFooter";
 export { SiteHeader } from "./SiteHeader";

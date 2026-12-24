@@ -9,11 +9,13 @@ import {
   type NasModel,
   type RaidMode,
   type RefHdd,
+  type RefUpsTier,
 } from "@homenas/catalog";
 import type { TcoPlanResult, TcoScenarioShareState, TcoShareState } from "@homenas/nas-core";
 import { Copy, RotateCcw, Server, Zap } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import { ProductTile, formatFilesystem } from "@/components/catalog";
 import {
   Badge,
   Button,
@@ -30,6 +32,7 @@ import {
 import { brands, getCompatibleRamForNas, nasModels, refHdds, refUpsTiers } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
+import { getNasImage } from "@/lib/media";
 import { REGION_ELECTRICITY_PILLS, rebalanceDutyCycle } from "./tco-workbench-helpers";
 
 export interface TcoConfigPanelProps {
@@ -54,15 +57,42 @@ export interface TcoConfigPanelProps {
 }
 
 const RAID_LABELS: Readonly<Record<RaidMode, string>> = {
-  raid1: "RAID 1 (Mirror)",
-  raid5: "RAID 5 (1-Drive Parity)",
-  raid6: "RAID 6 (2-Drive Parity)",
-  raid10: "RAID 10 (Stripe+Mirror)",
-  shr1: "SHR-1 (1-Drive Parity)",
-  shr2: "SHR-2 (2-Drive Parity)",
-  zfs_raidz1: "ZFS RAIDZ1",
-  zfs_raidz2: "ZFS RAIDZ2",
+  raid1: "RAID 1",
+  raid5: "RAID 5",
+  raid6: "RAID 6",
+  raid10: "RAID 10",
+  shr1: "SHR-1",
+  shr2: "SHR-2",
+  zfs_raidz1: "RAIDZ1",
+  zfs_raidz2: "RAIDZ2",
 };
+
+/**
+ * Formats HDD dropdown options concisely so key model codes stay visible inside a 360px control panel.
+ * Example: `WD Red Plus 8TB (WD80EFPX) · CMR`
+ */
+function formatCompactHddOption(hdd: RefHdd, isSmr: boolean): string {
+  const shortSeries = hdd.series
+    .replace(/\s*\(Non-Plus\)/i, "")
+    .replace(/\s*\(8TB\+ CMR\)/i, "")
+    .replace(/\s*Series HDD$/i, "");
+  const namePrefix = shortSeries.startsWith("WD ") ? shortSeries : `${hdd.brand} ${shortSeries}`;
+  if (isSmr) {
+    return `[SMR] ${namePrefix} ${String(hdd.capacity_tb)}TB (${hdd.model_code})`;
+  }
+  return `${namePrefix} ${String(hdd.capacity_tb)}TB (${hdd.model_code}) · CMR`;
+}
+
+/**
+ * Formats UPS dropdown options concisely so VA rating, model code, and wattage stay readable without clipping.
+ * Example: `850VA CyberPower CP850PFCLCD (510W)`
+ */
+function formatCompactUpsOption(ups: RefUpsTier): string {
+  const shortModel = ups.representative_model
+    .replace(/^APC Back-UPS Pro\s+/i, "APC Pro ")
+    .replace(/^APC Back-UPS\s+/i, "APC ");
+  return `${String(ups.va_rating)}VA · ${shortModel}`;
+}
 
 export function TcoConfigPanel({
   locale,
@@ -172,7 +202,7 @@ export function TcoConfigPanel({
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-[16px] leading-[22px]">
-            <Server className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <Server className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span>{t("tco.controlsHeading")}</span>
           </CardTitle>
           <Button variant="ghost" size="xs" onClick={onReset} title={t("shell.reset")}>
@@ -183,7 +213,7 @@ export function TcoConfigPanel({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5">
-        {/* Plan A vs Plan B selector cards (matching Direction A screenshot) */}
+        {/* Plan A vs Plan B selector cards */}
         <div className="flex flex-col gap-2">
           <div className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
             {t("tco.planA")} vs {t("tco.planB")}
@@ -204,11 +234,11 @@ export function TcoConfigPanel({
                   onClick={() => onActiveTabChange(item.slot)}
                   aria-pressed={isSelected}
                   className={cn(
-                    "flex flex-col gap-1.5 rounded-[var(--radius-card)] border p-3 text-left transition-colors duration-150",
+                    "flex flex-col gap-1.5 rounded-[var(--radius-card)] border p-2.5 text-left transition-colors duration-150",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     isSelected
                       ? "border-brand bg-brand/5 ring-1 ring-brand"
-                      : "border-input bg-card hover:border-brand/60",
+                      : "border-input bg-card hover:border-foreground/40",
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -217,9 +247,19 @@ export function TcoConfigPanel({
                     </Badge>
                     {hasSmr && <StatusBadge status="danger" showIcon={false} label="SMR" className="px-1.5 py-0" />}
                   </div>
-                  <span className="line-clamp-2 text-xs leading-4 font-semibold text-foreground">
-                    {item.nas.full_name}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <ProductTile
+                      image={getNasImage(item.nas.id)}
+                      alt={item.nas.model_name}
+                      fit="contain"
+                      sizes="32px"
+                      fallbackKind="nas"
+                      className="size-8 shrink-0 rounded-md border border-border/70"
+                    />
+                    <span className="line-clamp-2 text-xs leading-4 font-semibold text-foreground">
+                      {item.nas.model_name}
+                    </span>
+                  </div>
                   <span className="spec-mono text-[11px] text-muted-foreground">
                     {item.plan.capacity.driveCount}× {item.plan.capacity.singleDriveTb}TB ·{" "}
                     {item.plan.capacity.usableTib.toFixed(1)} TiB
@@ -238,7 +278,7 @@ export function TcoConfigPanel({
             </span>
             <Link
               href={localeHref(locale, `/nas/${activeNas.id}/`)}
-              className="text-xs font-medium text-brand hover:underline"
+              className="text-xs font-medium text-foreground underline decoration-border underline-offset-2 hover:text-brand"
             >
               {t("screener.actionViewSpecs")}
             </Link>
@@ -287,14 +327,14 @@ export function TcoConfigPanel({
               <optgroup label="CMR · RAID-Safe">
                 {cmrHdds.map((h) => (
                   <option key={h.id} value={h.id}>
-                    {h.brand} {h.series} {h.capacity_tb}TB ({h.model_code}) · CMR
+                    {formatCompactHddOption(h, false)}
                   </option>
                 ))}
               </optgroup>
               <optgroup label="SMR · Multi-Bay RAID Warning">
                 {smrHdds.map((h) => (
                   <option key={h.id} value={h.id}>
-                    [SMR] {h.brand} {h.series} {h.capacity_tb}TB ({h.model_code})
+                    {formatCompactHddOption(h, true)}
                   </option>
                 ))}
               </optgroup>
@@ -304,7 +344,10 @@ export function TcoConfigPanel({
                 {activeScenario.driveCount}× {activeHdd.capacity_tb}TB ={" "}
                 {(activeScenario.driveCount * activeHdd.capacity_tb).toFixed(0)} TB
               </span>
-              <Link href={localeHref(locale, `/drives/${activeHdd.id}/`)} className="text-brand hover:underline">
+              <Link
+                href={localeHref(locale, `/drives/${activeHdd.id}/`)}
+                className="text-foreground underline decoration-border underline-offset-2 hover:text-brand"
+              >
                 {activeHdd.model_code}
               </Link>
             </div>
@@ -366,7 +409,7 @@ export function TcoConfigPanel({
               >
                 {FILESYSTEM_TYPES.map((fs) => (
                   <option key={fs} value={fs}>
-                    {fs.toUpperCase()}
+                    {formatFilesystem(fs)}
                   </option>
                 ))}
               </Select>
@@ -395,7 +438,8 @@ export function TcoConfigPanel({
                 </option>
                 {compatibleRam.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.brand} {r.capacity_gb}GB {r.ddr_gen} {r.ecc ? "ECC" : ""}
+                    {r.brand} {r.capacity_gb}GB {r.ddr_gen}
+                    {r.ecc ? " ECC" : ""}
                   </option>
                 ))}
               </Select>
@@ -494,7 +538,7 @@ export function TcoConfigPanel({
               <option value="none">{t("tco.upsNone")}</option>
               {refUpsTiers.map((ups) => (
                 <option key={ups.id} value={ups.id}>
-                  {ups.tier_label} · {ups.representative_model} ({ups.watt_rating}W)
+                  {formatCompactUpsOption(ups)}
                 </option>
               ))}
             </Select>
@@ -515,7 +559,7 @@ export function TcoConfigPanel({
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <Zap className="h-3.5 w-3.5 text-caution-fg" aria-hidden="true" />
+              <Zap className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
               {t("tco.electricityHeading")}
             </span>
             <span className="spec-mono text-[11px] text-muted-foreground">{t(electricityPreset.labelI18nKey)}</span>
@@ -535,7 +579,7 @@ export function TcoConfigPanel({
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     isSelected
                       ? "border-brand bg-brand font-semibold text-brand-foreground shadow-[var(--shadow-pill)]"
-                      : "border-input bg-card text-foreground hover:border-brand",
+                      : "border-input bg-card text-foreground hover:border-foreground/40",
                   )}
                 >
                   {pill.shortLabel}

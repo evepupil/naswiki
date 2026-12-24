@@ -24,6 +24,19 @@ function accentVarForStatus(status: TrafficLightStatus): string {
   }
 }
 
+/**
+ * Formats verbose nas-core `upsLabel` (e.g. `850VA Pure Sine (4 Bay) (CyberPower CP850PFCLCD)`)
+ * into a concise non-truncating heading (`850VA · CyberPower CP850PFCLCD`).
+ */
+function formatCompactUpsTitle(rawLabel: string): string {
+  const vaMatch = /^(\d+VA)\b/.exec(rawLabel);
+  const modelMatch = /\(([^()]+)\)\s*$/.exec(rawLabel);
+  if (vaMatch?.[1] !== undefined && modelMatch?.[1] !== undefined) {
+    return `${vaMatch[1]} · ${modelMatch[1]}`;
+  }
+  return rawLabel;
+}
+
 interface SingleUpsMeterProps {
   readonly plan: TcoPlanResult;
   readonly planLabel: string;
@@ -68,12 +81,16 @@ function SingleUpsMeter({ plan, planLabel, locale }: SingleUpsMeterProps) {
         ? t("status.caution")
         : t("status.danger");
 
+  const compactUpsTitle = formatCompactUpsTitle(ups.upsLabel);
+
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Badge variant="neutral">{planLabel}</Badge>
-          <span className="truncate text-sm font-semibold text-foreground">{ups.upsLabel}</span>
+          <span className="truncate text-sm font-semibold text-foreground" title={ups.upsLabel}>
+            {compactUpsTitle}
+          </span>
         </div>
         <StatusBadge
           status={ups.overallStatus}
@@ -165,7 +182,7 @@ export function UpsRuntimeMeter({ planA, planB, locale, className }: UpsRuntimeM
     <Card className={cn("h-full", className)}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-[15px] leading-[22px]">
-          <BatteryCharging className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+          <BatteryCharging className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span>{t("tco.upsHeading")}</span>
         </CardTitle>
       </CardHeader>

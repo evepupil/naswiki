@@ -2,30 +2,15 @@
 
 import type { Locale, RefHdd } from "@homenas/catalog";
 import { classifyDriveRecordingRisk, resolveRegionalPrice } from "@homenas/nas-core";
-import { ArrowRight, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { formatCatalogPrice, getCatalogUiCopy } from "@/components/catalog";
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  ConfidenceBadge,
-  Input,
-  PillGroup,
-  Select,
-  StatusBadge,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui";
+import { ProductTile, formatCatalogPrice, formatHddFormFactor, getCatalogUiCopy } from "@/components/catalog";
+import { ConfidenceBadge, Input, PillGroup, Select, StatusBadge, Switch } from "@/components/ui";
 import { hddById, refHdds } from "@/lib/catalog-data";
+import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
+import { getHddImage } from "@/lib/media";
 import { usePreferences } from "@/lib/preferences-context";
 
 export interface DrivesDirectoryClientProps {
@@ -71,7 +56,14 @@ export function DrivesDirectoryClient({ locale }: DrivesDirectoryClientProps) {
         hdd,
         risk,
         replacementId,
-        haystack: [hdd.brand, hdd.series, hdd.model_code, `${String(hdd.capacity_tb)}tb`, hdd.recording_tech]
+        haystack: [
+          hdd.brand,
+          hdd.series,
+          hdd.model_code,
+          `${String(hdd.capacity_tb)}tb`,
+          hdd.recording_tech,
+          formatHddFormFactor(hdd.form_factor),
+        ]
           .join(" ")
           .toLowerCase(),
       };
@@ -139,7 +131,6 @@ export function DrivesDirectoryClient({ locale }: DrivesDirectoryClientProps) {
       if (sortBy === "capacity_desc") {
         return b.hdd.capacity_tb - a.hdd.capacity_tb || a.hdd.msrp_usd - b.hdd.msrp_usd;
       }
-      // Default: RAID-safe CMR first, then brand/series/capacity
       if (a.risk.isRaidSafe !== b.risk.isRaidSafe) {
         return a.risk.isRaidSafe ? -1 : 1;
       }
@@ -172,236 +163,280 @@ export function DrivesDirectoryClient({ locale }: DrivesDirectoryClientProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Filters */}
-      <Card variant="panel">
-        <CardContent className="flex flex-col gap-4 pt-5">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="relative md:col-span-5">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("catalog.filterSearch")}
-                aria-label={t("catalog.filterSearch")}
-                className="pl-9"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 md:col-span-4">
-              <span className="shrink-0 text-xs font-medium text-muted-foreground">{t("catalog.filterTech")}:</span>
-              <PillGroup<TechFilter>
-                ariaLabel={t("catalog.filterTech")}
-                value={tech}
-                onValueChange={setTech}
-                size="xs"
-                options={[
-                  { value: "all", label: ui.allOption },
-                  { value: "CMR", label: "CMR" },
-                  { value: "SMR", label: "SMR" },
-                ]}
-              />
-            </div>
-
-            <div className="md:col-span-3">
-              <Select
-                aria-label={t("catalog.sortLabel")}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as DriveSort)}
-              >
-                <option value="default">{t("catalog.sortDefault")}</option>
-                <option value="price_asc">{t("catalog.sortPriceAsc")}</option>
-                <option value="power_asc">{t("catalog.sortPowerAsc")}</option>
-                <option value="capacity_desc">{t("catalog.colCapacity")} ↓</option>
-              </Select>
-            </div>
+      {/* Restrained Filter Bar */}
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-5">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("catalog.filterSearch")}
+              aria-label={t("catalog.filterSearch")}
+              className="pl-9"
+            />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 border-t border-border pt-3.5 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hdd-cap" className="text-xs font-medium text-muted-foreground">
-                {t("catalog.filterCapacity")}
-              </label>
-              <Select id="hdd-cap" value={capacity} onChange={(e) => setCapacity(e.target.value as CapacityFilter)}>
-                <option value="all">{ui.allOption}</option>
-                <option value="le4">≤ 4 TB</option>
-                <option value="6to10">6 – 10 TB</option>
-                <option value="12to16">12 – 16 TB</option>
-                <option value="ge18">≥ 18 TB</option>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hdd-rpm" className="text-xs font-medium text-muted-foreground">
-                {t("catalog.colRpm")}
-              </label>
-              <Select id="hdd-rpm" value={rpm} onChange={(e) => setRpm(e.target.value as RpmFilter)}>
-                <option value="all">{ui.allOption}</option>
-                <option value="5400">5400 / 5640 RPM</option>
-                <option value="7200">7200 RPM</option>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hdd-tler" className="text-xs font-medium text-muted-foreground">
-                {t("catalog.colTler")}
-              </label>
-              <Select id="hdd-tler" value={tler} onChange={(e) => setTler(e.target.value as TlerFilter)}>
-                <option value="all">{ui.allOption}</option>
-                <option value="yes">{t("detail.specYes")}</option>
-                <option value="no">{t("detail.specNo")}</option>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hdd-idle-w" className="text-xs font-medium text-muted-foreground">
-                {t("detail.specIdleW")}
-              </label>
-              <Select
-                id="hdd-idle-w"
-                value={idlePower}
-                onChange={(e) => setIdlePower(e.target.value as IdlePowerFilter)}
-              >
-                <option value="all">{ui.allOption}</option>
-                <option value="le4">≤ 4.0 W</option>
-                <option value="le6">≤ 6.0 W</option>
-              </Select>
-            </div>
-
-            <div className="flex items-end pb-1.5">
-              <label className="inline-flex w-full cursor-pointer items-center justify-between gap-2 text-xs font-medium text-foreground">
-                <span className="break-long-word">{t("catalog.filterRaidSafeOnly")}</span>
-                <Switch
-                  checked={raidSafeOnly}
-                  onCheckedChange={setRaidSafeOnly}
-                  label={t("catalog.filterRaidSafeOnly")}
-                />
-              </label>
-            </div>
+          <div className="flex items-center gap-2 md:col-span-4">
+            <span className="shrink-0 text-xs font-medium text-muted-foreground">{t("catalog.filterTech")}:</span>
+            <PillGroup<TechFilter>
+              ariaLabel={t("catalog.filterTech")}
+              value={tech}
+              onValueChange={setTech}
+              size="xs"
+              options={[
+                { value: "all", label: ui.allOption },
+                { value: "CMR", label: "CMR" },
+                { value: "SMR", label: "SMR" },
+              ]}
+            />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-              <span className="spec-mono font-semibold text-foreground">
-                {t("catalog.resultsCount", { count: filtered.length })}
-              </span>
-            </div>
-            {hasActiveFilters && (
-              <Button variant="ghost" size="xs" onClick={clearFilters}>
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("catalog.clearFilters")}
-              </Button>
-            )}
+          <div className="md:col-span-3">
+            <Select
+              aria-label={t("catalog.sortLabel")}
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as DriveSort)}
+            >
+              <option value="default">{t("catalog.sortDefault")}</option>
+              <option value="price_asc">{t("catalog.sortPriceAsc")}</option>
+              <option value="power_asc">{t("catalog.sortPowerAsc")}</option>
+              <option value="capacity_desc">{t("catalog.colCapacity")} ↓</option>
+            </Select>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 border-t border-border pt-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="hdd-cap" className="text-xs font-medium text-muted-foreground">
+              {t("catalog.filterCapacity")}
+            </label>
+            <Select id="hdd-cap" value={capacity} onChange={(e) => setCapacity(e.target.value as CapacityFilter)}>
+              <option value="all">{ui.allOption}</option>
+              <option value="le4">≤ 4 TB</option>
+              <option value="6to10">6 – 10 TB</option>
+              <option value="12to16">12 – 16 TB</option>
+              <option value="ge18">≥ 18 TB</option>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="hdd-rpm" className="text-xs font-medium text-muted-foreground">
+              {t("catalog.colRpm")}
+            </label>
+            <Select id="hdd-rpm" value={rpm} onChange={(e) => setRpm(e.target.value as RpmFilter)}>
+              <option value="all">{ui.allOption}</option>
+              <option value="5400">5400 / 5640 RPM</option>
+              <option value="7200">7200 RPM</option>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="hdd-tler" className="text-xs font-medium text-muted-foreground">
+              {t("catalog.colTler")}
+            </label>
+            <Select id="hdd-tler" value={tler} onChange={(e) => setTler(e.target.value as TlerFilter)}>
+              <option value="all">{ui.allOption}</option>
+              <option value="yes">{t("detail.specYes")}</option>
+              <option value="no">{t("detail.specNo")}</option>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="hdd-idle-w" className="text-xs font-medium text-muted-foreground">
+              {t("detail.specIdleW")}
+            </label>
+            <Select id="hdd-idle-w" value={idlePower} onChange={(e) => setIdlePower(e.target.value as IdlePowerFilter)}>
+              <option value="all">{ui.allOption}</option>
+              <option value="le4">≤ 4.0 W</option>
+              <option value="le6">≤ 6.0 W</option>
+            </Select>
+          </div>
+
+          <div className="flex items-end pb-1.5">
+            <label className="inline-flex w-full cursor-pointer items-center justify-between gap-2 text-xs font-medium text-foreground">
+              <span className="break-long-word">{t("catalog.filterRaidSafeOnly")}</span>
+              <Switch
+                checked={raidSafeOnly}
+                onCheckedChange={setRaidSafeOnly}
+                label={t("catalog.filterRaidSafeOnly")}
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <span className="text-sm font-semibold text-foreground tabular-nums">
+            {t("catalog.resultsCount", { count: filtered.length })}
+          </span>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 rounded-full border border-input bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+            >
+              <RotateCcw className="size-3" aria-hidden="true" />
+              <span>{t("catalog.clearFilters")}</span>
+            </button>
+          ) : null}
+        </div>
+      </div>
 
       {/* Drive Reference Table */}
       {filtered.length === 0 ? (
-        <Card variant="panel">
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <p className="text-base font-semibold text-foreground">{ui.noMatchesTitle}</p>
-            <p className="max-w-md text-sm text-muted-foreground">{ui.noMatchesHint}</p>
-            <Button variant="brand" size="md" onClick={clearFilters}>
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              {t("catalog.clearFilters")}
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-14 text-center">
+          <p className="text-base font-semibold text-foreground">{ui.noMatchesTitle}</p>
+          <p className="max-w-md text-sm text-muted-foreground">{ui.noMatchesHint}</p>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="mt-1 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            <span>{t("catalog.clearFilters")}</span>
+          </button>
+        </div>
       ) : (
-        <Table stickyFirstCol>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("catalog.colModel")}</TableHead>
-              <TableHead>{t("catalog.colTech")}</TableHead>
-              <TableHead className="text-right">{t("catalog.colCapacity")}</TableHead>
-              <TableHead className="text-right">{t("catalog.colRpm")}</TableHead>
-              <TableHead className="text-right">{t("catalog.colCache")}</TableHead>
-              <TableHead>{t("catalog.colTler")}</TableHead>
-              <TableHead className="text-right">{t("catalog.colPower")}</TableHead>
-              <TableHead className="text-right">{t("catalog.colNoise")}</TableHead>
-              <TableHead className="text-right">{t("catalog.colPrice")}</TableHead>
-              <TableHead className="text-right">{t("confidence.label")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.map(({ hdd, risk, replacementId }) => {
-              const priceStr = formatCatalogPrice(hdd, currency, locale);
-              const detailHref = localeHref(locale, `/drives/${hdd.id}/`);
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full min-w-[920px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-xs font-medium text-muted-foreground">
+                <th scope="col" className="py-3 pr-3 pl-4 font-medium">
+                  {t("catalog.colModel")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  {t("catalog.colTech")}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("catalog.colCapacity")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  {ui.driveFormFactorLabel}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("catalog.colRpm")}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("catalog.colCache")}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                  {t("catalog.colTler")}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("catalog.colPower")}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("catalog.colNoise")}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("catalog.colPrice")}
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-medium whitespace-nowrap">
+                  {t("confidence.label")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(({ hdd, risk, replacementId }) => {
+                const priceStr = formatCatalogPrice(hdd, currency, locale);
+                const detailHref = localeHref(locale, `/drives/${hdd.id}/`);
+                const isUnsafe = risk.isSmr || !risk.isRaidSafe;
 
-              return (
-                <TableRow
-                  key={hdd.id}
-                  className={risk.isSmr || !risk.isRaidSafe ? "bg-danger-bg/35 hover:bg-danger-bg/55" : undefined}
-                >
-                  <TableCell className="min-w-[220px]">
-                    <div className="flex flex-col gap-0.5">
-                      <Link
-                        href={detailHref}
-                        className="break-long-word font-semibold text-foreground hover:text-brand hover:underline"
-                      >
-                        {hdd.brand} {hdd.series} {hdd.capacity_tb}TB
-                      </Link>
-                      <span className="spec-mono text-xs text-muted-foreground">{hdd.model_code}</span>
-                      {(risk.isSmr || !risk.isRaidSafe) && (
-                        <div className="mt-1 flex flex-wrap items-center gap-2">
-                          <span className="text-[11px] font-semibold text-danger-fg">
-                            {t("catalog.smrWarningInline")}
-                          </span>
-                          {replacementId !== null && (
-                            <Link
-                              href={localeHref(locale, `/drives/${replacementId}/`)}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline"
-                            >
-                              <span>{ui.drivesQuickCmrCta}</span>
-                              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                            </Link>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap">
-                    {risk.isSmr || !risk.isRaidSafe ? (
-                      <StatusBadge status="danger" striped label={risk.isSmr ? "SMR" : t("status.blocked")} />
-                    ) : (
-                      <StatusBadge status="safe" label="CMR" />
+                return (
+                  <tr
+                    key={hdd.id}
+                    className={cn(
+                      "border-b border-border transition-colors last:border-b-0",
+                      isUnsafe ? "bg-danger-bg/30 hover:bg-danger-bg/45" : "hover:bg-muted/40",
                     )}
-                  </TableCell>
+                  >
+                    <td className="min-w-[270px] py-3 pr-3 pl-4">
+                      <div className="flex items-center gap-3">
+                        <ProductTile
+                          image={getHddImage(hdd.id)}
+                          fit="contain"
+                          alt=""
+                          sizes="48px"
+                          fallbackKind="hdd"
+                          className="size-12 shrink-0 rounded-lg border border-border"
+                        />
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <Link
+                            href={detailHref}
+                            className="break-long-word font-medium text-foreground hover:underline"
+                          >
+                            {hdd.brand} {hdd.series} {hdd.capacity_tb}TB
+                          </Link>
+                          <span className="spec-mono text-xs text-muted-foreground">{hdd.model_code}</span>
+                          {isUnsafe ? (
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                              <span className="text-[11px] font-semibold text-danger-fg">
+                                {t("catalog.smrWarningInline")}
+                              </span>
+                              {replacementId !== null ? (
+                                <Link
+                                  href={localeHref(locale, `/drives/${replacementId}/`)}
+                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground underline underline-offset-2"
+                                >
+                                  <span>{ui.drivesQuickCmrCta}</span>
+                                  <ArrowRight className="size-3" aria-hidden="true" />
+                                </Link>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    </td>
 
-                  <TableCell className="spec-mono text-right font-semibold whitespace-nowrap">
-                    {hdd.capacity_tb} TB
-                  </TableCell>
-                  <TableCell className="spec-mono text-right whitespace-nowrap">{hdd.rpm}</TableCell>
-                  <TableCell className="spec-mono text-right whitespace-nowrap text-muted-foreground">
-                    {hdd.cache_mb} MB
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    <Badge variant={hdd.has_tler_erc ? "safe" : "caution"}>
-                      {hdd.has_tler_erc ? t("detail.specYes") : t("detail.specNo")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="spec-mono text-right whitespace-nowrap">
-                    {hdd.power_idle_w.toFixed(1)}W / {hdd.power_load_w.toFixed(1)}W
-                  </TableCell>
-                  <TableCell className="spec-mono text-right whitespace-nowrap text-muted-foreground">
-                    {hdd.noise_idle_dba !== null ? `${hdd.noise_idle_dba.toFixed(0)} dBA` : "—"}
-                  </TableCell>
-                  <TableCell className="spec-mono text-right font-medium whitespace-nowrap">
-                    {priceStr ?? "—"}
-                  </TableCell>
-                  <TableCell className="text-right whitespace-nowrap">
-                    <ConfidenceBadge tier={hdd.confidence} label={t(`confidence.${hdd.confidence}`)} />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      {isUnsafe ? (
+                        <StatusBadge status="danger" striped label={risk.isSmr ? "SMR" : t("status.blocked")} />
+                      ) : (
+                        <StatusBadge status="safe" label="CMR" />
+                      )}
+                    </td>
+
+                    <td className="spec-mono px-3 py-3 text-right font-semibold whitespace-nowrap text-foreground">
+                      {hdd.capacity_tb} TB
+                    </td>
+                    <td className="px-3 py-3 whitespace-nowrap text-muted-foreground">
+                      {formatHddFormFactor(hdd.form_factor)}
+                    </td>
+                    <td className="spec-mono px-3 py-3 text-right whitespace-nowrap text-foreground">{hdd.rpm}</td>
+                    <td className="spec-mono px-3 py-3 text-right whitespace-nowrap text-muted-foreground">
+                      {hdd.cache_mb} MB
+                    </td>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <span
+                        className={cn(
+                          "text-xs font-medium",
+                          hdd.has_tler_erc ? "text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {hdd.has_tler_erc ? t("detail.specYes") : t("detail.specNo")}
+                      </span>
+                    </td>
+                    <td className="spec-mono px-3 py-3 text-right whitespace-nowrap text-foreground">
+                      {hdd.power_idle_w.toFixed(1)}W / {hdd.power_load_w.toFixed(1)}W
+                    </td>
+                    <td className="spec-mono px-3 py-3 text-right whitespace-nowrap text-muted-foreground">
+                      {hdd.noise_idle_dba !== null ? `${hdd.noise_idle_dba.toFixed(0)} dBA` : "—"}
+                    </td>
+                    <td className="spec-mono px-3 py-3 text-right font-semibold whitespace-nowrap text-foreground">
+                      {priceStr ?? "—"}
+                    </td>
+                    <td className="px-3 py-3 text-right whitespace-nowrap">
+                      <ConfidenceBadge tier={hdd.confidence} label={t(`confidence.${hdd.confidence}`)} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

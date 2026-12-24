@@ -9,22 +9,73 @@ export interface SiteShellProps {
   readonly children: ReactNode;
 }
 
-export function SiteShell({ locale, children }: SiteShellProps) {
-  const t = createTranslator(locale);
-  const searchItems = getQuickSearchItems();
-
-  const headerLabels: SiteHeaderLabels = {
-    siteName: t("site.name"),
+/**
+ * Concise top-bar labels keep the 6 primary navigation items single-line and uncluttered at 1280px/1440px.
+ */
+function conciseNavLabels(
+  locale: Locale,
+  t: ReturnType<typeof createTranslator>,
+): Pick<SiteHeaderLabels, "navScreener" | "navTco" | "navMigration" | "navCatalog" | "navDrives" | "navCompare"> {
+  if (locale === "en") {
+    return {
+      navScreener: "Screener",
+      navTco: "3-Year TCO",
+      navMigration: "Migration",
+      navCatalog: "NAS",
+      navDrives: "Drives",
+      navCompare: "Compare",
+    };
+  }
+  if (locale === "fr") {
+    return {
+      navScreener: "Sélecteur",
+      navTco: t("nav.tco"),
+      navMigration: t("nav.migration"),
+      navCatalog: "NAS",
+      navDrives: t("nav.drives"),
+      navCompare: t("nav.compare"),
+    };
+  }
+  if (locale === "es") {
+    return {
+      navScreener: "Selector",
+      navTco: t("nav.tco"),
+      navMigration: t("nav.migration"),
+      navCatalog: "NAS",
+      navDrives: t("nav.drives"),
+      navCompare: t("nav.compare"),
+    };
+  }
+  return {
     navScreener: t("nav.screener"),
     navTco: t("nav.tco"),
     navMigration: t("nav.migration"),
-    navCatalog: t("nav.catalog"),
+    navCatalog: locale === "de" ? "NAS" : t("nav.catalog"),
     navDrives: t("nav.drives"),
     navCompare: t("nav.compare"),
+  };
+}
+
+export function SiteShell({ locale, children }: SiteShellProps) {
+  const t = createTranslator(locale);
+  const searchItems = getQuickSearchItems();
+  const nav = conciseNavLabels(locale, t);
+
+  const headerLabels: SiteHeaderLabels = {
+    siteName: t("site.name"),
+    navScreener: nav.navScreener,
+    navTco: nav.navTco,
+    navMigration: nav.navMigration,
+    navCatalog: nav.navCatalog,
+    navDrives: nav.navDrives,
+    navCompare: nav.navCompare,
     navMemory: t("nav.memory"),
     navBrands: t("nav.brands"),
+    navCountries: t("nav.countries"),
     navGuides: t("nav.guides"),
+    navGlossary: t("nav.glossary"),
     navOpenData: t("nav.openData"),
+    navAbout: t("shell.footerAbout"),
     searchPlaceholder: t("shell.searchPlaceholder"),
     searchShortcut: t("shell.searchShortcut"),
     regionLabel: t("shell.regionLabel"),
@@ -47,15 +98,15 @@ export function SiteShell({ locale, children }: SiteShellProps) {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-background">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
       >
         {t("shell.skipToContent")}
       </a>
       <SiteHeader locale={locale} searchItems={searchItems} labels={headerLabels} />
-      <main id="main-content" className="mx-auto w-full max-w-[var(--container-max)] flex-1 px-5 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" className="mx-auto w-full max-w-[var(--container-max)] flex-1 px-5 py-6 md:px-6 md:py-8">
         {children}
       </main>
       <SiteFooter locale={locale} />

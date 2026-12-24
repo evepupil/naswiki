@@ -2,24 +2,11 @@
 
 import type { DdrGeneration, Locale, NasModel, RefRamModule } from "@homenas/catalog";
 import { resolveRegionalPrice } from "@homenas/nas-core";
-import { ArrowUpRight, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowUpRight, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { formatCatalogPrice, getCatalogUiCopy } from "@/components/catalog";
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  ConfidenceBadge,
-  Input,
-  PillGroup,
-  Select,
-  StatusBadge,
-  Switch,
-} from "@/components/ui";
+import { formatCatalogPrice, formatRamFormFactor, getCatalogUiCopy } from "@/components/catalog";
+import { ConfidenceBadge, Input, PillGroup, Select, Switch } from "@/components/ui";
 import { nasModels, refRamModules } from "@/lib/catalog-data";
 import { createTranslator, localeHref } from "@/lib/i18n";
 import { usePreferences } from "@/lib/preferences-context";
@@ -86,7 +73,7 @@ export function MemoryDirectoryClient({ locale }: MemoryDirectoryClientProps) {
           ram.part_number,
           `${String(ram.capacity_gb)}gb`,
           ram.ddr_gen,
-          ram.form_factor,
+          formatRamFormFactor(ram.form_factor),
           ram.ecc ? "ecc" : "non-ecc",
           ...matchedNas.map((n) => n.full_name),
         ]
@@ -130,7 +117,6 @@ export function MemoryDirectoryClient({ locale }: MemoryDirectoryClientProps) {
       if (sortBy === "capacity_desc") {
         return b.ram.capacity_gb - a.ram.capacity_gb || a.ram.msrp_usd - b.ram.msrp_usd;
       }
-      // Default: DDR5 -> DDR4 -> DDR3, then capacity asc
       if (a.ram.ddr_gen !== b.ram.ddr_gen) {
         return b.ram.ddr_gen.localeCompare(a.ram.ddr_gen);
       }
@@ -155,150 +141,144 @@ export function MemoryDirectoryClient({ locale }: MemoryDirectoryClientProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Filters */}
-      <Card variant="panel">
-        <CardContent className="flex flex-col gap-4 pt-5">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="relative md:col-span-5">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("catalog.filterSearch")}
-                aria-label={t("catalog.filterSearch")}
-                className="pl-9"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 md:col-span-4">
-              <span className="shrink-0 text-xs font-medium text-muted-foreground">{t("catalog.filterDdr")}:</span>
-              <PillGroup<DdrFilter>
-                ariaLabel={t("catalog.filterDdr")}
-                value={ddr}
-                onValueChange={setDdr}
-                size="xs"
-                options={[
-                  { value: "all", label: ui.allOption },
-                  { value: "DDR5", label: "DDR5" },
-                  { value: "DDR4", label: "DDR4" },
-                  { value: "DDR3", label: "DDR3" },
-                ]}
-              />
-            </div>
-
-            <div className="md:col-span-3">
-              <Select
-                aria-label={t("catalog.sortLabel")}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as RamSort)}
-              >
-                <option value="default">{t("catalog.sortDefault")}</option>
-                <option value="price_asc">{t("catalog.sortPriceAsc")}</option>
-                <option value="capacity_desc">{t("catalog.colCapacity")} ↓</option>
-              </Select>
-            </div>
+      {/* Restrained Filter Panel */}
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-5">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("catalog.filterSearch")}
+              aria-label={t("catalog.filterSearch")}
+              className="pl-9"
+            />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 border-t border-border pt-3.5 sm:grid-cols-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="ram-origin" className="text-xs font-medium text-muted-foreground">
-                {t("catalog.colVendorOrig")}
-              </label>
-              <Select id="ram-origin" value={origin} onChange={(e) => setOrigin(e.target.value as OriginFilter)}>
-                <option value="all">{ui.ramAllVendors}</option>
-                <option value="vendor">{t("catalog.vendorOriginal")}</option>
-                <option value="third_party">{t("catalog.thirdParty")}</option>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="ram-cap" className="text-xs font-medium text-muted-foreground">
-                {t("catalog.colCapacity")}
-              </label>
-              <Select id="ram-cap" value={capacity} onChange={(e) => setCapacity(e.target.value as CapacityFilter)}>
-                <option value="all">{ui.allOption}</option>
-                <option value="8">8 GB</option>
-                <option value="16">16 GB</option>
-                <option value="32">32 GB</option>
-                <option value="64">64 GB</option>
-              </Select>
-            </div>
-
-            <div className="flex items-end pb-1.5">
-              <label className="inline-flex w-full cursor-pointer items-center justify-between gap-2 text-xs font-medium text-foreground">
-                <span>{t("catalog.filterEcc")}</span>
-                <Switch checked={eccOnly} onCheckedChange={setEccOnly} label={t("catalog.filterEcc")} />
-              </label>
-            </div>
+          <div className="flex items-center gap-2 md:col-span-4">
+            <span className="shrink-0 text-xs font-medium text-muted-foreground">{t("catalog.filterDdr")}:</span>
+            <PillGroup<DdrFilter>
+              ariaLabel={t("catalog.filterDdr")}
+              value={ddr}
+              onValueChange={setDdr}
+              size="xs"
+              options={[
+                { value: "all", label: ui.allOption },
+                { value: "DDR5", label: "DDR5" },
+                { value: "DDR4", label: "DDR4" },
+                { value: "DDR3", label: "DDR3" },
+              ]}
+            />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-              <span className="spec-mono font-semibold text-foreground">
-                {t("catalog.resultsCount", { count: filtered.length })}
-              </span>
-            </div>
-            {hasActiveFilters && (
-              <Button variant="ghost" size="xs" onClick={clearFilters}>
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("catalog.clearFilters")}
-              </Button>
-            )}
+          <div className="md:col-span-3">
+            <Select
+              aria-label={t("catalog.sortLabel")}
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as RamSort)}
+            >
+              <option value="default">{t("catalog.sortDefault")}</option>
+              <option value="price_asc">{t("catalog.sortPriceAsc")}</option>
+              <option value="capacity_desc">{t("catalog.colCapacity")} ↓</option>
+            </Select>
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Memory Cards with Compatible Popular NAS Links */}
+        <div className="grid grid-cols-1 gap-3 border-t border-border pt-3.5 sm:grid-cols-3">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="ram-origin" className="text-xs font-medium text-muted-foreground">
+              {t("catalog.colVendorOrig")}
+            </label>
+            <Select id="ram-origin" value={origin} onChange={(e) => setOrigin(e.target.value as OriginFilter)}>
+              <option value="all">{ui.ramAllVendors}</option>
+              <option value="vendor">{t("catalog.vendorOriginal")}</option>
+              <option value="third_party">{t("catalog.thirdParty")}</option>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="ram-cap" className="text-xs font-medium text-muted-foreground">
+              {t("catalog.colCapacity")}
+            </label>
+            <Select id="ram-cap" value={capacity} onChange={(e) => setCapacity(e.target.value as CapacityFilter)}>
+              <option value="all">{ui.allOption}</option>
+              <option value="8">8 GB</option>
+              <option value="16">16 GB</option>
+              <option value="32">32 GB</option>
+              <option value="64">64 GB</option>
+            </Select>
+          </div>
+
+          <div className="flex items-end pb-1.5">
+            <label className="inline-flex w-full cursor-pointer items-center justify-between gap-2 text-xs font-medium text-foreground">
+              <span>{t("catalog.filterEcc")}</span>
+              <Switch checked={eccOnly} onCheckedChange={setEccOnly} label={t("catalog.filterEcc")} />
+            </label>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <span className="text-sm font-semibold text-foreground tabular-nums">
+            {t("catalog.resultsCount", { count: filtered.length })}
+          </span>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 rounded-full border border-input bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+            >
+              <RotateCcw className="size-3" aria-hidden="true" />
+              <span>{t("catalog.clearFilters")}</span>
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Memory Cards */}
       {filtered.length === 0 ? (
-        <Card variant="panel">
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <p className="text-base font-semibold text-foreground">{ui.noMatchesTitle}</p>
-            <p className="max-w-md text-sm text-muted-foreground">{ui.noMatchesHint}</p>
-            <Button variant="brand" size="md" onClick={clearFilters}>
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              {t("catalog.clearFilters")}
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-14 text-center">
+          <p className="text-base font-semibold text-foreground">{ui.noMatchesTitle}</p>
+          <p className="max-w-md text-sm text-muted-foreground">{ui.noMatchesHint}</p>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="mt-1 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            <span>{t("catalog.clearFilters")}</span>
+          </button>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filtered.map(({ ram, matchedNas }) => {
             const priceStr = formatCatalogPrice(ram, currency, locale);
+            const formFactorLabel = formatRamFormFactor(ram.form_factor);
+
             return (
-              <Card key={ram.id} className="flex flex-col">
-                <CardHeader className="pb-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="brand" className="spec-mono">
-                        {ram.capacity_gb} GB
-                      </Badge>
-                      <Badge variant="outline" className="spec-mono">
-                        {ram.ddr_gen} · {ram.form_factor}
-                      </Badge>
-                      {ram.ecc ? (
-                        <StatusBadge status="safe" label="ECC" />
-                      ) : (
-                        <Badge variant="neutral">{t("detail.ramEccNo")}</Badge>
-                      )}
-                      <Badge variant={ram.is_vendor_original ? "caution" : "neutral"}>
+              <article
+                key={ram.id}
+                className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-5"
+              >
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold text-foreground">
+                        {ram.brand} <span className="spec-mono">{ram.part_number}</span>
+                      </h2>
+                      <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
+                        {ram.capacity_gb} GB · {ram.ddr_gen} {formFactorLabel} ·{" "}
+                        {ram.ecc ? "ECC" : t("detail.ramEccNo")} ·{" "}
                         {ram.is_vendor_original ? t("catalog.vendorOriginal") : t("catalog.thirdParty")}
-                      </Badge>
+                      </p>
                     </div>
-                    {priceStr !== null && (
-                      <span className="spec-mono text-sm font-semibold text-foreground">{priceStr}</span>
-                    )}
+                    {priceStr !== null ? (
+                      <span className="spec-mono shrink-0 text-sm font-semibold text-foreground">{priceStr}</span>
+                    ) : null}
                   </div>
 
-                  <CardTitle className="mt-1.5">
-                    {ram.brand} <span className="spec-mono">{ram.part_number}</span>
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent className="flex flex-1 flex-col justify-between gap-3 pt-0">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span>
                       {ui.ramSpeedLabel}: <strong className="spec-mono text-foreground">{ram.speed_mts} MT/s</strong>
@@ -309,34 +289,34 @@ export function MemoryDirectoryClient({ locale }: MemoryDirectoryClientProps) {
                     <ConfidenceBadge tier={ram.confidence} label={t(`confidence.${ram.confidence}`)} />
                   </div>
 
-                  {ram.notes !== null && (
+                  {ram.notes !== null ? (
                     <p className="break-long-word text-xs leading-5 text-muted-foreground">{ram.notes}</p>
-                  )}
+                  ) : null}
+                </div>
 
-                  {/* Compatible Popular NAS Links */}
-                  <div className="border-t border-border pt-3">
-                    <div className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                      {ui.compatibleNasHeading}
-                    </div>
-                    {matchedNas.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">{ui.compatibleNasEmpty}</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {matchedNas.map((nas) => (
-                          <Link
-                            key={nas.id}
-                            href={localeHref(locale, `/nas/${nas.id}/`)}
-                            className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
-                          >
-                            <span className="max-w-[180px] truncate">{nas.full_name}</span>
-                            <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                          </Link>
-                        ))}
-                      </div>
-                    )}
+                {/* Compatible Popular NAS Links */}
+                <div className="border-t border-border pt-3">
+                  <div className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    {ui.compatibleNasHeading}
                   </div>
-                </CardContent>
-              </Card>
+                  {matchedNas.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">{ui.compatibleNasEmpty}</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {matchedNas.map((nas) => (
+                        <Link
+                          key={nas.id}
+                          href={localeHref(locale, `/nas/${nas.id}/`)}
+                          className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                        >
+                          <span className="max-w-[180px] truncate">{nas.full_name}</span>
+                          <ArrowUpRight className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
             );
           })}
         </div>
