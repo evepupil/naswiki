@@ -29,7 +29,9 @@ apps/site/public/md/
 apps/site/public/llms.txt
 apps/site/public/llms-full.txt
 apps/site/public/sitemap.xml
+apps/site/public/sitemap-*.xml
 apps/site/public/robots.txt
+apps/site/public/*.txt
 apps/site/public/_headers
 
 # Fleet & temporary scratch

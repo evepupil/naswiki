@@ -1,0 +1,264 @@
+/* HomeNASWiki Design Tokens — Direction A: White-Card Storage Engineering Blueprint + Server Slate Teal */
+
+:root {
+  /* 1.1 Light Theme (Default) */
+  --background: #f5f5f5;
+  --card: #ffffff;
+  --card-foreground: #1f2937;
+  --popover: #ffffff;
+  --popover-foreground: #1f2937;
+  --tile: #ffffff;
+  --foreground: #1f2937;
+  --primary: #1f2937;
+  --primary-foreground: #ffffff;
+  --muted-foreground: #64748b;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --input-hover: #94a3b8;
+  --secondary: #eef2f4;
+  --secondary-foreground: #1f2937;
+  --muted: #eef2f4;
+  --accent: #eef2f4;
+  --accent-foreground: #1f2937;
+  --brand: #0f766e;
+  --brand-foreground: #ffffff;
+  --ring: #0f766e;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  /* 1.2 Dual-Coded Traffic Light & Confidence Semantic Colors (Light) */
+  --safe-fg: #166534;
+  --safe-bg: #dcfce7;
+  --safe-accent: #16a34a;
+
+  --caution-fg: #92400e;
+  --caution-bg: #fef3c7;
+  --caution-accent: #d97706;
+
+  --danger-fg: #991b1b;
+  --danger-bg: #fee2e2;
+  --danger-accent: #dc2626;
+
+  --conf-fg: #334155;
+  --conf-bg: #f1f5f9;
+  --conf-accent: #64748b;
+
+  /* Confidence Tier Accents (Light) */
+  --conf-official-fg: #1e3a5f;
+  --conf-official-bg: #e0f2fe;
+  --conf-official-accent: #0284c7;
+
+  --conf-teardown-fg: #0f766e;
+  --conf-teardown-bg: #ccfbf1;
+  --conf-teardown-accent: #0d9488;
+
+  --conf-community-fg: #92400e;
+  --conf-community-bg: #fef3c7;
+  --conf-community-accent: #d97706;
+
+  --conf-unverified-fg: #475569;
+  --conf-unverified-bg: #f1f5f9;
+  --conf-unverified-accent: #94a3b8;
+
+  /* TCO 6-Segment Stacked Cost Bar Palette (Light) */
+  --tco-chassis: #0f766e;
+  --tco-hdds: #2563eb;
+  --tco-ram: #6366f1;
+  --tco-nvme: #0891b2;
+  --tco-ups: #64748b;
+  --tco-power: #d97706;
+
+  /* 1.3 Typography */
+  --font-sans-stack: "Figtree", ui-sans-serif, system-ui, "Noto Sans SC", "Hiragino Sans", sans-serif;
+  --font-mono-stack: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type Scale (size / line-height) */
+  --text-micro: 0.6875rem; /* 11px */
+  --leading-micro: 0.875rem; /* 14px */
+  --text-caption: 0.75rem; /* 12px */
+  --leading-caption: 1rem; /* 16px */
+  --text-control: 0.875rem; /* 14px */
+  --leading-control: 1.25rem; /* 20px */
+  --text-row: 0.9375rem; /* 15px */
+  --leading-row: 1.375rem; /* 22px */
+  --text-body: 1rem; /* 16px */
+  --leading-body: 1.625rem; /* 26px */
+  --text-section: 1.125rem; /* 18px */
+  --leading-section: 1.5rem; /* 24px */
+  --text-title: 1.375rem; /* 22px */
+  --leading-title: 1.75rem; /* 28px */
+  --text-display: 1.75rem; /* 28px */
+  --leading-display: 2.125rem; /* 34px */
+
+  /* 1.4 Spacing Scale (4px base) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+
+  /* Layout & Radii */
+  --container-max: 1280px;
+  --header-height: 72px;
+  --radius-bar: 2px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-pill: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-float: 0 6px 20px rgb(0 0 0 / 0.12);
+
+  /* Motion */
+  --ease-popover: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-popover: 200ms;
+}
+
+:root[data-theme="dark"],
+:root.dark,
+.dark {
+  --background: #101417;
+  --card: #181f24;
+  --card-foreground: #e6edf3;
+  --popover: #1e272e;
+  --popover-foreground: #e6edf3;
+  --tile: #e6ecef;
+  --foreground: #e6edf3;
+  --primary: #e6edf3;
+  --primary-foreground: #101417;
+  --muted-foreground: #94a3b8;
+  --border: #27323b;
+  --input: #374652;
+  --input-hover: #64748b;
+  --secondary: #222c33;
+  --secondary-foreground: #e6edf3;
+  --muted: #222c33;
+  --accent: #222c33;
+  --accent-foreground: #e6edf3;
+  --brand: #2dd4bf;
+  --brand-foreground: #042f2e;
+  --ring: #2dd4bf;
+  --destructive: #ef4444;
+  --destructive-foreground: #450a0a;
+
+  /* Dual-Coded Traffic Light & Confidence Semantic Colors (Dark) */
+  --safe-fg: #4ade80;
+  --safe-bg: #052e16;
+  --safe-accent: #22c55e;
+
+  --caution-fg: #fbbf24;
+  --caution-bg: #451a03;
+  --caution-accent: #f59e0b;
+
+  --danger-fg: #f87171;
+  --danger-bg: #450a0a;
+  --danger-accent: #ef4444;
+
+  --conf-fg: #cbd5e1;
+  --conf-bg: #1e293b;
+  --conf-accent: #94a3b8;
+
+  /* Confidence Tier Accents (Dark) */
+  --conf-official-fg: #7dd3fc;
+  --conf-official-bg: #0c2a3f;
+  --conf-official-accent: #38bdf8;
+
+  --conf-teardown-fg: #2dd4bf;
+  --conf-teardown-bg: #042f2e;
+  --conf-teardown-accent: #14b8a6;
+
+  --conf-community-fg: #fbbf24;
+  --conf-community-bg: #451a03;
+  --conf-community-accent: #f59e0b;
+
+  --conf-unverified-fg: #cbd5e1;
+  --conf-unverified-bg: #1e293b;
+  --conf-unverified-accent: #64748b;
+
+  /* TCO 6-Segment Stacked Cost Bar Palette (Dark) */
+  --tco-chassis: #14b8a6;
+  --tco-hdds: #3b82f6;
+  --tco-ram: #818cf8;
+  --tco-nvme: #22d3ee;
+  --tco-ups: #94a3b8;
+  --tco-power: #f59e0b;
+
+  --shadow-pill: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) {
+    --background: #101417;
+    --card: #181f24;
+    --card-foreground: #e6edf3;
+    --popover: #1e272e;
+    --popover-foreground: #e6edf3;
+    --tile: #e6ecef;
+    --foreground: #e6edf3;
+    --primary: #e6edf3;
+    --primary-foreground: #101417;
+    --muted-foreground: #94a3b8;
+    --border: #27323b;
+    --input: #374652;
+    --input-hover: #64748b;
+    --secondary: #222c33;
+    --secondary-foreground: #e6edf3;
+    --muted: #222c33;
+    --accent: #222c33;
+    --accent-foreground: #e6edf3;
+    --brand: #2dd4bf;
+    --brand-foreground: #042f2e;
+    --ring: #2dd4bf;
+    --destructive: #ef4444;
+    --destructive-foreground: #450a0a;
+
+    --safe-fg: #4ade80;
+    --safe-bg: #052e16;
+    --safe-accent: #22c55e;
+
+    --caution-fg: #fbbf24;
+    --caution-bg: #451a03;
+    --caution-accent: #f59e0b;
+
+    --danger-fg: #f87171;
+    --danger-bg: #450a0a;
+    --danger-accent: #ef4444;
+
+    --conf-fg: #cbd5e1;
+    --conf-bg: #1e293b;
+    --conf-accent: #94a3b8;
+
+    --conf-official-fg: #7dd3fc;
+    --conf-official-bg: #0c2a3f;
+    --conf-official-accent: #38bdf8;
+
+    --conf-teardown-fg: #2dd4bf;
+    --conf-teardown-bg: #042f2e;
+    --conf-teardown-accent: #14b8a6;
+
+    --conf-community-fg: #fbbf24;
+    --conf-community-bg: #451a03;
+    --conf-community-accent: #f59e0b;
+
+    --conf-unverified-fg: #cbd5e1;
+    --conf-unverified-bg: #1e293b;
+    --conf-unverified-accent: #64748b;
+
+    --tco-chassis: #14b8a6;
+    --tco-hdds: #3b82f6;
+    --tco-ram: #818cf8;
+    --tco-nvme: #22d3ee;
+    --tco-ups: #94a3b8;
+    --tco-power: #f59e0b;
+
+    --shadow-pill: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
+  }
+}

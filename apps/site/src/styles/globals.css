@@ -1,0 +1,206 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *, .light, .light *)) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-sans-stack);
+  --font-mono: var(--font-mono-stack);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-tile: var(--tile);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-hover: var(--input-hover);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Dual-Coded Traffic Light & Confidence */
+  --color-safe-fg: var(--safe-fg);
+  --color-safe-bg: var(--safe-bg);
+  --color-safe-accent: var(--safe-accent);
+  --color-caution-fg: var(--caution-fg);
+  --color-caution-bg: var(--caution-bg);
+  --color-caution-accent: var(--caution-accent);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-accent: var(--danger-accent);
+  --color-conf-fg: var(--conf-fg);
+  --color-conf-bg: var(--conf-bg);
+  --color-conf-accent: var(--conf-accent);
+  --color-conf-official-fg: var(--conf-official-fg);
+  --color-conf-official-bg: var(--conf-official-bg);
+  --color-conf-official-accent: var(--conf-official-accent);
+  --color-conf-teardown-fg: var(--conf-teardown-fg);
+  --color-conf-teardown-bg: var(--conf-teardown-bg);
+  --color-conf-teardown-accent: var(--conf-teardown-accent);
+  --color-conf-community-fg: var(--conf-community-fg);
+  --color-conf-community-bg: var(--conf-community-bg);
+  --color-conf-community-accent: var(--conf-community-accent);
+  --color-conf-unverified-fg: var(--conf-unverified-fg);
+  --color-conf-unverified-bg: var(--conf-unverified-bg);
+  --color-conf-unverified-accent: var(--conf-unverified-accent);
+
+  /* TCO 6-Segment Palette */
+  --color-tco-chassis: var(--tco-chassis);
+  --color-tco-hdds: var(--tco-hdds);
+  --color-tco-ram: var(--tco-ram);
+  --color-tco-nvme: var(--tco-nvme);
+  --color-tco-ups: var(--tco-ups);
+  --color-tco-power: var(--tco-power);
+
+  /* Radii & Shadows */
+  --radius-bar: var(--radius-bar);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+  --radius-pill: var(--radius-pill);
+  --shadow-pill: var(--shadow-pill);
+  --shadow-float: var(--shadow-float);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-sans-stack);
+    color-scheme: light dark;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    overflow-x: clip;
+  }
+
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Tabular numeric alignment for engineering values */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.spec-mono {
+  font-family: var(--font-mono-stack);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long-word wrapping protection (e.g. German compound nouns at 390px viewports) */
+.break-long-word {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+}
+
+/* Dual-coded diagonal warning stripe accent for Danger indicators */
+.danger-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--danger-bg),
+    var(--danger-bg) 6px,
+    color-mix(in srgb, var(--danger-accent) 16%, var(--danger-bg)) 6px,
+    color-mix(in srgb, var(--danger-accent) 16%, var(--danger-bg)) 12px
+  );
+}
+
+/* Accessible range input styling consuming design tokens */
+input[type="range"].homenas-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].homenas-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+input[type="range"].homenas-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--secondary);
+  border: 1px solid var(--input);
+}
+
+input[type="range"].homenas-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 18px;
+  width: 18px;
+  margin-top: -7px;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  border: 2px solid var(--card);
+  box-shadow: var(--shadow-pill);
+}
+
+input[type="range"].homenas-slider::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--secondary);
+  border: 1px solid var(--input);
+}
+
+input[type="range"].homenas-slider::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  border: 2px solid var(--card);
+  box-shadow: var(--shadow-pill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
