@@ -1,0 +1,18 @@
+{
+  "name": "@homenas/build",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@homenas/catalog": "workspace:*",
+    "@homenas/storage": "workspace:*",
+    "sharp": "0.35.4",
+    "zod": "4.6.5"
+  }
+}

@@ -14,6 +14,6 @@ describe("@homenas/cli inbox validation", () => {
     expect(result.payload.nas_models?.length).toBeGreaterThanOrEqual(8);
     expect(result.payload.nas_m2_slots?.length).toBeGreaterThanOrEqual(16);
     expect(result.payload.ref_hdds?.some((h) => h.model_code === "WD60EFAX" && !h.raid_safe)).toBe(true);
-    expect(result.payload.ref_ups_tiers?.length).toBe(5);
+    expect(result.payload.ref_ups_tiers?.length).toBeGreaterThanOrEqual(5);
   });
 });

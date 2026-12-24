@@ -7,6 +7,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@homenas/build": "workspace:*",
     "@homenas/catalog": "workspace:*",
     "@homenas/storage": "workspace:*"
   }
