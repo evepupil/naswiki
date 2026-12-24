@@ -1,0 +1,278 @@
+"use client";
+
+import type { NasModel } from "@homenas/catalog";
+import type { DriveLockEvalResult, TcoPlanResult, TranscodeGradeResult } from "@homenas/nas-core";
+import Link from "next/link";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ConfidenceBadge,
+  SourceCitationPopover,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui";
+import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
+import type { EvaluatedTcoWorkbench } from "./tco-workbench-helpers";
+
+export interface TcoPitfallMatrixProps {
+  readonly evaluated: EvaluatedTcoWorkbench;
+  readonly locale: Locale;
+}
+
+function formatLanPorts(nas: NasModel): string {
+  return nas.lan_ports
+    .map((p) => `${String(p.count)}× ${String(p.speed_gbps)}GbE${p.connector === "sfp_plus" ? " SFP+" : ""}`)
+    .join(" + ");
+}
+
+function formatExpansionLabel(nas: NasModel, t: ReturnType<typeof createTranslator>): string {
+  switch (nas.expansion_port_protocol) {
+    case "esata_dx517":
+      return t("detail.expansionEsataDx517");
+    case "usbc_proprietary_dx525":
+      return t("detail.expansionUsbcDx525");
+    case "usb_generic":
+      return t("detail.expansionUsbGeneric");
+    case "sas_sff":
+      return t("detail.expansionSasSff");
+    case "pcie_external":
+      return t("detail.expansionPcieExternal");
+    case "none":
+      return t("detail.expansionNone");
+  }
+}
+
+function renderTranscodeCell(res: TranscodeGradeResult | null, t: ReturnType<typeof createTranslator>) {
+  if (res === null) {
+    return <span className="text-xs text-muted-foreground">—</span>;
+  }
+  const label = !res.hasIgpu ? "No iGPU (0 streams)" : `${res.igpuName ?? "iGPU"} (~${String(res.est4kStreams)}× 4K)`;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <StatusBadge status={res.status} striped={res.status === "danger"} label={label} />
+      <SourceCitationPopover
+        sourceUrl={res.sourceUrl}
+        verifiedDate={res.verifiedDate}
+        confidence={res.confidence}
+        confidenceLabel={t(`confidence.${res.confidence}`)}
+        note={res.reasons[0] ?? res.jellyfinNote}
+        titleLabel={t("confidence.sourcePopoverTitle")}
+        verifiedLabel={t("confidence.verifiedDate", { date: res.verifiedDate })}
+        openSourceLabel={t("confidence.openSource")}
+      />
+    </div>
+  );
+}
+
+function renderDriveLockCell(lock: DriveLockEvalResult, t: ReturnType<typeof createTranslator>) {
+  const sataText =
+    lock.sata.policy === "open"
+      ? `SATA ${t("status.open")}`
+      : lock.sata.policy === "warn_only"
+        ? `SATA ${t("status.caution")}`
+        : `SATA ${t("status.locked")}`;
+
+  const m2Text =
+    lock.m2.policy === "open"
+      ? `M.2 ${t("status.open")}`
+      : lock.m2.policy === "not_applicable"
+        ? "No M.2"
+        : `M.2 ${t("status.locked")}`;
+
+  const combined =
+    lock.sata.policy === "open" && (lock.m2.policy === "open" || lock.m2.policy === "not_applicable")
+      ? t("status.open")
+      : `${sataText} / ${m2Text}`;
+
+  const policyVersion = lock.sata.versionBadge ?? lock.m2.minOsVersion;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <StatusBadge status={lock.overallStatus} striped={lock.overallStatus === "danger"} label={combined} />
+      {policyVersion !== null && (
+        <Badge variant="outline" className="spec-mono text-[11px]">
+          {policyVersion}
+        </Badge>
+      )}
+      <SourceCitationPopover
+        sourceUrl={lock.sourceUrl}
+        verifiedDate={lock.verifiedDate}
+        confidence={lock.confidence}
+        confidenceLabel={t(`confidence.${lock.confidence}`)}
+        policyVersion={policyVersion !== null ? t("confidence.policyVersion", { ver: policyVersion }) : null}
+        note={`${lock.sata.note} ${lock.m2.note}`}
+        titleLabel={t("confidence.sourcePopoverTitle")}
+        verifiedLabel={t("confidence.verifiedDate", { date: lock.verifiedDate })}
+        openSourceLabel={t("confidence.openSource")}
+      />
+    </div>
+  );
+}
+
+function renderCapacityCell(plan: TcoPlanResult) {
+  const cap = plan.capacity;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="spec-mono font-semibold text-foreground">{cap.usableTib.toFixed(2)} TiB</span>
+      <span className="spec-mono text-xs text-muted-foreground">
+        ({cap.rawTotalTb.toFixed(0)} TB {cap.raidMode} · {cap.filesystemProfile})
+      </span>
+      <StatusBadge
+        status={cap.smrDanger !== null ? "danger" : "safe"}
+        striped={cap.smrDanger !== null}
+        showIcon={false}
+        label={cap.recordingRisk.isSmr ? "SMR" : "CMR"}
+      />
+    </div>
+  );
+}
+
+export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
+  const t = createTranslator(locale);
+  const {
+    comparison: { planA, planB },
+    nasA,
+    nasB,
+    transcodeA,
+    transcodeB,
+    driveLockA,
+    driveLockB,
+    m2LanesSummaryA,
+    m2LanesSummaryB,
+    ramLimitSummaryA,
+    ramLimitSummaryB,
+  } = evaluated;
+
+  return (
+    <Card variant="panel">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-[18px] leading-[24px] font-semibold">{t("tco.pitfallsHeading")}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table stickyFirstCol>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="min-w-[160px]">Metric</TableHead>
+              <TableHead className="min-w-[220px]">
+                <Link
+                  href={localeHref(locale, `/nas/${nasA.id}/`)}
+                  className="font-semibold text-foreground hover:text-brand hover:underline"
+                >
+                  {t("tco.planA")} · {nasA.full_name}
+                </Link>
+              </TableHead>
+              <TableHead className="min-w-[220px]">
+                <Link
+                  href={localeHref(locale, `/nas/${nasB.id}/`)}
+                  className="font-semibold text-foreground hover:text-brand hover:underline"
+                >
+                  {t("tco.planB")} · {nasB.full_name}
+                </Link>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell className="font-medium text-foreground">{t("tco.rowTranscode")}</TableCell>
+              <TableCell>{renderTranscodeCell(transcodeA, t)}</TableCell>
+              <TableCell>{renderTranscodeCell(transcodeB, t)}</TableCell>
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="font-medium text-foreground">
+                {t("tco.rowSataLock")} / {t("tco.rowM2Lock")}
+              </TableCell>
+              <TableCell>{renderDriveLockCell(driveLockA, t)}</TableCell>
+              <TableCell>{renderDriveLockCell(driveLockB, t)}</TableCell>
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="font-medium text-foreground">{t("tco.rowM2Lanes")}</TableCell>
+              <TableCell>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StatusBadge
+                    status={driveLockA.m2SlotAnalysis.status}
+                    showIcon={driveLockA.m2SlotAnalysis.status !== "safe"}
+                    label={m2LanesSummaryA}
+                  />
+                  {driveLockA.m2SlotAnalysis.warnings.length > 0 && (
+                    <span className="text-xs text-caution-fg">{t("detail.m2AsymmetricWarning")}</span>
+                  )}
+                </div>
+              </TableCell>
+              <TableCell>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StatusBadge
+                    status={driveLockB.m2SlotAnalysis.status}
+                    showIcon={driveLockB.m2SlotAnalysis.status !== "safe"}
+                    label={m2LanesSummaryB}
+                  />
+                  {driveLockB.m2SlotAnalysis.warnings.length > 0 && (
+                    <span className="text-xs text-caution-fg">{t("detail.m2AsymmetricWarning")}</span>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="font-medium text-foreground">{t("tco.rowRamLimit")}</TableCell>
+              <TableCell>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="spec-mono text-xs font-medium text-foreground">{ramLimitSummaryA}</span>
+                  <ConfidenceBadge tier={nasA.ram_confidence} label={t(`confidence.${nasA.ram_confidence}`)} />
+                </div>
+              </TableCell>
+              <TableCell>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="spec-mono text-xs font-medium text-foreground">{ramLimitSummaryB}</span>
+                  <ConfidenceBadge tier={nasB.ram_confidence} label={t(`confidence.${nasB.ram_confidence}`)} />
+                </div>
+              </TableCell>
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="font-medium text-foreground">{t("tco.rowLan")}</TableCell>
+              <TableCell className="spec-mono text-xs">{formatLanPorts(nasA)}</TableCell>
+              <TableCell className="spec-mono text-xs">{formatLanPorts(nasB)}</TableCell>
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="font-medium text-foreground">
+                {t("tco.rowAvgPower")} / {t("tco.rowNoise")}
+              </TableCell>
+              <TableCell className="spec-mono text-xs">
+                {planA.power.averageWatts.toFixed(1)} W ·{" "}
+                {nasA.noise_idle_dba !== null ? `${String(nasA.noise_idle_dba)} dBA` : t("missing.undisclosed")}
+              </TableCell>
+              <TableCell className="spec-mono text-xs">
+                {planB.power.averageWatts.toFixed(1)} W ·{" "}
+                {nasB.noise_idle_dba !== null ? `${String(nasB.noise_idle_dba)} dBA` : t("missing.undisclosed")}
+              </TableCell>
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="font-medium text-foreground">{t("tco.rowExpansion")}</TableCell>
+              <TableCell className="text-xs">{formatExpansionLabel(nasA, t)}</TableCell>
+              <TableCell className="text-xs">{formatExpansionLabel(nasB, t)}</TableCell>
+            </TableRow>
+
+            <TableRow>
+              <TableCell className="font-medium text-foreground">{t("tco.capacityHeading")}</TableCell>
+              <TableCell>{renderCapacityCell(planA)}</TableCell>
+              <TableCell>{renderCapacityCell(planB)}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}

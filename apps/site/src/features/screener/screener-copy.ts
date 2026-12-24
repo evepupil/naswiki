@@ -1,0 +1,329 @@
+import type { ConfidenceTier } from "@homenas/catalog";
+import type { ScreenerDimension, TrafficLightStatus } from "@homenas/nas-core";
+import { createTranslator, type Locale } from "@/lib/i18n";
+
+export interface ScreenerExtraCopy {
+  readonly immichAiLabel: string;
+  readonly immichAiHint: string;
+  readonly heavyVmLabel: string;
+  readonly heavyVmHint: string;
+  readonly requireEccLabel: string;
+  readonly requireEccHint: string;
+  readonly allowScriptLabel: string;
+  readonly allowScriptHint: string;
+  readonly lan10gNative: string;
+  readonly lan10gOrPcie: string;
+  readonly bayPresetAll: string;
+  readonly bayPreset2: string;
+  readonly bayPreset4: string;
+  readonly bayPreset6: string;
+  readonly bayPreset8Plus: string;
+  readonly budgetEnable: string;
+  readonly budgetMaxHint: string;
+  readonly scoreBadge: string;
+  readonly rankLabel: string;
+  readonly showMatchingOnly: string;
+  readonly showAllModels: string;
+  readonly showMoreExcluded: string;
+  readonly showFewerExcluded: string;
+  readonly invalidUrlNotice: string;
+  readonly dismiss: string;
+  readonly relaxEccBtn: string;
+  readonly relaxStreamsBtn: string;
+  readonly tightestRedlinePrefix: string;
+  readonly m2AsymmetricTag: string;
+  readonly m2Gen3x1Tag: string;
+  readonly m2NoSlots: string;
+  readonly slotsShort: string;
+  readonly scriptUnlockTag: string;
+  readonly eccTag: string;
+  readonly dimLabels: Readonly<Record<ScreenerDimension, string>>;
+}
+
+const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
+  en: {
+    immichAiLabel: "Immich photo AI indexing",
+    immichAiHint: "Targets >=8GB RAM and prefers Intel OpenVINO iGPU.",
+    heavyVmLabel: "Heavy Docker / VM stack",
+    heavyVmHint: "Raises minimum usable RAM floor to 16GB.",
+    requireEccLabel: "Require ECC memory",
+    requireEccHint: "Excludes non-ECC consumer boards.",
+    allowScriptLabel: "Allow 007revad M.2 unlock script",
+    allowScriptHint: "Treats script-unlockable M.2 bays as Caution instead of Fail.",
+    lan10gNative: "10GbE native",
+    lan10gOrPcie: "10GbE / PCIe",
+    bayPresetAll: "All (2–8+)",
+    bayPreset2: "2-Bay",
+    bayPreset4: "4-Bay",
+    bayPreset6: "6-Bay",
+    bayPreset8Plus: "8+ Bay",
+    budgetEnable: "Cap budget",
+    budgetMaxHint: "Up to",
+    scoreBadge: "Score",
+    rankLabel: "Pick",
+    showMatchingOnly: "Matching only",
+    showAllModels: "Include excluded",
+    showMoreExcluded: "Show all excluded models",
+    showFewerExcluded: "Show top excluded only",
+    invalidUrlNotice: "Malformed share parameters were detected and safely reset to default screener settings.",
+    dismiss: "Dismiss",
+    relaxEccBtn: "Disable mandatory ECC",
+    relaxStreamsBtn: "Lower to 2x 4K streams",
+    tightestRedlinePrefix: "Tightest blocker:",
+    m2AsymmetricTag: "Asymmetric lanes",
+    m2Gen3x1Tag: "PCIe 3.0 x1 cap",
+    m2NoSlots: "No M.2 slots",
+    slotsShort: "slots",
+    scriptUnlockTag: "007revad script",
+    eccTag: "ECC",
+    dimLabels: {
+      transcode: "4K Transcode",
+      drive_lock: "Drive Lock",
+      memory: "RAM & ECC",
+      network: "Networking",
+      noise: "Idle Noise",
+      bays_budget: "Bays & Budget",
+    },
+  },
+  de: {
+    immichAiLabel: "Immich Foto-KI-Indexierung",
+    immichAiHint: "Erfordert mind. 8 GB RAM und bevorzugt Intel OpenVINO iGPU.",
+    heavyVmLabel: "Schwere Docker- / VM-Last",
+    heavyVmHint: "Hebt die Mindest-RAM-Grenze auf 16 GB an.",
+    requireEccLabel: "ECC-Speicher erzwingen",
+    requireEccHint: "Schließt Mainboards ohne ECC aus.",
+    allowScriptLabel: "007revad M.2-Skript erlauben",
+    allowScriptHint: "Bewertet skriptfähige M.2-Pools als Achtung statt Ausschluss.",
+    lan10gNative: "10GbE nativ",
+    lan10gOrPcie: "10GbE / PCIe",
+    bayPresetAll: "Alle (2–8+)",
+    bayPreset2: "2-Bay",
+    bayPreset4: "4-Bay",
+    bayPreset6: "6-Bay",
+    bayPreset8Plus: "8+ Bay",
+    budgetEnable: "Budget begrenzen",
+    budgetMaxHint: "Bis zu",
+    scoreBadge: "Punkte",
+    rankLabel: "Tipp",
+    showMatchingOnly: "Nur Treffer",
+    showAllModels: "Inkl. ausgeschlossene",
+    showMoreExcluded: "Alle ausgeschlossenen Modelle zeigen",
+    showFewerExcluded: "Nur Top-Ausschlüsse zeigen",
+    invalidUrlNotice: "Ungültige Freigabeparameter erkannt und sicher auf Standardwerte zurückgesetzt.",
+    dismiss: "Schließen",
+    relaxEccBtn: "ECC-Pflicht aufheben",
+    relaxStreamsBtn: "Auf 2x 4K senken",
+    tightestRedlinePrefix: "Strengster Blocker:",
+    m2AsymmetricTag: "Asymmetrische Lanes",
+    m2Gen3x1Tag: "PCIe 3.0 x1 Limit",
+    m2NoSlots: "Keine M.2-Slots",
+    slotsShort: "Slots",
+    scriptUnlockTag: "007revad-Skript",
+    eccTag: "ECC",
+    dimLabels: {
+      transcode: "4K-Transcoding",
+      drive_lock: "HDD-Sperre",
+      memory: "RAM & ECC",
+      network: "Netzwerk",
+      noise: "Lautstärke",
+      bays_budget: "Bays & Budget",
+    },
+  },
+  ja: {
+    immichAiLabel: "Immich 写真 AI 解析",
+    immichAiHint: "8GB 以上のメモリと Intel OpenVINO iGPU を推奨します。",
+    heavyVmLabel: "高負荷 Docker / 仮想マシン",
+    heavyVmHint: "必要メモリの下限を 16GB に引き上げます。",
+    requireEccLabel: "ECC メモリ必須",
+    requireEccHint: "非 ECC モデルを除外します。",
+    allowScriptLabel: "007revad M.2 解除スクリプトを許容",
+    allowScriptHint: "スクリプト解除可能な M.2 制限を黄灯（注意）として扱います。",
+    lan10gNative: "10GbE 標準",
+    lan10gOrPcie: "10GbE / PCIe",
+    bayPresetAll: "すべて (2–8+)",
+    bayPreset2: "2ベイ",
+    bayPreset4: "4ベイ",
+    bayPreset6: "6ベイ",
+    bayPreset8Plus: "8ベイ以上",
+    budgetEnable: "予算上限を設定",
+    budgetMaxHint: "上限",
+    scoreBadge: "適合度",
+    rankLabel: "候補",
+    showMatchingOnly: "適合モデルのみ",
+    showAllModels: "除外モデルも表示",
+    showMoreExcluded: "すべての除外モデルを表示",
+    showFewerExcluded: "主要モデルのみ表示",
+    invalidUrlNotice: "共有リンクのパラメータが不正だったため、既定条件へ安全に復元しました。",
+    dismiss: "閉じる",
+    relaxEccBtn: "ECC 必須を解除",
+    relaxStreamsBtn: "4K 変換を 2 本へ緩和",
+    tightestRedlinePrefix: "最大の除外要因:",
+    m2AsymmetricTag: "レーン非対称",
+    m2Gen3x1Tag: "PCIe 3.0 x1 上限",
+    m2NoSlots: "M.2 なし",
+    slotsShort: "スロット",
+    scriptUnlockTag: "007revad 対応",
+    eccTag: "ECC",
+    dimLabels: {
+      transcode: "4K 変換",
+      drive_lock: "HDD ロック",
+      memory: "メモリ・ECC",
+      network: "LAN",
+      noise: "静音性",
+      bays_budget: "ベイ・予算",
+    },
+  },
+  fr: {
+    immichAiLabel: "Indexation photo IA Immich",
+    immichAiHint: "Vise >=8 Go RAM et privilégie l'iGPU Intel OpenVINO.",
+    heavyVmLabel: "Docker intensif / Machines virtuelles",
+    heavyVmHint: "Relève le plancher mémoire à 16 Go.",
+    requireEccLabel: "Exiger la mémoire ECC",
+    requireEccHint: "Exclut les plateformes sans support ECC.",
+    allowScriptLabel: "Autoriser le script M.2 007revad",
+    allowScriptHint: "Classe les baies M.2 déblocables en Attention au lieu d'Exclu.",
+    lan10gNative: "10GbE natif",
+    lan10gOrPcie: "10GbE / PCIe",
+    bayPresetAll: "Tous (2–8+)",
+    bayPreset2: "2 baies",
+    bayPreset4: "4 baies",
+    bayPreset6: "6 baies",
+    bayPreset8Plus: "8+ baies",
+    budgetEnable: "Plafonner le budget",
+    budgetMaxHint: "Jusqu'à",
+    scoreBadge: "Score",
+    rankLabel: "Choix",
+    showMatchingOnly: "Compatibles uniquement",
+    showAllModels: "Inclure les exclus",
+    showMoreExcluded: "Afficher tous les modèles exclus",
+    showFewerExcluded: "Afficher la sélection principale",
+    invalidUrlNotice: "Paramètres d'URL invalides détectés et réinitialisés aux valeurs par défaut.",
+    dismiss: "Fermer",
+    relaxEccBtn: "Désactiver ECC obligatoire",
+    relaxStreamsBtn: "Passer à 2 flux 4K",
+    tightestRedlinePrefix: "Blocage principal :",
+    m2AsymmetricTag: "Lignes asymétriques",
+    m2Gen3x1Tag: "Limite PCIe 3.0 x1",
+    m2NoSlots: "Sans M.2",
+    slotsShort: "slots",
+    scriptUnlockTag: "Script 007revad",
+    eccTag: "ECC",
+    dimLabels: {
+      transcode: "Transcodage 4K",
+      drive_lock: "Verrouillage",
+      memory: "RAM & ECC",
+      network: "Réseau",
+      noise: "Bruit",
+      bays_budget: "Baies & Budget",
+    },
+  },
+  es: {
+    immichAiLabel: "Indexación foto IA Immich",
+    immichAiHint: "Requiere >=8 GB RAM y prioriza iGPU Intel OpenVINO.",
+    heavyVmLabel: "Docker intensivo / Máquinas virtuales",
+    heavyVmHint: "Eleva el mínimo de RAM usable a 16 GB.",
+    requireEccLabel: "Exigir memoria ECC",
+    requireEccHint: "Excluye placas sin soporte ECC.",
+    allowScriptLabel: "Permitir script M.2 007revad",
+    allowScriptHint: "Marca las bahías M.2 desbloqueables como Precaución.",
+    lan10gNative: "10GbE nativo",
+    lan10gOrPcie: "10GbE / PCIe",
+    bayPresetAll: "Todos (2–8+)",
+    bayPreset2: "2 bahías",
+    bayPreset4: "4 bahías",
+    bayPreset6: "6 bahías",
+    bayPreset8Plus: "8+ bahías",
+    budgetEnable: "Limitar presupuesto",
+    budgetMaxHint: "Hasta",
+    scoreBadge: "Puntos",
+    rankLabel: "Top",
+    showMatchingOnly: "Solo compatibles",
+    showAllModels: "Incluir excluidos",
+    showMoreExcluded: "Mostrar todos los excluidos",
+    showFewerExcluded: "Mostrar solo destacados",
+    invalidUrlNotice: "Se detectaron parámetros de enlace inválidos y se restauraron los valores predeterminados.",
+    dismiss: "Cerrar",
+    relaxEccBtn: "Quitar ECC obligatorio",
+    relaxStreamsBtn: "Bajar a 2 flujos 4K",
+    tightestRedlinePrefix: "Filtro más estricto:",
+    m2AsymmetricTag: "Carriles asimétricos",
+    m2Gen3x1Tag: "Límite PCIe 3.0 x1",
+    m2NoSlots: "Sin M.2",
+    slotsShort: "ranuras",
+    scriptUnlockTag: "Script 007revad",
+    eccTag: "ECC",
+    dimLabels: {
+      transcode: "Transcodificación 4K",
+      drive_lock: "Bloqueo",
+      memory: "RAM y ECC",
+      network: "Red",
+      noise: "Ruido",
+      bays_budget: "Bahías y Presupuesto",
+    },
+  },
+  zh: {
+    immichAiLabel: "Immich 照片 AI 索引",
+    immichAiHint: "建议 ≥8GB 内存，优先支持 Intel OpenVINO 核显加速。",
+    heavyVmLabel: "重度 Docker / 虚拟机",
+    heavyVmHint: "自动将最低可用内存基线提升至 16GB。",
+    requireEccLabel: "强制要求 ECC 内存",
+    requireEccHint: "淘汰不支持 ECC 纠错内存的消费级主板。",
+    allowScriptLabel: "允许运行 007revad M.2 解锁脚本",
+    allowScriptHint: "允许脚本解锁的 M.2 盘位降级为黄灯提示，不再红灯淘汰。",
+    lan10gNative: "原生 10GbE",
+    lan10gOrPcie: "10GbE / 预留 PCIe",
+    bayPresetAll: "不限 (2–8+)",
+    bayPreset2: "2 盘位",
+    bayPreset4: "4 盘位",
+    bayPreset6: "6 盘位",
+    bayPreset8Plus: "8 盘位+",
+    budgetEnable: "限定裸机预算",
+    budgetMaxHint: "上限",
+    scoreBadge: "匹配分",
+    rankLabel: "推荐",
+    showMatchingOnly: "仅看命中",
+    showAllModels: "包含已淘汰机型",
+    showMoreExcluded: "展开全部已淘汰机型",
+    showFewerExcluded: "仅看热门淘汰机型",
+    invalidUrlNotice: "检测到无效或损坏的分享参数，已安全回退至默认选型约束。",
+    dismiss: "关闭",
+    relaxEccBtn: "取消强制 ECC",
+    relaxStreamsBtn: "放宽至 2 路 4K 转码",
+    tightestRedlinePrefix: "最紧阻断红线：",
+    m2AsymmetricTag: "通道不对称",
+    m2Gen3x1Tag: "PCIe 3.0 x1 限速",
+    m2NoSlots: "无 M.2 槽位",
+    slotsShort: "槽",
+    scriptUnlockTag: "支持 007revad 脚本",
+    eccTag: "ECC",
+    dimLabels: {
+      transcode: "4K 转码",
+      drive_lock: "硬盘锁",
+      memory: "内存与 ECC",
+      network: "网口",
+      noise: "静音",
+      bays_budget: "盘位与预算",
+    },
+  },
+};
+
+export function getScreenerExtraCopy(locale: Locale): ScreenerExtraCopy {
+  return EXTRA_COPY[locale];
+}
+
+export function getConfidenceLabel(locale: Locale, tier: ConfidenceTier): string {
+  const t = createTranslator(locale);
+  return t(`confidence.${tier}`);
+}
+
+export function getTrafficStatusLabel(locale: Locale, status: TrafficLightStatus): string {
+  const t = createTranslator(locale);
+  switch (status) {
+    case "safe":
+      return t("status.safe");
+    case "caution":
+      return t("status.caution");
+    case "danger":
+      return t("status.blocked");
+  }
+}
