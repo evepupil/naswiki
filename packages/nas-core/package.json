@@ -1,0 +1,16 @@
+{
+  "name": "@homenas/nas-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@homenas/catalog": "workspace:*",
+    "zod": "4.6.5"
+  }
+}

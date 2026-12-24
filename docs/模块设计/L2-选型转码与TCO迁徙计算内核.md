@@ -4,7 +4,7 @@
 - **对应代码**：`packages/nas-core/`
 - **所属里程碑**：[M1（选型转码与 TCO 迁徙计算内核）](../roadmap.md#m1)
 - **上游文档**：[需求设计](../需求设计.md) · [技术设计](../技术设计.md) · [架构设计](../架构设计.md) · [L1-规范化硬件模型与多语基础](./L1-规范化硬件模型与多语基础.md)
-- **当前状态**：设计已定稿，待 `M1` 实现
+- **当前状态**：已完成并通过 20 项核心单测与全仓门禁
 - **最近更新**：2026-12-24
 
 ---
@@ -60,7 +60,13 @@ packages/nas-core/src/
 
 ## 4. 当前实现
 
-尚未开始代码开发（计划在 `M1` 落地并配齐 100% 单元测试）。
+已完成 `packages/nas-core/` 全部纯同步内存计算模块（零 DOM/React/Node/SQLite 依赖，ESLint 边界拦截全绿）：
+- `src/screener/`：`transcode-grader.ts`、`drive-lock-eval.ts`、`screener-engine.ts`（AMD V1500B/R1600 无核显 4K 判红 vs QuickSync 分级与 AV1/字幕提示；DSM 7.3+ 分离式 SATA/M.2 盘锁判定与 `007revad` 脚本链接；不对称 M.2 通道与 PCIe 3.0 x1 限速识别；Top 3 短名单与“为什么没推荐 X”折叠原因）。
+- `src/tco/`：`capacity-tib.ts`、`power-tco.ts`、`ups-runtime.ts`（精确 `TB × 0.9094947` 与 RAID/SHR/ZFS 文件系统损耗；SMR 叠瓦盘高危红灯阻断与一键匹配安全 CMR 盘差价重算；美/德/欧/英/日分时与常规电价 3 年 6 段堆叠 TCO；峰值浪涌负载率与 Peukert 安全关机续航分钟估算）。
+- `src/migration/synology-migrator.ts`：老机基准留守 vs 跨品牌记分卡、DS920+→DS925+ 无核显反向降级红灯、跨品牌无冷备盘自动计入中转盘预算、官方/非官方内存上限与动态迁徙步骤清单。
+- `src/affiliate/dual-tier-router.ts`：按 `US/DE/EU/UK/JP` 分区整机高佣（UGREEN Awin/Impact、TerraMaster GoAffPro、ZimaSpace Awin）与零售商回退、WD Red Plus 官方 CJ 优先且屏蔽 SMR 与日区乐天、全链路强制 `rel="sponsored nofollow noopener"`。
+- `src/share/`：`url-codec.ts`（三工具短参数编解码与损坏参数安全回退）与 `markdown-export.ts`（纯净无联盟 Reddit Markdown 导出）。
+- Vitest 共 3 份测试文件 20 项核心单测全部通过。
 
 ---
 
@@ -89,3 +95,4 @@ packages/nas-core/src/
 | 日期 | 说明 |
 | :--- | :--- |
 | 2026-12-24 | 初始化 L2 模块设计文档，锁定选型红绿灯、3 年分时 TCO/TiB/SMR/UPS 与群晖迁徙计算内核 |
+| 2026-12-24 | 完成 M1 `packages/nas-core/` 全部纯函数算子、分区双层联盟路由、URL/Markdown 编解码并通过 20 项 Vitest 单测 |
