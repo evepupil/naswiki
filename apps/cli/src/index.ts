@@ -5,6 +5,8 @@ import { runDeployCommand } from "./commands/deploy.js";
 import { runExportCommand } from "./commands/export.js";
 import { HTML_FETCH_SOURCES, runHtmlFetchCommand, type HtmlFetchSource } from "./commands/html-fetch.js";
 import { runIngestCommand } from "./commands/ingest.js";
+import { runMediaCheckCommand } from "./commands/media-check.js";
+import { runMediaIngestCommand } from "./commands/media-ingest.js";
 import { runQnapFetchCommand } from "./commands/qnap-fetch.js";
 import { runShopifyFetchCommand, type ShopifyBrandKey } from "./commands/shopify-fetch.js";
 import { runStatusCommand } from "./commands/status.js";
@@ -41,6 +43,10 @@ function printUsage(): void {
     "  ingest         [--db <file>] [--inbox <dir>]         Atomically ingest validated inbox JSON into SQLite",
   );
   console.log(
+    "  media-ingest   [--db <file>] [--manifests-dir <dir>] Ingest verified product & brand-mark images into SQLite",
+  );
+  console.log("  media-check    [--out-data <dir>] [--out-public <d>] Verify real-image coverage hard gate");
+  console.log(
     "  status         [--db <file>]                         Print entity coverage and confidence distributions",
   );
   console.log("  backup         [--db <file>] [--out <file>]          Create a verified online SQLite backup");
@@ -54,7 +60,7 @@ function printUsage(): void {
   );
   console.log("");
   console.log("Static Export, Gates & Deployment (L4):");
-  console.log("  export         [--db <file>] [--verify-out] [--strict-curated] [--skip-images]");
+  console.log("  export         [--db <file>] [--enforce-media] [--verify-out] [--strict-curated] [--skip-images]");
   console.log("  deploy         [--dry-run] [--env <name>] [--skip-verify] [--skip-indexnow]");
 }
 
@@ -85,6 +91,25 @@ async function main(): Promise<void> {
         ...(inboxDir !== undefined ? { inboxDir } : {}),
       });
       break;
+    case "media-ingest": {
+      const manifestsDir = parseFlagValue(args, "--manifests-dir");
+      exitCode = await runMediaIngestCommand({
+        repoRoot,
+        dbPath,
+        ...(manifestsDir !== undefined ? { manifestsDir } : {}),
+      });
+      break;
+    }
+    case "media-check": {
+      const outDataDir = parseFlagValue(args, "--out-data");
+      const outPublicDir = parseFlagValue(args, "--out-public");
+      exitCode = runMediaCheckCommand({
+        repoRoot,
+        ...(outDataDir !== undefined ? { outDataDir } : {}),
+        ...(outPublicDir !== undefined ? { outPublicDir } : {}),
+      });
+      break;
+    }
     case "status":
       exitCode = runStatusCommand({ dbPath });
       break;
@@ -166,6 +191,7 @@ async function main(): Promise<void> {
         repoRoot,
         dbPath,
         verifyOut: hasFlag(args, "--verify-out"),
+        enforceMedia: hasFlag(args, "--enforce-media"),
         strictCurated: hasFlag(args, "--strict-curated"),
         skipImages: hasFlag(args, "--skip-images"),
         ...(outDataDir !== undefined ? { outDataDir } : {}),

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node ../../scripts/ensure-site-data.mjs && next dev --webpack",
-    "build": "node ../../scripts/ensure-site-data.mjs && next build --webpack && node ../../scripts/fix-export-segments.mjs out",
+    "build": "node ../../scripts/ensure-site-data.mjs --enforce-media && next build --webpack && node ../../scripts/fix-export-segments.mjs out",
     "lint": "node ../../scripts/ensure-site-data.mjs && eslint .",
     "typecheck": "node ../../scripts/ensure-site-data.mjs && next typegen && tsc --noEmit"
   },

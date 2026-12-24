@@ -1,16 +1,17 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   buildSeoFiles,
   exportCatalogData,
   exportLlmsFiles,
   exportOpenNasSpecs,
-  runImagePipeline,
+  exportSiteMediaFromDb,
   validateCuratedVsFile,
   verifyCleanTools,
+  verifyMediaCoverage,
   verifySiteOutput,
   writeIndexNowKeyFile,
-  type ImagePipelineItem,
+  type SiteMediaManifest,
 } from "@homenas/build";
 
 export interface ExportCommandOptions {
@@ -20,6 +21,7 @@ export interface ExportCommandOptions {
   readonly outPublicDir?: string;
   readonly siteOutDir?: string;
   readonly verifyOut?: boolean;
+  readonly enforceMedia?: boolean;
   readonly strictCurated?: boolean;
   readonly skipImages?: boolean;
 }
@@ -44,6 +46,7 @@ export async function runExportCommand(options: ExportCommandOptions): Promise<n
   const outDataDir = resolve(options.outDataDir ?? join(repoRoot, "apps", "site", "src", "data"));
   const outPublicDir = resolve(options.outPublicDir ?? join(repoRoot, "apps", "site", "public"));
   const siteOutDir = resolve(options.siteOutDir ?? join(repoRoot, "apps", "site", "out"));
+  const mediaManifestPath = join(outDataDir, "media-manifest.json");
 
   if (!existsSync(dbPath)) {
     console.error(`[wiki export] Database not found at ${dbPath}. Run 'pnpm wiki ingest' first.`);
@@ -97,23 +100,29 @@ export async function runExportCommand(options: ExportCommandOptions): Promise<n
   });
   const indexNowKeyFile = writeIndexNowKeyFile(outPublicDir, catalogResult.siteConfig.siteUrl);
 
-  // 6. Process local media assets (safely skipping missing originals and emitting a clean manifest)
+  // 6. Export SQLite-stored real media assets (NAS, HDD, Brand Logos/Icons) to WebP + media-manifest.json
   let imageSummary = "skipped";
   if (options.skipImages !== true) {
-    const rawMediaDir = join(repoRoot, "workspace-data", "media");
-    const items: ImagePipelineItem[] = catalogResult.bundle.nas_models.map((nas) => ({
-      entityType: "nas_model",
-      entityId: nas.id,
-      sourcePath: join(rawMediaDir, `${nas.id}.png`),
-      alt: nas.full_name,
-      format: "webp",
-    }));
-    const imgResult = await runImagePipeline({
-      items,
-      outDir: join(outPublicDir, "catalog-images"),
-      publicBasePath: "/catalog-images",
+    const mediaResult = await exportSiteMediaFromDb({
+      bundle: catalogResult.bundle,
+      dbPath,
+      catalogImagesDir: join(outPublicDir, "catalog-images"),
+      brandMarksDir: join(outPublicDir, "brand-marks"),
+      manifestPath: mediaManifestPath,
+      catalogPublicPath: "/catalog-images",
+      brandMarksPublicPath: "/brand-marks",
     });
-    imageSummary = `processed=${String(imgResult.processedCount)} reused=${String(imgResult.reusedCount)} placeholders=${String(imgResult.placeholderCount)}`;
+    imageSummary = `nas=${String(mediaResult.nasCount)}/${String(catalogResult.bundle.nas_models.length)}, hdds=${String(mediaResult.hddCount)}/${String(catalogResult.bundle.ref_hdds.length)}, brandLogos=${String(mediaResult.brandLogoCount)}, brandIcons=${String(mediaResult.brandIconCount)}, pruned=${String(mediaResult.removedOrphanCatalogImages + mediaResult.removedOrphanBrandMarks)}`;
+  } else if (!existsSync(mediaManifestPath)) {
+    mkdirSync(outDataDir, { recursive: true });
+    const emptyManifest: SiteMediaManifest = {
+      schema_version: 1,
+      generated_at: new Date().toISOString(),
+      nas: {},
+      hdds: {},
+      brands: {},
+    };
+    writeFileSync(mediaManifestPath, `${JSON.stringify(emptyManifest, null, 2)}\n`, "utf8");
   }
 
   console.log(
@@ -130,12 +139,39 @@ export async function runExportCommand(options: ExportCommandOptions): Promise<n
   );
   console.log(`  images         : ${imageSummary}`);
 
-  // 7. Optional static export gate verification (--verify-out)
+  // 7. Optional build-time real-image coverage hard gate (--enforce-media)
+  if (options.enforceMedia === true) {
+    const mediaGate = verifyMediaCoverage({
+      publicDir: outPublicDir,
+      manifestPath: mediaManifestPath,
+      bundle: catalogResult.bundle,
+    });
+    for (const warn of mediaGate.warnings) {
+      console.warn(`[wiki export --enforce-media] WARN [${warn.rule}] ${warn.path}: ${warn.message}`);
+    }
+    if (!mediaGate.ok) {
+      console.error(
+        `[wiki export --enforce-media] FAILED media coverage gate with ${String(mediaGate.errors.length)} error(s):`,
+      );
+      for (const err of mediaGate.errors) {
+        console.error(`  - [${err.rule}] ${err.path}: ${err.message}`);
+      }
+      return 1;
+    }
+    const s = mediaGate.stats;
+    console.log(
+      `[wiki export --enforce-media] PASS — NAS ${String(s.coveredNas)}/${String(s.totalNas)} (${(s.totalNasCoverage * 100).toFixed(1)}%), current ${String(s.coveredCurrentNas)}/${String(s.currentNas)} (${(s.currentNasCoverage * 100).toFixed(1)}%), brands ${String(s.brandsWithMarks)}/${String(s.totalBrands)}, HDDs ${String(s.coveredHdds)}/${String(s.totalHdds)}.`,
+    );
+  }
+
+  // 8. Optional static export gate verification (--verify-out)
   if (options.verifyOut === true) {
     const outputGate = verifySiteOutput({
       outDir: siteOutDir,
       siteUrl: catalogResult.siteConfig.siteUrl,
       catalogCorePath: catalogResult.catalogCorePath,
+      mediaManifestPath,
+      enforceMedia: options.enforceMedia === true,
     });
     const cleanToolsGate = verifyCleanTools({
       outDir: siteOutDir,

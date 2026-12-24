@@ -25,6 +25,7 @@ export async function runDeployCommand(options: DeployCommandOptions): Promise<n
   const repoRoot = resolve(options.repoRoot);
   const siteOutDir = resolve(options.siteOutDir ?? join(repoRoot, "apps", "site", "out"));
   const catalogCorePath = join(repoRoot, "apps", "site", "src", "data", "catalog-core.json");
+  const mediaManifestPath = join(repoRoot, "apps", "site", "src", "data", "media-manifest.json");
   const dryRun = options.dryRun === true;
 
   const siteJsonPath = join(repoRoot, "content", "site.json");
@@ -39,6 +40,8 @@ export async function runDeployCommand(options: DeployCommandOptions): Promise<n
       outDir: siteOutDir,
       siteUrl: siteConfig.siteUrl,
       catalogCorePath,
+      mediaManifestPath,
+      enforceMedia: true,
     });
     const cleanGate = verifyCleanTools({ outDir: siteOutDir });
 

@@ -149,7 +149,13 @@ export function exportCatalogData(options: CatalogExportOptions): CatalogExportR
   mkdirSync(outDataDir, { recursive: true });
 
   const catalogCorePath = join(outDataDir, "catalog-core.json");
-  const catalogCoreJson = JSON.stringify(bundle);
+  // Keep full image_url in SQLite and returned bundle (for open-nas-specs),
+  // but null it out in frontend catalog-core.json (site reads media-manifest.json) to stay under the 500 KB redline.
+  const siteBundle: CatalogCoreBundle = {
+    ...bundle,
+    nas_models: bundle.nas_models.map((nas) => ({ ...nas, image_url: null })),
+  };
+  const catalogCoreJson = JSON.stringify(siteBundle);
   writeFileSync(catalogCorePath, catalogCoreJson, "utf8");
   const catalogCoreBytes = Buffer.byteLength(catalogCoreJson, "utf8");
 

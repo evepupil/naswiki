@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { posix, relative, resolve } from "node:path";
 import { SUPPORTED_LOCALES, type Locale } from "@homenas/catalog";
 import { extractHreflangLinks, extractReferencedUrls, isNoindexHtml, type HtmlHreflangEntry } from "./html-utils.js";
+import { verifyMediaCoverage } from "./verify-media-coverage.js";
 
 export const CLOUDFLARE_WORKERS_MAX_FILES = 20_000;
 export const CLOUDFLARE_WORKERS_MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -25,6 +26,9 @@ export interface VerifyOutputOptions {
   readonly outDir: string;
   readonly siteUrl?: string;
   readonly catalogCorePath?: string;
+  readonly mediaManifestPath?: string;
+  readonly mediaPublicDir?: string;
+  readonly enforceMedia?: boolean;
   readonly maxFiles?: number;
   readonly maxFileBytes?: number;
   readonly maxCatalogCoreBytes?: number;
@@ -429,6 +433,16 @@ export function verifySiteOutput(options: VerifyOutputOptions): VerifyOutputResu
 
   // Verify hreflang closure & x-default on indexable HTML pages
   issues.push(...verifyHtmlHreflangClosure(indexableHreflangPages, siteUrl, expectedLocales));
+
+  // Optional real-image media coverage hard gate
+  if (options.enforceMedia === true) {
+    const mediaResult = verifyMediaCoverage({
+      publicDir: options.mediaPublicDir ?? outDir,
+      ...(options.mediaManifestPath !== undefined ? { manifestPath: options.mediaManifestPath } : {}),
+      ...(options.catalogCorePath !== undefined ? { catalogCorePath: options.catalogCorePath } : {}),
+    });
+    issues.push(...mediaResult.errors, ...mediaResult.warnings);
+  }
 
   const errors = issues.filter((i) => i.severity === "error");
   const warnings = issues.filter((i) => i.severity === "warning");

@@ -18,12 +18,19 @@ import { listBrands, upsertBrands } from "./brand-repo.js";
 import { listCpuProfiles, upsertCpuProfiles } from "./cpu-repo.js";
 import {
   countIngestionSources,
+  getLinkedMediaAsset,
+  listLinkedMediaAssets,
+  listLinkedMediaMetadata,
   listMediaAssetMetadata,
   recordIngestionSource,
+  updateNasImageUrl,
   upsertMediaAsset,
   type IngestionSourceRecord,
+  type LinkedMediaAsset,
+  type LinkedMediaAssetMeta,
   type MediaAssetInput,
   type MediaAssetMeta,
+  type MediaEntityType,
 } from "./media-ingestion-repo.js";
 import {
   listCompatibilityReports,
@@ -188,6 +195,22 @@ export class CatalogRepository {
 
   listMediaMetadata(): MediaAssetMeta[] {
     return listMediaAssetMetadata(this.#db);
+  }
+
+  listLinkedMedia(entityType?: MediaEntityType): LinkedMediaAsset[] {
+    return listLinkedMediaAssets(this.#db, entityType);
+  }
+
+  listLinkedMediaMetadata(entityType?: MediaEntityType): LinkedMediaAssetMeta[] {
+    return listLinkedMediaMetadata(this.#db, entityType);
+  }
+
+  getLinkedMedia(entityType: MediaEntityType, entityId: string): LinkedMediaAsset | null {
+    return getLinkedMediaAsset(this.#db, entityType, entityId);
+  }
+
+  updateNasImageUrl(nasId: string, imageUrl: string | null): boolean {
+    return updateNasImageUrl(this.#db, nasId, imageUrl);
   }
 
   getStats(): CatalogStats {

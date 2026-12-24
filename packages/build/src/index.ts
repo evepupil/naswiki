@@ -6,6 +6,7 @@ export * from "./exporter/llms-export.js";
 export * from "./exporter/open-data-export.js";
 export * from "./gate/html-utils.js";
 export * from "./gate/verify-clean-tools.js";
+export * from "./gate/verify-media-coverage.js";
 export * from "./gate/verify-output.js";
 export * from "./seo/curated-validator.js";
 export * from "./seo/sitemap-builder.js";

@@ -24,6 +24,7 @@ Thumbs.db
 workspace-data/
 apps/site/src/data/
 apps/site/public/catalog-images/
+apps/site/public/brand-marks/
 apps/site/public/data/
 apps/site/public/md/
 apps/site/public/llms.txt

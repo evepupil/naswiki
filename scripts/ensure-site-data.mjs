@@ -1,5 +1,7 @@
-// Ensures `apps/site/src/data/catalog-core.json` and `site-content.json` exist before running Next.js dev or build.
-// If the local SQLite database is not yet initialized, runs `pnpm wiki ingest` first, then `pnpm wiki export`.
+// Ensures `apps/site/src/data/catalog-core.json`, `site-content.json`, and `media-manifest.json`
+// exist before running Next.js dev, lint, typecheck, or build.
+// When `--enforce-media` is passed (production `apps/site` build), also enforces the build-time
+// real-image coverage hard gate unless `HOMENAS_SKIP_MEDIA_GATE=1` is explicitly set.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -9,6 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dbPath = join(root, "workspace-data", "homenas.db");
 const catalogCorePath = join(root, "apps", "site", "src", "data", "catalog-core.json");
 const siteContentPath = join(root, "apps", "site", "src", "data", "site-content.json");
+const mediaManifestPath = join(root, "apps", "site", "src", "data", "media-manifest.json");
+
+const enforceMedia = process.argv.includes("--enforce-media") && process.env["HOMENAS_SKIP_MEDIA_GATE"] !== "1";
 
 function runPnpmWiki(args) {
   const result = spawnSync(`pnpm --silent wiki ${args}`, {
@@ -21,11 +26,15 @@ function runPnpmWiki(args) {
   }
 }
 
-if (!existsSync(catalogCorePath) || !existsSync(siteContentPath)) {
+const dataMissing = !existsSync(catalogCorePath) || !existsSync(siteContentPath) || !existsSync(mediaManifestPath);
+
+if (dataMissing) {
   if (!existsSync(dbPath)) {
     console.log("workspace-data/homenas.db not found; running `pnpm wiki ingest`...");
     runPnpmWiki("ingest");
   }
   console.log("Static site data missing; running `pnpm wiki export`...");
-  runPnpmWiki("export");
+  runPnpmWiki(enforceMedia ? "export --enforce-media" : "export");
+} else if (enforceMedia) {
+  runPnpmWiki("media-check");
 }

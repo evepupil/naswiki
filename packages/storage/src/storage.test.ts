@@ -21,9 +21,12 @@ import {
   migrateDatabase,
   openCatalogDatabase,
   REQUIRED_TABLES,
+  SCHEMA_VERSION,
+  updateNasImageUrl,
   verifyDatabaseIntegrity,
   type CatalogIngestPayload,
 } from "./index.js";
+import { SCHEMA_V1_SQL } from "./migrations/v001-initial.js";
 
 function makeSamplePayload(): CatalogIngestPayload {
   const brand = BrandSchema.parse({
@@ -473,6 +476,115 @@ describe("@homenas/storage SQLite 10-table persistence & backup", () => {
     } finally {
       db.close();
       rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("upgrades v1 database to v2 idempotently, supports SVG brand marks, shared SHA-256 links, and updateNasImageUrl", () => {
+    const db = openCatalogDatabase(":memory:");
+    try {
+      // Simulate an existing v1 database with one media_assets row
+      db.exec(SCHEMA_V1_SQL);
+      db.pragma("application_id = 1213091406");
+      db.pragma("user_version = 1");
+      db.prepare(
+        `INSERT INTO media_assets (
+          sha256, entity_type, entity_id, mime_type, width, height, bytes, source_url, created_at
+        ) VALUES (
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+          'nas_model', 'synology-ds925-plus', 'image/png', 800, 600, ?, 'https://www.synology.cn/img/old.png', '2026-12-20T00:00:00Z'
+        )`,
+      ).run(Buffer.from("legacy-v1-bytes"));
+
+      // Run v2 migration twice to confirm idempotency
+      migrateDatabase(db);
+      migrateDatabase(db);
+
+      const userVer = db.prepare("PRAGMA user_version").get() as { readonly user_version: number };
+      expect(userVer.user_version).toBe(SCHEMA_VERSION);
+
+      const repo = new CatalogRepository(db);
+      repo.ingestAtomic(makeSamplePayload());
+
+      // Legacy row backfilled into entity_media_links
+      const backfilled = repo.getLinkedMedia("nas_model", "synology-ds925-plus");
+      expect(backfilled?.sha256).toBe("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+
+      // SVG brand_logo and PNG brand_icon supported in v2
+      const svgBytes = Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"><rect width="120" height="40" fill="#111"/></svg>',
+      );
+      const logoSha = repo.upsertMedia({
+        entity_type: "brand_logo",
+        entity_id: "synology",
+        mime_type: "image/svg+xml",
+        width: 120,
+        height: 40,
+        bytes: svgBytes,
+        source_url: "https://www.synology.cn/img/logo.svg",
+        page_url: "https://www.synology.cn/",
+        alt: "Synology Logo",
+      });
+      const iconSha = repo.upsertMedia({
+        entity_type: "brand_icon",
+        entity_id: "synology",
+        mime_type: "image/png",
+        width: 180,
+        height: 180,
+        bytes: Buffer.from("icon-png-bytes"),
+        source_url: "https://www.synology.cn/img/icon.png",
+        alt: "Synology Icon",
+      });
+      expect(repo.getLinkedMedia("brand_logo", "synology")?.sha256).toBe(logoSha);
+      expect(repo.getLinkedMedia("brand_logo", "synology")?.mime_type).toBe("image/svg+xml");
+      expect(repo.getLinkedMedia("brand_icon", "synology")?.sha256).toBe(iconSha);
+
+      // Two HDD SKUs sharing identical image bytes keep 1 BLOB + 2 distinct entity_media_links
+      const sharedHddBytes = Buffer.from("shared-wd-red-image-bytes");
+      const hddSha1 = repo.upsertMedia({
+        entity_type: "ref_hdd",
+        entity_id: "wd-red-plus-8tb-wd80efpx",
+        mime_type: "image/png",
+        width: 800,
+        height: 800,
+        bytes: sharedHddBytes,
+        source_url: "https://www.westerndigital.com/img/wd-red-plus.png",
+        alt: "WD Red Plus 8TB",
+      });
+      const hddSha2 = repo.upsertMedia({
+        entity_type: "ref_hdd",
+        entity_id: "wd-red-6tb-wd60efax",
+        mime_type: "image/png",
+        width: 800,
+        height: 800,
+        bytes: sharedHddBytes,
+        source_url: "https://www.westerndigital.com/img/wd-red-6tb.png",
+        alt: "WD Red 6TB",
+      });
+      expect(hddSha1).toBe(hddSha2);
+      const linkedHdds = repo.listLinkedMedia("ref_hdd");
+      expect(linkedHdds).toHaveLength(2);
+      expect(linkedHdds.map((row) => row.alt).sort()).toEqual(["WD Red 6TB", "WD Red Plus 8TB"]);
+
+      // Updating one NAS entity replaces its link to a newer image
+      const newNasSha = repo.upsertMedia({
+        entity_type: "nas_model",
+        entity_id: "synology-ds925-plus",
+        mime_type: "image/webp",
+        width: 960,
+        height: 720,
+        bytes: Buffer.from("new-ds925-webp-bytes"),
+        source_url: "https://www.synology.cn/img/ds925-new.webp",
+        alt: "Synology DS925+",
+      });
+      expect(repo.getLinkedMedia("nas_model", "synology-ds925-plus")?.sha256).toBe(newNasSha);
+
+      // updateNasImageUrl syncs sourceUrl into nas_models.image_url
+      expect(updateNasImageUrl(db, "synology-ds925-plus", "https://www.synology.cn/img/ds925-new.webp")).toBe(true);
+      expect(updateNasImageUrl(db, "nonexistent-nas", "https://example.com/x.png")).toBe(false);
+      const bundle = repo.exportCoreBundle("2026-12-24T00:00:00Z");
+      expect(bundle.nas_models[0]?.image_url).toBe("https://www.synology.cn/img/ds925-new.webp");
+    } finally {
+      db.close();
     }
   });
 });

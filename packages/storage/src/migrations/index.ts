@@ -1,11 +1,12 @@
 import type { SqliteDatabase } from "../db.js";
 import { SCHEMA_V1_SQL } from "./v001-initial.js";
+import { SCHEMA_V2_SQL } from "./v002-media-links.js";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 /** ASCII "HNAS" (0x484E4153) */
 export const APPLICATION_ID = 1_213_091_406;
 
-export const REQUIRED_TABLES = [
+export const REQUIRED_TABLES_V1 = [
   "schema_metadata",
   "brands",
   "cpu_profiles",
@@ -20,6 +21,8 @@ export const REQUIRED_TABLES = [
   "media_assets",
   "ingestion_sources",
 ] as const;
+
+export const REQUIRED_TABLES = [...REQUIRED_TABLES_V1, "entity_media_links"] as const;
 
 /**
  * Applies versioned migrations inside a single transaction and verifies database integrity.
@@ -37,6 +40,9 @@ export function migrateDatabase(db: SqliteDatabase): void {
   const runMigration = db.transaction(() => {
     if (currentVersion < 1) {
       db.exec(SCHEMA_V1_SQL);
+    }
+    if (currentVersion < 2) {
+      db.exec(SCHEMA_V2_SQL);
     }
 
     const nowIso = new Date().toISOString();
@@ -65,11 +71,15 @@ export function verifyDatabaseIntegrity(db: SqliteDatabase): void {
     throw new Error("Database has an unexpected SQLite application_id");
   }
 
+  const versionRow = db.prepare("PRAGMA user_version").get() as { readonly user_version: number } | undefined;
+  const currentVersion = versionRow?.user_version ?? SCHEMA_VERSION;
+  const requiredTables: readonly string[] = currentVersion >= 2 ? REQUIRED_TABLES : REQUIRED_TABLES_V1;
+
   const tables = db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all() as {
     readonly name: string;
   }[];
   const existingNames = new Set(tables.map((row) => row.name));
-  for (const table of REQUIRED_TABLES) {
+  for (const table of requiredTables) {
     if (!existingNames.has(table)) {
       throw new Error(`Database is missing required table: ${table}`);
     }

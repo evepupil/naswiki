@@ -8,11 +8,14 @@ import { CatalogRepository, migrateDatabase, openCatalogDatabase } from "@homena
 import {
   assertZeroCommercialFields,
   buildSeoFiles,
+  cleanupOrphanWebpImages,
   deployToCloudflareWorkers,
   diffChangedIndexNowUrls,
   exportCatalogData,
   exportLlmsFiles,
   exportOpenNasSpecs,
+  exportSiteMediaFromDb,
+  markTone,
   renderCloudflareHeaders,
   runImagePipeline,
   scanToolHtmlForCommercialPollution,
@@ -20,9 +23,13 @@ import {
   validateCuratedVsData,
   validateSitemapHreflangSymmetry,
   verifyCleanTools,
+  verifyMediaCoverage,
   verifySiteOutput,
   verifyWorkersDevNoindexHeader,
+  writeBrandMarkImage,
   writeIndexNowKeyFile,
+  writeProductWebpImage,
+  type SiteMediaManifest,
 } from "./index.js";
 
 const REPO_ROOT = resolve(import.meta.dirname, "..", "..", "..");
@@ -178,7 +185,13 @@ describe("@homenas/build catalog-export, image-pipeline, and llms-export", () =>
 
     const res = exportCatalogData({
       repoRoot: REPO_ROOT,
-      bundle,
+      bundle: {
+        ...bundle,
+        nas_models: bundle.nas_models.map((nas) => ({
+          ...nas,
+          image_url: `https://example.com/images/${nas.id}.png`,
+        })),
+      },
       contentDir: fakeContent,
       outDataDir: outData,
     });
@@ -186,6 +199,10 @@ describe("@homenas/build catalog-export, image-pipeline, and llms-export", () =>
     expect(existsSync(res.catalogCorePath)).toBe(true);
     expect(res.catalogCoreBytes).toBeGreaterThan(1000);
     expect(res.catalogCoreBytes).toBeLessThan(500 * 1024);
+    // Returned bundle preserves real image_url for open-nas-specs, while serialized catalog-core.json nulls it out
+    expect(res.bundle.nas_models[0]?.image_url).toMatch(/^https:\/\/example\.com\/images\//);
+    const writtenCore = JSON.parse(readFileSync(res.catalogCorePath, "utf8")) as CatalogCoreBundle;
+    expect(writtenCore.nas_models.every((nas) => nas.image_url === null)).toBe(true);
     expect(existsSync(res.siteContentPath)).toBe(true);
     expect(res.i18nAudits).toHaveLength(6);
     expect(res.warnings.some((w) => w.includes("i18n directory not found"))).toBe(true);
@@ -550,5 +567,256 @@ describe("@homenas/build deploy wrappers (workers-deploy & indexnow)", () => {
     expect(liveIndexNow.ok).toBe(true);
     expect(attempts).toBe(2);
     expect(liveIndexNow.submittedCount).toBe(3);
+  });
+});
+
+describe("@homenas/build image pipeline (markTone, transparent trim, brand marks, orphan cleanup, media gate)", () => {
+  it("classifies dark, light, opaque white-bg, and transparent RGBA buffers accurately with markTone", () => {
+    const darkRgba = Buffer.from([20, 20, 20, 255, 40, 40, 40, 255]);
+    const opaqueWhiteRgba = Buffer.from([250, 250, 250, 255, 240, 240, 240, 255]);
+    const transparentWithWhiteRgba = Buffer.from([0, 0, 0, 0, 0, 0, 0, 100, 255, 255, 255, 255]);
+    const transparentWithDarkRgba = Buffer.from([0, 0, 0, 0, 20, 20, 20, 255]);
+    const allTransparentRgba = Buffer.from([255, 255, 255, 0, 255, 255, 255, 128]);
+
+    expect(markTone(darkRgba)).toBe("dark");
+    // Opaque white-background buffer with zero transparent pixels stays "dark" (carries its own light canvas)
+    expect(markTone(opaqueWhiteRgba)).toBe("dark");
+    expect(markTone(transparentWithWhiteRgba)).toBe("light");
+    expect(markTone(transparentWithDarkRgba)).toBe("dark");
+    expect(markTone(allTransparentRgba)).toBe("dark");
+  });
+
+  it("trims transparent cutouts, samples opaque (2,2) backgroundHex, exports SVG brand marks, and prunes orphan webps", async () => {
+    const catalogDir = createTempDir("homenas-cat-img-");
+    const marksDir = createTempDir("homenas-brand-marks-");
+
+    // 1. Transparent 300x300 PNG with a centered 100x80 solid dark box -> trim should shrink to 100x80
+    const box = await sharp({
+      create: { width: 100, height: 80, channels: 4, background: { r: 30, g: 40, b: 50, alpha: 1 } },
+    })
+      .png()
+      .toBuffer();
+    const transparentCutout = await sharp({
+      create: { width: 300, height: 300, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .composite([{ input: box, left: 100, top: 110 }])
+      .png()
+      .toBuffer();
+
+    const cutoutMeta = await writeProductWebpImage(
+      { bytes: transparentCutout, alt: "Cutout NAS", sourceUrl: "https://example.com/cutout.png" },
+      catalogDir,
+      "cutout-nas.webp",
+      "/catalog-images",
+    );
+    expect(cutoutMeta.opaque).toBe(false);
+    expect(cutoutMeta.background).toBeNull();
+    expect(cutoutMeta.width).toBe(100);
+    expect(cutoutMeta.height).toBe(80);
+    expect(cutoutMeta.src).toBe("/catalog-images/cutout-nas.webp");
+
+    // 2. Opaque photo -> samples (2,2) pixel hex
+    const opaquePhoto = await sharp({
+      create: { width: 120, height: 90, channels: 3, background: { r: 240, g: 245, b: 250 } },
+    })
+      .jpeg()
+      .toBuffer();
+    const opaqueMeta = await writeProductWebpImage(
+      { bytes: opaquePhoto, alt: "Opaque NAS" },
+      catalogDir,
+      "opaque-nas.webp",
+      "/catalog-images",
+    );
+    expect(opaqueMeta.opaque).toBe(true);
+    expect(opaqueMeta.background).toMatch(/^#[0-9a-f]{6}$/);
+
+    // 3. White SVG logo -> light tone, lossless WebP fitted inside 600x150
+    const whiteSvg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50"><rect x="10" y="10" width="180" height="30" fill="#ffffff"/></svg>',
+    );
+    const whiteLogo = await writeBrandMarkImage(
+      { bytes: whiteSvg, mimeType: "image/svg+xml" },
+      "logo",
+      marksDir,
+      "brand-white-logo.webp",
+      "/brand-marks",
+    );
+    expect(whiteLogo.tone).toBe("light");
+    expect(whiteLogo.width).toBeLessThanOrEqual(600);
+    expect(whiteLogo.height).toBeLessThanOrEqual(150);
+
+    // 4. Dark SVG icon -> dark tone, 256x256
+    const darkSvg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#111111"/></svg>',
+    );
+    const darkIcon = await writeBrandMarkImage(
+      { bytes: darkSvg, mimeType: "image/svg+xml" },
+      "icon",
+      marksDir,
+      "brand-dark-icon.webp",
+      "/brand-marks",
+    );
+    expect(darkIcon.tone).toBe("dark");
+    expect(darkIcon.width).toBe(256);
+    expect(darkIcon.height).toBe(256);
+
+    // 4b. Opaque white-background PNG icon with red emblem (like Buffalo icon) -> MUST stay "dark", not "light"
+    const redEmblem = await sharp({
+      create: { width: 32, height: 32, channels: 3, background: { r: 210, g: 20, b: 30 } },
+    })
+      .png()
+      .toBuffer();
+    const opaqueWhiteBgIcon = await sharp({
+      create: { width: 128, height: 128, channels: 3, background: { r: 255, g: 255, b: 255 } },
+    })
+      .composite([{ input: redEmblem, left: 48, top: 48 }])
+      .png()
+      .toBuffer();
+    const buffaloLikeIcon = await writeBrandMarkImage(
+      { bytes: opaqueWhiteBgIcon, mimeType: "image/png" },
+      "icon",
+      marksDir,
+      "buffalo-like-icon.webp",
+      "/brand-marks",
+    );
+    expect(buffaloLikeIcon.tone).toBe("dark");
+    expect(buffaloLikeIcon.width).toBe(256);
+    expect(buffaloLikeIcon.height).toBe(256);
+
+    // 5. Orphan cleanup removes stale .webp but keeps active .webp and non-.webp files
+    writeFileSync(join(catalogDir, "stale-old.webp"), "stale");
+    writeFileSync(join(catalogDir, "keep-readme.txt"), "keep");
+    const removed = cleanupOrphanWebpImages(catalogDir, new Set(["cutout-nas.webp", "opaque-nas.webp"]));
+    expect(removed).toBe(1);
+    expect(existsSync(join(catalogDir, "stale-old.webp"))).toBe(false);
+    expect(existsSync(join(catalogDir, "keep-readme.txt"))).toBe(true);
+    expect(existsSync(join(catalogDir, "cutout-nas.webp"))).toBe(true);
+  });
+
+  it("exports SQLite-linked media assets to media-manifest.json and enforces verifyMediaCoverage hard gate", async () => {
+    const bundle = loadSeedBundle();
+    const tmpRoot = createTempDir("homenas-media-gate-");
+    const dbPath = join(tmpRoot, "test.db");
+    const publicDir = join(tmpRoot, "public");
+    const catalogImagesDir = join(publicDir, "catalog-images");
+    const brandMarksDir = join(publicDir, "brand-marks");
+    const manifestPath = join(tmpRoot, "media-manifest.json");
+
+    const samplePng = await sharp({
+      create: { width: 80, height: 80, channels: 3, background: { r: 255, g: 255, b: 255 } },
+    })
+      .png()
+      .toBuffer();
+    const darkSvg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#111111"/></svg>',
+    );
+
+    const db = openCatalogDatabase(dbPath);
+    try {
+      migrateDatabase(db);
+      const repo = new CatalogRepository(db);
+      repo.ingestAtomic({
+        brands: bundle.brands,
+        cpu_profiles: bundle.cpu_profiles,
+        nas_models: bundle.nas_models,
+        nas_m2_slots: bundle.nas_m2_slots,
+        ref_hdds: bundle.ref_hdds,
+        ref_ram_modules: bundle.ref_ram_modules,
+        ref_ups_tiers: bundle.ref_ups_tiers,
+        compatibility_reports: bundle.compatibility_reports,
+        calc_presets: bundle.calc_presets,
+        policy_timeline: bundle.policy_timeline,
+      });
+
+      for (const nas of bundle.nas_models) {
+        repo.upsertMedia({
+          entity_type: "nas_model",
+          entity_id: nas.id,
+          mime_type: "image/png",
+          width: 80,
+          height: 80,
+          bytes: samplePng,
+          source_url: `https://example.com/${nas.id}.png`,
+          alt: nas.full_name,
+        });
+      }
+      for (const brand of bundle.brands) {
+        repo.upsertMedia({
+          entity_type: "brand_logo",
+          entity_id: brand.id,
+          mime_type: "image/svg+xml",
+          width: 120,
+          height: 40,
+          bytes: darkSvg,
+          source_url: `https://example.com/${brand.id}-logo.svg`,
+          alt: `${brand.name} Logo`,
+        });
+      }
+    } finally {
+      db.close();
+    }
+
+    const exported = await exportSiteMediaFromDb({
+      bundle,
+      dbPath,
+      catalogImagesDir,
+      brandMarksDir,
+      manifestPath,
+    });
+    expect(exported.nasCount).toBe(bundle.nas_models.length);
+    expect(exported.brandLogoCount).toBe(bundle.brands.length);
+
+    // Passes when thresholds match the seed brand count
+    const pass = verifyMediaCoverage({
+      publicDir,
+      manifestPath,
+      bundle,
+      minBrandMarksCount: bundle.brands.length,
+    });
+    expect(pass.errors).toEqual([]);
+    expect(pass.ok).toBe(true);
+    expect(pass.stats.totalNasCoverage).toBe(1);
+
+    // Fails with default minBrandMarksCount=12 when seed only has fewer brands
+    if (bundle.brands.length < 12) {
+      const failBrandCount = verifyMediaCoverage({ publicDir, manifestPath, bundle });
+      expect(failBrandCount.ok).toBe(false);
+      expect(failBrandCount.errors.some((e) => e.rule === "media-brand-marks-coverage")).toBe(true);
+    }
+
+    // Fails when a core brand current model is missing from manifest
+    const synologyCurrent = bundle.nas_models.find((n) => n.brand_id === "synology" && n.status === "current");
+    expect(synologyCurrent).toBeDefined();
+    if (synologyCurrent !== undefined) {
+      const brokenManifest: SiteMediaManifest = {
+        ...exported.manifest,
+        nas: Object.fromEntries(Object.entries(exported.manifest.nas).filter(([id]) => id !== synologyCurrent.id)),
+      };
+      const failCore = verifyMediaCoverage({
+        publicDir,
+        manifest: brokenManifest,
+        bundle,
+        minBrandMarksCount: bundle.brands.length,
+      });
+      expect(failCore.ok).toBe(false);
+      expect(
+        failCore.errors.some((e) => e.rule === "media-core-brand-coverage" && e.message.includes(synologyCurrent.id)),
+      ).toBe(true);
+    }
+
+    // Fails when a registered physical .webp file is deleted from disk
+    const firstNasEntry = Object.values(exported.manifest.nas)[0];
+    expect(firstNasEntry).toBeDefined();
+    if (firstNasEntry !== undefined) {
+      rmSync(join(publicDir, firstNasEntry.src.replace(/^\/+/, "")), { force: true });
+      const failMissingFile = verifyMediaCoverage({
+        publicDir,
+        manifestPath,
+        bundle,
+        minBrandMarksCount: bundle.brands.length,
+      });
+      expect(failMissingFile.ok).toBe(false);
+      expect(failMissingFile.errors.some((e) => e.rule === "media-file-missing")).toBe(true);
+    }
   });
 });
