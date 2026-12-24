@@ -1,0 +1,880 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-24",
+  "items": [
+    {
+      "slug": "synology-ds923-plus-vs-synology-ds925-plus",
+      "nas_a_id": "synology-ds923-plus",
+      "nas_b_id": "synology-ds925-plus",
+      "category": "synology-generation",
+      "highlight_reason": "Mini 10GbE + eSATA DX517 vs native dual 2.5GbE + DSM 7.3 SATA reversal + proprietary USB-C DX525",
+      "titles": {
+        "en": "Synology DS923+ vs DS925+",
+        "de": "Synology DS923+ vs. DS925+",
+        "ja": "Synology DS923+ vs DS925+ 徹底比較",
+        "fr": "Synology DS923+ vs DS925+",
+        "es": "Synology DS923+ vs DS925+",
+        "zh": "群晖 DS923+ 对比 DS925+"
+      },
+      "summaries": {
+        "en": "Compares DS923+ (R1600, Mini 10GbE option, DX517 eSATA) against DS925+ (V1500B, dual 2.5GbE, DSM 7.3 SATA open, M.2 HCL lock, DX525 USB-C).",
+        "de": "Vergleicht DS923+ (Mini-10GbE-Option, DX517 eSATA) mit DS925+ (Dual 2.5GbE, DSM 7.3 SATA offen, M.2-HCL-Sperre, DX525 USB-C).",
+        "ja": "10GbE拡張対応・eSATA拡張のDS923+と、デュアル2.5GbE・DSM 7.3 SATA開放・M.2制限・DX525専用のDS925+を比較。",
+        "fr": "Compare le DS923+ (option Mini 10GbE, DX517 eSATA) au DS925+ (double 2,5GbE, SATA ouvert DSM 7.3, M.2 verrouillé, DX525 USB-C).",
+        "es": "Compara el DS923+ (opción Mini 10GbE, DX517 eSATA) con el DS925+ (doble 2.5GbE, SATA abierto DSM 7.3, M.2 restringido, DX525 USB-C).",
+        "zh": "对比保留 Mini 万兆槽与 eSATA 扩展的 DS923+，与升级双 2.5GbE、DSM 7.3 开放 SATA 但保留 M.2 锁及 DX525 专有接口的 DS925+。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-plus-vs-synology-ds923-plus",
+      "nas_a_id": "ugreen-dxp4800-plus",
+      "nas_b_id": "synology-ds923-plus",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "10GbE + Pentium 8505 QuickSync 4K + open M.2 vs ECC RAM + DSM maturity",
+      "titles": {
+        "en": "UGREEN DXP4800 Plus vs Synology DS923+",
+        "de": "UGREEN DXP4800 Plus vs. Synology DS923+",
+        "ja": "UGREEN DXP4800 Plus vs Synology DS923+",
+        "fr": "UGREEN DXP4800 Plus vs Synology DS923+",
+        "es": "UGREEN DXP4800 Plus vs Synology DS923+",
+        "zh": "绿联 DXP4800 Plus 对比群晖 DS923+"
+      },
+      "summaries": {
+        "en": "Weighs native 10GbE, DDR5, and 4K QuickSync hardware on DXP4800 Plus against ECC memory and DSM software ecosystem on DS923+.",
+        "de": "Abwägung zwischen nativem 10GbE, DDR5 und 4K QuickSync beim DXP4800 Plus gegenüber ECC-RAM und DSM-Ökosystem beim DS923+.",
+        "ja": "標準10GbE・DDR5・4K QuickSync搭載のDXP4800 Plusと、ECCメモリ対応・DSM成熟度のDS923+を比較。",
+        "fr": "Oppose le 10GbE natif, la DDR5 et le QuickSync 4K du DXP4800 Plus à la RAM ECC et à l'écosystème DSM du DS923+.",
+        "es": "Enfrenta el 10GbE nativo, DDR5 y QuickSync 4K del DXP4800 Plus frente a la RAM ECC y el ecosistema DSM del DS923+.",
+        "zh": "权衡 DXP4800 Plus 的原生万兆、DDR5 与 4K QuickSync 核显，以及 DS923+ 的 ECC 内存与 DSM 生态。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-plus-vs-synology-ds925-plus",
+      "nas_a_id": "ugreen-dxp4800-plus",
+      "nas_b_id": "synology-ds925-plus",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "Open 10GbE + 4K iGPU vs dual 2.5GbE + DSM 7.3 partial drive-lock reversal",
+      "titles": {
+        "en": "UGREEN DXP4800 Plus vs Synology DS925+",
+        "de": "UGREEN DXP4800 Plus vs. Synology DS925+",
+        "ja": "UGREEN DXP4800 Plus vs Synology DS925+",
+        "fr": "UGREEN DXP4800 Plus vs Synology DS925+",
+        "es": "UGREEN DXP4800 Plus vs Synology DS925+",
+        "zh": "绿联 DXP4800 Plus 对比群晖 DS925+"
+      },
+      "summaries": {
+        "en": "The defining 2025–2026 4-bay clash: Pentium 8505 QuickSync + 10GbE + open NVMe vs Ryzen V1500B + dual 2.5GbE + DSM 7.3.",
+        "de": "Das zentrale 4-Bay-Duell: Pentium 8505 QuickSync + 10GbE + offenes NVMe gegen Ryzen V1500B + Dual 2.5GbE + DSM 7.3.",
+        "ja": "4ベイ主力対決：8505 QuickSync・10GbE・オープンNVMeのDXP4800 Plus対V1500B・2.5GbE×2・DSM 7.3のDS925+。",
+        "fr": "Le duel 4 baies phare : QuickSync 8505, 10GbE et NVMe ouvert contre V1500B, double 2,5GbE et DSM 7.3.",
+        "es": "El duelo clave de 4 bahías: QuickSync 8505, 10GbE y NVMe abierto frente a V1500B, doble 2.5GbE y DSM 7.3.",
+        "zh": "四盘位核心对决：8505 核显万兆全开放 NVMe 对比 V1500B 双 2.5GbE 与 DSM 7.3 群晖生态。"
+      }
+    },
+    {
+      "slug": "terramaster-f4-424-pro-vs-qnap-ts-464",
+      "nas_a_id": "terramaster-f4-424-pro",
+      "nas_b_id": "qnap-ts-464",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "8-core i3-N305 single-slot 32GB DDR5 vs N5095 dual-slot DDR4 + PCIe Gen3 x2 slot",
+      "titles": {
+        "en": "TerraMaster F4-424 Pro vs QNAP TS-464",
+        "de": "TerraMaster F4-424 Pro vs. QNAP TS-464",
+        "ja": "TerraMaster F4-424 Pro vs QNAP TS-464",
+        "fr": "TerraMaster F4-424 Pro vs QNAP TS-464",
+        "es": "TerraMaster F4-424 Pro vs QNAP TS-464",
+        "zh": "铁威马 F4-424 Pro 对比威联通 TS-464"
+      },
+      "summaries": {
+        "en": "Compares F4-424 Pro (i3-N305, single 32GB DDR5 slot) against QNAP TS-464 (N5095, PCIe Gen3 x2 slot, mature QTS app store).",
+        "de": "Vergleicht F4-424 Pro (i3-N305, 1 DDR5-Slot mit 32 GB) mit QNAP TS-464 (N5095, PCIe Gen3 x2-Slot, ausgereiftes QTS).",
+        "ja": "i3-N305・DDR5単スロット32GBのF4-424 Proと、N5095・PCIe拡張スロット搭載のTS-464を比較。",
+        "fr": "Compare le F4-424 Pro (i3-N305, 1 slot DDR5 32 Go) au QNAP TS-464 (N5095, slot PCIe Gen3 x2, QTS mature).",
+        "es": "Compara el F4-424 Pro (i3-N305, 1 ranura DDR5 de 32 GB) con el QNAP TS-464 (N5095, ranura PCIe Gen3 x2, QTS maduro).",
+        "zh": "对比 8 核 i3-N305 单槽 32GB DDR5 的 F4-424 Pro 与带 PCIe Gen3 x2 扩展槽和成熟 QTS 的 TS-464。"
+      }
+    },
+    {
+      "slug": "synology-ds920-plus-vs-synology-ds925-plus",
+      "nas_a_id": "synology-ds920-plus",
+      "nas_b_id": "synology-ds925-plus",
+      "category": "migration-upgrade",
+      "highlight_reason": "Reverse 4K transcode downgrade check: Intel J4125 QuickSync vs headless AMD V1500B",
+      "titles": {
+        "en": "Synology DS920+ vs DS925+",
+        "de": "Synology DS920+ vs. DS925+",
+        "ja": "Synology DS920+ vs DS925+ 買い替え検証",
+        "fr": "Synology DS920+ vs DS925+",
+        "es": "Synology DS920+ vs DS925+",
+        "zh": "群晖 DS920+ 对比 DS925+（升级避坑）"
+      },
+      "summaries": {
+        "en": "Essential upgrade check for Plex owners: moving from DS920+ (J4125 iGPU) to DS925+ (V1500B) drops hardware 4K transcoding.",
+        "de": "Wichtiger Upgrade-Check für Plex-Nutzer: Der Wechsel von DS920+ (J4125) auf DS925+ (V1500B) verliert 4K-Hardware-Transkodierung.",
+        "ja": "Plex利用者必見：J4125内蔵GPUのDS920+からV1500BのDS925+へ移行すると4Kハードウェア変換が失われる点に注意。",
+        "fr": "Vérification clé pour Plex : passer du DS920+ (J4125) au DS925+ (V1500B) supprime le transcodage matériel 4K.",
+        "es": "Revisión clave para Plex: pasar del DS920+ (J4125) al DS925+ (V1500B) elimina la transcodificación 4K por hardware.",
+        "zh": "Plex 老用户升级必看：从带核显 J4125 的 DS920+ 换到无核显 V1500B 的 DS925+ 会丢失 4K 硬转。"
+      }
+    },
+    {
+      "slug": "synology-ds423-plus-vs-synology-ds925-plus",
+      "nas_a_id": "synology-ds423-plus",
+      "nas_b_id": "synology-ds925-plus",
+      "category": "synology-generation",
+      "highlight_reason": "Last QuickSync 4-bay Synology (J4125, 1GbE) vs headless dual 2.5GbE ECC (V1500B)",
+      "titles": {
+        "en": "Synology DS423+ vs DS925+",
+        "de": "Synology DS423+ vs. DS925+",
+        "ja": "Synology DS423+ vs DS925+",
+        "fr": "Synology DS423+ vs DS925+",
+        "es": "Synology DS423+ vs DS925+",
+        "zh": "群晖 DS423+ 对比 DS925+"
+      },
+      "summaries": {
+        "en": "Choose DS423+ for quiet Plex 4K QuickSync transcoding; choose DS925+ for dual 2.5GbE, ECC RAM, and DX525 expansion.",
+        "de": "DS423+ punktet mit leiser 4K-QuickSync-Transkodierung; DS925+ bietet Dual 2.5GbE, ECC-RAM und DX525-Erweiterung.",
+        "ja": "静かな4K QuickSync再生ならDS423+、2.5GbE×2・ECCメモリ・DX525拡張ならDS925+が有力。",
+        "fr": "Le DS423+ vise le transcodage 4K QuickSync silencieux ; le DS925+ apporte double 2,5GbE, ECC et DX525.",
+        "es": "El DS423+ prioriza transcodificación 4K QuickSync silenciosa ; el DS925+ ofrece doble 2.5GbE, ECC y DX525.",
+        "zh": "静音 4K QuickSync 转码看 DS423+；双 2.5GbE、ECC 内存与扩展柜需求看 DS925+。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-plus-vs-ugreen-dxp6800-pro",
+      "nas_a_id": "ugreen-dxp4800-plus",
+      "nas_b_id": "ugreen-dxp6800-pro",
+      "category": "same-brand-tier",
+      "highlight_reason": "4-bay Pentium 8505 value vs 6-bay i5-1235U dual 10GbE + Thunderbolt 4 + PCIe slot",
+      "titles": {
+        "en": "UGREEN DXP4800 Plus vs DXP6800 Pro",
+        "de": "UGREEN DXP4800 Plus vs. DXP6800 Pro",
+        "ja": "UGREEN DXP4800 Plus vs DXP6800 Pro",
+        "fr": "UGREEN DXP4800 Plus vs DXP6800 Pro",
+        "es": "UGREEN DXP4800 Plus vs DXP6800 Pro",
+        "zh": "绿联 DXP4800 Plus 对比 DXP6800 Pro"
+      },
+      "summaries": {
+        "en": "Both share asymmetric M.2 wiring (Gen4x4 + Gen3x2), while DXP6800 Pro adds 2 bays, i5-1235U, dual 10GbE, TB4, and PCIe Gen4 x4.",
+        "de": "Beide teilen asymmetrische M.2-Slots (Gen4x4 + Gen3x2); das DXP6800 Pro ergänzt 2 Bays, i5-1235U, Dual 10GbE, TB4 und PCIe.",
+        "ja": "両方とも非対称M.2構成（Gen4x4+Gen3x2）だが、DXP6800 Proは6ベイ・i5-1235U・10GbE×2・TB4・PCIeを搭載。",
+        "fr": "Tous deux ont un câblage M.2 asymétrique (Gen4x4 + Gen3x2) ; le DXP6800 Pro ajoute 2 baies, i5-1235U, double 10GbE et TB4.",
+        "es": "Ambos comparten M.2 asimétrico (Gen4x4 + Gen3x2); el DXP6800 Pro suma 2 bahías, i5-1235U, doble 10GbE y TB4.",
+        "zh": "两者 M.2 槽位均呈不对称分布（Gen4x4 + Gen3x2），DXP6800 Pro 额外提供 6 盘位、i5-1235U、双万兆与雷电 4。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-plus-vs-terramaster-f4-424-pro",
+      "nas_a_id": "ugreen-dxp4800-plus",
+      "nas_b_id": "terramaster-f4-424-pro",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "10GbE + dual DDR5 slots vs 8-core i3-N305 + 32GB stock single-slot DDR5",
+      "titles": {
+        "en": "UGREEN DXP4800 Plus vs TerraMaster F4-424 Pro",
+        "de": "UGREEN DXP4800 Plus vs. TerraMaster F4-424 Pro",
+        "ja": "UGREEN DXP4800 Plus vs TerraMaster F4-424 Pro",
+        "fr": "UGREEN DXP4800 Plus vs TerraMaster F4-424 Pro",
+        "es": "UGREEN DXP4800 Plus vs TerraMaster F4-424 Pro",
+        "zh": "绿联 DXP4800 Plus 对比铁威马 F4-424 Pro"
+      },
+      "summaries": {
+        "en": "Direct showdown of open 4-bay powerhouses: dual-slot DDR5 + 10GbE + Gen4 M.2 vs 32GB stock single-slot DDR5 + quieter idle draw.",
+        "de": "Offenes 4-Bay-Duell: Dual-DDR5 + 10GbE + Gen4 M.2 gegen 32 GB Einzel-DDR5-Slot + geringeren Leerlaufverbrauch.",
+        "ja": "オープン4ベイ対決：DDR5×2・10GbE・Gen4 M.2のDXP4800 Plus対32GB標準・単スロット・省電力のF4-424 Pro。",
+        "fr": "Face-à-face 4 baies ouvert : double DDR5 + 10GbE contre 32 Go DDR5 inclus sur 1 slot et consommation réduite.",
+        "es": "Duelo abierto de 4 bahías: doble DDR5 + 10GbE frente a 32 GB DDR5 incluidos en 1 ranura y menor consumo.",
+        "zh": "开放式 4 盘位直面对决：双槽 DDR5 + 万兆网口 + Gen4 M.2 对比出厂 32GB 单槽 DDR5 与更低待机功耗。"
+      }
+    },
+    {
+      "slug": "synology-ds423-plus-vs-qnap-ts-464",
+      "nas_a_id": "synology-ds423-plus",
+      "nas_b_id": "qnap-ts-464",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "Quiet DSM 4K Plex vs dual 2.5GbE + PCIe Gen3 x2 + open M.2 pools",
+      "titles": {
+        "en": "Synology DS423+ vs QNAP TS-464",
+        "de": "Synology DS423+ vs. QNAP TS-464",
+        "ja": "Synology DS423+ vs QNAP TS-464",
+        "fr": "Synology DS423+ vs QNAP TS-464",
+        "es": "Synology DS423+ vs QNAP TS-464",
+        "zh": "群晖 DS423+ 对比威联通 TS-464"
+      },
+      "summaries": {
+        "en": "Popular 4K media NAS matchup weighing DSM simplicity and low noise against 2.5GbE, HDMI output, and PCIe expandability.",
+        "de": "Beliebtes 4K-NAS-Duell: DSM-Komfort und geringe Lautstärke gegen 2.5GbE, HDMI und PCIe-Erweiterbarkeit.",
+        "ja": "静音・DSMの使いやすさのDS423+と、2.5GbE・HDMI出力・PCIe拡張性のTS-464を比較。",
+        "fr": "Match média 4K populaire : simplicité et silence de DSM contre 2,5GbE, HDMI et évolutivité PCIe.",
+        "es": "Comparativa 4K popular: sencillez y silencio de DSM frente a 2.5GbE, HDMI y expansión PCIe.",
+        "zh": "热门 4K 影音四盘对决：对比 DSM 易用与静音，以及 TS-464 的双 2.5GbE、HDMI 与 PCIe 扩展。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-plus-vs-qnap-ts-464",
+      "nas_a_id": "ugreen-dxp4800-plus",
+      "nas_b_id": "qnap-ts-464",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "Modern 10GbE + Pentium 8505 AV1 decode vs mature QTS + PCIe slot",
+      "titles": {
+        "en": "UGREEN DXP4800 Plus vs QNAP TS-464",
+        "de": "UGREEN DXP4800 Plus vs. QNAP TS-464",
+        "ja": "UGREEN DXP4800 Plus vs QNAP TS-464",
+        "fr": "UGREEN DXP4800 Plus vs QNAP TS-464",
+        "es": "UGREEN DXP4800 Plus vs QNAP TS-464",
+        "zh": "绿联 DXP4800 Plus 对比威联通 TS-464"
+      },
+      "summaries": {
+        "en": "New-gen 10GbE + AV1 QuickSync hardware against QNAP's seasoned software suite and USB TR-004 expansion ecosystem.",
+        "de": "Moderne 10GbE- und AV1-QuickSync-Hardware gegen QNAPs ausgereifte Software und TR-004-Erweiterung.",
+        "ja": "次世代10GbE・AV1対応ハードウェアと、QNAPの充実したソフト群・TR-004拡張性を比較。",
+        "fr": "Matériel 10GbE + AV1 nouvelle génération face à la suite logicielle éprouvée de QNAP et aux boîtiers TR-004.",
+        "es": "Hardware 10GbE + AV1 de nueva generación frente al software maduro de QNAP y expansión TR-004.",
+        "zh": "新生代万兆 + AV1 解码硬件对比威联通成熟软件生态与 TR-004 扩展能力。"
+      }
+    },
+    {
+      "slug": "synology-ds923-plus-vs-qnap-ts-464",
+      "nas_a_id": "synology-ds923-plus",
+      "nas_b_id": "qnap-ts-464",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "ECC + Mini 10GbE (no iGPU) vs QuickSync 4K + dual 2.5GbE (non-ECC)",
+      "titles": {
+        "en": "Synology DS923+ vs QNAP TS-464",
+        "de": "Synology DS923+ vs. QNAP TS-464",
+        "ja": "Synology DS923+ vs QNAP TS-464",
+        "fr": "Synology DS923+ vs QNAP TS-464",
+        "es": "Synology DS923+ vs QNAP TS-464",
+        "zh": "群晖 DS923+ 对比威联通 TS-464"
+      },
+      "summaries": {
+        "en": "Classic business-vs-media fork: DS923+ targets ECC backup and Mini 10GbE, TS-464 prioritizes 4K QuickSync and dual 2.5GbE.",
+        "de": "Klassischer Fokus-Vergleich: DS923+ für ECC-Backup und Mini-10GbE, TS-464 für 4K QuickSync und Dual 2.5GbE.",
+        "ja": "ECC・10GbEオプションの業務用寄りDS923+か、4K QuickSync・2.5GbE標準のTS-464か。",
+        "fr": "Arbitrage classique : ECC et Mini 10GbE sur DS923+ face au QuickSync 4K et double 2,5GbE sur TS-464.",
+        "es": "Elección clásica: ECC y Mini 10GbE en DS923+ frente a QuickSync 4K y doble 2.5GbE en TS-464.",
+        "zh": "经典取舍：DS923+ 主打 ECC 与 Mini 万兆扩展，TS-464 主打 4K 核显转码与双 2.5GbE。"
+      }
+    },
+    {
+      "slug": "synology-ds923-plus-vs-terramaster-f4-424-pro",
+      "nas_a_id": "synology-ds923-plus",
+      "nas_b_id": "terramaster-f4-424-pro",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "DSM + ECC up to 64GB vs 8-core i3-N305 4K QuickSync + 32GB stock DDR5",
+      "titles": {
+        "en": "Synology DS923+ vs TerraMaster F4-424 Pro",
+        "de": "Synology DS923+ vs. TerraMaster F4-424 Pro",
+        "ja": "Synology DS923+ vs TerraMaster F4-424 Pro",
+        "fr": "Synology DS923+ vs TerraMaster F4-424 Pro",
+        "es": "Synology DS923+ vs TerraMaster F4-424 Pro",
+        "zh": "群晖 DS923+ 对比铁威马 F4-424 Pro"
+      },
+      "summaries": {
+        "en": "Contrasts Synology's dual-slot ECC and software polish against TerraMaster's raw 8-core compute and 32GB included RAM.",
+        "de": "Stellt Synologys Dual-ECC-Slots und DSM-Reife TerraMasters 8-Kern-Leistung und 32 GB Serien-RAM gegenüber.",
+        "ja": "ECC 2スロット・DSMの完成度のDS923+と、8コアi3-N305・32GB標準搭載のF4-424 Proを比較。",
+        "fr": "Oppose les 2 slots ECC et DSM du DS923+ aux 8 cœurs et 32 Go inclus du F4-424 Pro.",
+        "es": "Contrasta las 2 ranuras ECC y DSM del DS923+ frente a los 8 núcleos y 32 GB incluidos del F4-424 Pro.",
+        "zh": "对比群晖双槽 ECC 与成熟 DSM，以及铁威马 8 核算力与出厂 32GB 内存。"
+      }
+    },
+    {
+      "slug": "synology-ds925-plus-vs-terramaster-f4-424-pro",
+      "nas_a_id": "synology-ds925-plus",
+      "nas_b_id": "terramaster-f4-424-pro",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "V1500B ECC + DSM 7.3 vs i3-N305 QuickSync + open M.2 + TrueNAS bootable",
+      "titles": {
+        "en": "Synology DS925+ vs TerraMaster F4-424 Pro",
+        "de": "Synology DS925+ vs. TerraMaster F4-424 Pro",
+        "ja": "Synology DS925+ vs TerraMaster F4-424 Pro",
+        "fr": "Synology DS925+ vs TerraMaster F4-424 Pro",
+        "es": "Synology DS925+ vs TerraMaster F4-424 Pro",
+        "zh": "群晖 DS925+ 对比铁威马 F4-424 Pro"
+      },
+      "summaries": {
+        "en": "Dual 2.5GbE head-to-head: ECC + DX525 expansion on DS925+ vs 4K QuickSync + TrueNAS flexibility on F4-424 Pro.",
+        "de": "Dual-2.5GbE-Vergleich: ECC und DX525-Erweiterung beim DS925+ gegen 4K QuickSync und TrueNAS-Freiheit beim F4-424 Pro.",
+        "ja": "デュアル2.5GbE対決：ECC・DX525対応のDS925+対4K QuickSync・TrueNAS対応のF4-424 Pro。",
+        "fr": "Duel double 2,5GbE : ECC et DX525 sur DS925+ face au QuickSync 4K et TrueNAS sur F4-424 Pro.",
+        "es": "Duelo doble 2.5GbE: ECC y DX525 en DS925+ frente a QuickSync 4K y TrueNAS en F4-424 Pro.",
+        "zh": "双 2.5GbE 正面交锋：DS925+ 提供 ECC 与 DX525 扩展，F4-424 Pro 提供 4K 硬转与第三方系统自由。"
+      }
+    },
+    {
+      "slug": "synology-ds925-plus-vs-qnap-ts-464",
+      "nas_a_id": "synology-ds925-plus",
+      "nas_b_id": "qnap-ts-464",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "DSM 7.3 + ECC (no iGPU) vs open M.2 + QuickSync + PCIe Gen3 x2",
+      "titles": {
+        "en": "Synology DS925+ vs QNAP TS-464",
+        "de": "Synology DS925+ vs. QNAP TS-464",
+        "ja": "Synology DS925+ vs QNAP TS-464",
+        "fr": "Synology DS925+ vs QNAP TS-464",
+        "es": "Synology DS925+ vs QNAP TS-464",
+        "zh": "群晖 DS925+ 对比威联通 TS-464"
+      },
+      "summaries": {
+        "en": "Taiwanese flagship 4-bay rivals: DS925+ brings V1500B ECC and DSM, while TS-464 brings QuickSync 4K and PCIe expansion.",
+        "de": "Die großen 4-Bay-Rivalen: DS925+ bietet V1500B-ECC und DSM, TS-464 bietet QuickSync 4K und PCIe-Erweiterung.",
+        "ja": "台湾勢4ベイ対決：V1500B ECC・DSMのDS925+と、QuickSync 4K・PCIe拡張のTS-464。",
+        "fr": "Rivaux 4 baies : V1500B ECC et DSM sur DS925+, QuickSync 4K et extension PCIe sur TS-464.",
+        "es": "Rivales de 4 bahías: V1500B ECC y DSM en DS925+, QuickSync 4K y expansión PCIe en TS-464.",
+        "zh": "四盘主力之争：DS925+ 拥有 V1500B ECC 与 DSM，TS-464 保留 4K 核显转码与 PCIe 扩展。"
+      }
+    },
+    {
+      "slug": "synology-ds224-plus-vs-synology-ds225-plus",
+      "nas_a_id": "synology-ds224-plus",
+      "nas_b_id": "synology-ds225-plus",
+      "category": "synology-generation",
+      "highlight_reason": "1GbE + open M.2 absence vs 2.5GbE + DSM 7.3 SATA reversal",
+      "titles": {
+        "en": "Synology DS224+ vs DS225+",
+        "de": "Synology DS224+ vs. DS225+",
+        "ja": "Synology DS224+ vs DS225+",
+        "fr": "Synology DS224+ vs DS225+",
+        "es": "Synology DS224+ vs DS225+",
+        "zh": "群晖 DS224+ 对比 DS225+"
+      },
+      "summaries": {
+        "en": "Entry 2-bay Plus refresh comparing networking speed gains and DSM 7.3 drive-compatibility rules.",
+        "de": "2-Bay-Plus-Generationenvergleich mit Fokus auf Netzwerktempo und DSM-7.3-Laufwerksregeln.",
+        "ja": "2ベイPlus世代比較：ネットワーク速度向上とDSM 7.3のドライブ互換ルールを解説。",
+        "fr": "Comparaison 2 baies Plus centrée sur le débit réseau et les règles disques DSM 7.3.",
+        "es": "Comparativa 2 bahías Plus centrada en velocidad de red y política de discos DSM 7.3.",
+        "zh": "双盘位 Plus 新老对比，重点核验网口升级与 DSM 7.3 硬盘兼容政策。"
+      }
+    },
+    {
+      "slug": "synology-ds423-plus-vs-synology-ds425-plus",
+      "nas_a_id": "synology-ds423-plus",
+      "nas_b_id": "synology-ds425-plus",
+      "category": "synology-generation",
+      "highlight_reason": "2023 open-SATA 4-bay J4125 vs 2025 2.5GbE + DSM 7.3 M.2 HCL lock",
+      "titles": {
+        "en": "Synology DS423+ vs DS425+",
+        "de": "Synology DS423+ vs. DS425+",
+        "ja": "Synology DS423+ vs DS425+",
+        "fr": "Synology DS423+ vs DS425+",
+        "es": "Synology DS423+ vs DS425+",
+        "zh": "群晖 DS423+ 对比 DS425+"
+      },
+      "summaries": {
+        "en": "Checks whether DS425+'s 2.5GbE upgrade justifies navigating DSM 7.3 M.2 HCL restrictions over DS423+.",
+        "de": "Prüft, ob das 2.5GbE-Upgrade des DS425+ die DSM-7.3-M.2-Einschränkungen gegenüber DS423+ aufwiegt.",
+        "ja": "DS425+の2.5GbE強化が、DSM 7.3でのM.2互換制限を上回る価値があるか検証。",
+        "fr": "Évalue si le 2,5GbE du DS425+ compense la restriction M.2 de DSM 7.3 face au DS423+.",
+        "es": "Evalúa si el 2.5GbE del DS425+ compensa la restricción M.2 de DSM 7.3 frente al DS423+.",
+        "zh": "评估 DS425+ 的 2.5GbE 升级是否值得面对 DSM 7.3 下的 M.2 HCL 限制。"
+      }
+    },
+    {
+      "slug": "synology-ds1522-plus-vs-synology-ds1525-plus",
+      "nas_a_id": "synology-ds1522-plus",
+      "nas_b_id": "synology-ds1525-plus",
+      "category": "synology-generation",
+      "highlight_reason": "5-bay R1600 + eSATA DX517 vs quad-core V1500B + dual 2.5GbE + DX525",
+      "titles": {
+        "en": "Synology DS1522+ vs DS1525+",
+        "de": "Synology DS1522+ vs. DS1525+",
+        "ja": "Synology DS1522+ vs DS1525+",
+        "fr": "Synology DS1522+ vs DS1525+",
+        "es": "Synology DS1522+ vs DS1525+",
+        "zh": "群晖 DS1522+ 对比 DS1525+"
+      },
+      "summaries": {
+        "en": "5-bay Synology comparison highlighting V1500B core count jump, dual 2.5GbE, Mini 10GbE, and DX525 expansion transition.",
+        "de": "5-Bay-Vergleich: V1500B-Kernplus, Dual 2.5GbE, Mini-10GbE und Wechsel auf DX525-Erweiterung.",
+        "ja": "5ベイ世代比較：V1500Bクアッドコア化、デュアル2.5GbE、Mini 10GbE、DX525移行点を整理。",
+        "fr": "Comparaison 5 baies : passage au V1500B, double 2,5GbE, Mini 10GbE et transition DX525.",
+        "es": "Comparativa de 5 bahías: salto al V1500B, doble 2.5GbE, Mini 10GbE y transición DX525.",
+        "zh": "五盘位世代对比：核验 V1500B 四核提升、双 2.5GbE、Mini 万兆槽与 DX525 扩展切换。"
+      }
+    },
+    {
+      "slug": "synology-ds1821-plus-vs-synology-ds1825-plus",
+      "nas_a_id": "synology-ds1821-plus",
+      "nas_b_id": "synology-ds1825-plus",
+      "category": "synology-generation",
+      "highlight_reason": "8-bay flagship evolution: 1GbE + DX517 vs dual 2.5GbE + standard PCIe + DX525",
+      "titles": {
+        "en": "Synology DS1821+ vs DS1825+",
+        "de": "Synology DS1821+ vs. DS1825+",
+        "ja": "Synology DS1821+ vs DS1825+",
+        "fr": "Synology DS1821+ vs DS1825+",
+        "es": "Synology DS1821+ vs DS1825+",
+        "zh": "群晖 DS1821+ 对比 DS1825+"
+      },
+      "summaries": {
+        "en": "8-bay workhorse showdown examining native 2.5GbE, PCIe slot retention, ECC 64GB ceiling, and DSM 7.3 drive policies.",
+        "de": "8-Bay-Flaggschiffvergleich zu nativem 2.5GbE, PCIe-Slot, 64-GB-ECC-Limit und DSM-7.3-Politik.",
+        "ja": "8ベイ主力対決：2.5GbE標準化、PCIeスロット維持、非公式64GB ECC上限、DSM 7.3ルールを比較。",
+        "fr": "Duel 8 baies : 2,5GbE natif, maintien du slot PCIe, plafond ECC 64 Go et règles DSM 7.3.",
+        "es": "Duelo de 8 bahías: 2.5GbE nativo, ranura PCIe, techo ECC de 64 GB y política DSM 7.3.",
+        "zh": "八盘位主力对决：解析原生 2.5GbE、半高 PCIe 保留、64GB ECC 社区上限及 DSM 7.3 政策。"
+      }
+    },
+    {
+      "slug": "synology-ds225-plus-vs-ugreen-dxp2800",
+      "nas_a_id": "synology-ds225-plus",
+      "nas_b_id": "ugreen-dxp2800",
+      "category": "two-bay-duel",
+      "highlight_reason": "2-bay DSM maturity vs N100 AV1 QuickSync + open M.2 + TrueNAS option",
+      "titles": {
+        "en": "Synology DS225+ vs UGREEN DXP2800",
+        "de": "Synology DS225+ vs. UGREEN DXP2800",
+        "ja": "Synology DS225+ vs UGREEN DXP2800",
+        "fr": "Synology DS225+ vs UGREEN DXP2800",
+        "es": "Synology DS225+ vs UGREEN DXP2800",
+        "zh": "群晖 DS225+ 对比绿联 DXP2800"
+      },
+      "summaries": {
+        "en": "Compares two compact 2-bay 2.5GbE NAS models on AV1 decoding, M.2 NVMe openness, and mobile photo backup.",
+        "de": "Vergleicht zwei kompakte 2-Bay-2.5GbE-NAS bei AV1-Dekodierung, offenem M.2 und Foto-Backup.",
+        "ja": "コンパクト2ベイ2.5GbE対決：AV1デコード、M.2自由度、写真バックアップ体験を比較。",
+        "fr": "Compare deux NAS compacts 2 baies 2,5GbE sur le décodage AV1, le M.2 ouvert et la sauvegarde photo.",
+        "es": "Compara dos NAS compactos de 2 bahías 2.5GbE en AV1, M.2 abierto y respaldo fotográfico.",
+        "zh": "紧凑双盘位 2.5GbE 对决：聚焦 AV1 硬解、M.2 自由度与移动端照片备份体验。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp2800-vs-qnap-ts-264",
+      "nas_a_id": "ugreen-dxp2800",
+      "nas_b_id": "qnap-ts-264",
+      "category": "two-bay-duel",
+      "highlight_reason": "DDR5 N100 AV1 + TrueNAS bootable vs DDR4 N5095 + mature QTS apps",
+      "titles": {
+        "en": "UGREEN DXP2800 vs QNAP TS-264",
+        "de": "UGREEN DXP2800 vs. QNAP TS-264",
+        "ja": "UGREEN DXP2800 vs QNAP TS-264",
+        "fr": "UGREEN DXP2800 vs QNAP TS-264",
+        "es": "UGREEN DXP2800 vs QNAP TS-264",
+        "zh": "绿联 DXP2800 对比威联通 TS-264"
+      },
+      "summaries": {
+        "en": "2-bay open hardware shootout: newer Alder Lake-N100 and DDR5 vs QNAP's seasoned QTS 5.2 software ecosystem.",
+        "de": "Offenes 2-Bay-Duell: neuer Alder Lake-N100 mit DDR5 gegen QNAPs bewährtes QTS-5.2-Ökosystem.",
+        "ja": "2ベイ開放系対決：N100＋DDR5のDXP2800対成熟QTS 5.2のTS-264。",
+        "fr": "Match ouvert 2 baies : N100 et DDR5 face à l'écosystème logiciel QTS 5.2 de QNAP.",
+        "es": "Duelo abierto de 2 bahías: N100 y DDR5 frente al maduro ecosistema QTS 5.2 de QNAP.",
+        "zh": "开放双盘对决：N100 加 DDR5 新硬件对比威联通成熟 QTS 5.2 软件生态。"
+      }
+    },
+    {
+      "slug": "synology-ds224-plus-vs-qnap-ts-264",
+      "nas_a_id": "synology-ds224-plus",
+      "nas_b_id": "qnap-ts-264",
+      "category": "two-bay-duel",
+      "highlight_reason": "Quiet 1GbE DSM starter vs 2.5GbE + dual M.2 NVMe + HDMI",
+      "titles": {
+        "en": "Synology DS224+ vs QNAP TS-264",
+        "de": "Synology DS224+ vs. QNAP TS-264",
+        "ja": "Synology DS224+ vs QNAP TS-264",
+        "fr": "Synology DS224+ vs QNAP TS-264",
+        "es": "Synology DS224+ vs QNAP TS-264",
+        "zh": "群晖 DS224+ 对比威联通 TS-264"
+      },
+      "summaries": {
+        "en": "Entry 2-bay comparison between DSM ease-of-use and QNAP's faster 2.5GbE networking with dual M.2 slots.",
+        "de": "Einstiegs-2-Bay-Vergleich zwischen DSM-Komfort und QNAPs 2.5GbE-Netzwerk samt doppeltem M.2.",
+        "ja": "エントリー2ベイ定番比較：扱いやすいDSMか、2.5GbE＋M.2×2スロットのTS-264か。",
+        "fr": "Comparatif entrée de gamme 2 baies entre confort DSM et réseau 2,5GbE avec double M.2.",
+        "es": "Comparativa de entrada 2 bahías entre comodidad DSM y red 2.5GbE con doble M.2.",
+        "zh": "入门双盘经典对决：对比易上手的 DSM 与带 2.5GbE 和双 M.2 槽位的 TS-264。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-vs-ugreen-dxp4800-plus",
+      "nas_a_id": "ugreen-dxp4800",
+      "nas_b_id": "ugreen-dxp4800-plus",
+      "category": "same-brand-tier",
+      "highlight_reason": "N100 dual 2.5GbE value vs Pentium 8505 10GbE + 2x RAM ceiling",
+      "titles": {
+        "en": "UGREEN DXP4800 vs DXP4800 Plus",
+        "de": "UGREEN DXP4800 vs. DXP4800 Plus",
+        "ja": "UGREEN DXP4800 vs DXP4800 Plus",
+        "fr": "UGREEN DXP4800 vs DXP4800 Plus",
+        "es": "UGREEN DXP4800 vs DXP4800 Plus",
+        "zh": "绿联 DXP4800 对比 DXP4800 Plus"
+      },
+      "summaries": {
+        "en": "Shows whether upgrading from N100/2.5GbE (DXP4800) to Pentium 8505/10GbE/64GB (Plus) pays off for your LAN and Docker load.",
+        "de": "Zeigt, ob sich der Aufpreis von N100/2.5GbE auf Pentium 8505/10GbE/64 GB für LAN und Docker lohnt.",
+        "ja": "N100・2.5GbEの無印DXP4800から、8505・10GbE・64GB対応のPlusへ投資すべきか判断。",
+        "fr": "Vérifie si le passage du N100/2,5GbE au Pentium 8505/10GbE/64 Go se justifie pour vos usages.",
+        "es": "Analiza si pasar de N100/2.5GbE a Pentium 8505/10GbE/64 GB merece la pena para red y Docker.",
+        "zh": "评估从 N100 双 2.5GbE 的标准版升级到 8505 万兆 64GB 的 Plus 版是否划算。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-plus-vs-ugreen-dxp4800-pro",
+      "nas_a_id": "ugreen-dxp4800-plus",
+      "nas_b_id": "ugreen-dxp4800-pro",
+      "category": "same-brand-tier",
+      "highlight_reason": "Pentium 8505 efficiency vs Pro-tier CPU & thermal headroom",
+      "titles": {
+        "en": "UGREEN DXP4800 Plus vs DXP4800 Pro",
+        "de": "UGREEN DXP4800 Plus vs. DXP4800 Pro",
+        "ja": "UGREEN DXP4800 Plus vs DXP4800 Pro",
+        "fr": "UGREEN DXP4800 Plus vs DXP4800 Pro",
+        "es": "UGREEN DXP4800 Plus vs DXP4800 Pro",
+        "zh": "绿联 DXP4800 Plus 对比 DXP4800 Pro"
+      },
+      "summaries": {
+        "en": "Compares power draw, transcoding headroom, and price-per-bay across UGREEN's upper 4-bay NASync tiers.",
+        "de": "Vergleicht Leistungsaufnahme, Transkodierungsreserven und Preis pro Bay in UGREENs oberer 4-Bay-Klasse.",
+        "ja": "UGREEN上位4ベイモデル間の消費電力、トランスコード余力、ベイ単価を比較。",
+        "fr": "Compare consommation, marge de transcodage et coût par baie dans le haut de gamme 4 baies UGREEN.",
+        "es": "Compara consumo, margen de transcodificación y coste por bahía en la gama alta de 4 bahías UGREEN.",
+        "zh": "对比绿联四盘位高阶版本的功耗、转码余量与单盘位性价比。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp4800-pro-vs-terramaster-f4-424-max",
+      "nas_a_id": "ugreen-dxp4800-pro",
+      "nas_b_id": "terramaster-f4-424-max",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "High-end 4-bay 10GbE showdown for heavy Immich AI, Docker, and TrueNAS",
+      "titles": {
+        "en": "UGREEN DXP4800 Pro vs TerraMaster F4-424 Max",
+        "de": "UGREEN DXP4800 Pro vs. TerraMaster F4-424 Max",
+        "ja": "UGREEN DXP4800 Pro vs TerraMaster F4-424 Max",
+        "fr": "UGREEN DXP4800 Pro vs TerraMaster F4-424 Max",
+        "es": "UGREEN DXP4800 Pro vs TerraMaster F4-424 Max",
+        "zh": "绿联 DXP4800 Pro 对比铁威马 F4-424 Max"
+      },
+      "summaries": {
+        "en": "Flagship 4-bay 10GbE battle targeting homelabbers running Immich OpenVINO, Plex 4K, and ZFS/TrueNAS.",
+        "de": "Flaggschiff-4-Bay-10GbE-Duell für Homelabs mit Immich OpenVINO, Plex 4K und ZFS/TrueNAS.",
+        "ja": "Immich OpenVINO・Plex 4K・TrueNAS向けのフラッグシップ4ベイ10GbE対決。",
+        "fr": "Duel phare 4 baies 10GbE pour homelabs exécutant Immich OpenVINO, Plex 4K et TrueNAS.",
+        "es": "Duelo insignia de 4 bahías 10GbE para homelabs con Immich OpenVINO, Plex 4K y TrueNAS.",
+        "zh": "旗舰四盘位万兆对决，面向 Immich OpenVINO、Plex 4K 与 TrueNAS 玩家。"
+      }
+    },
+    {
+      "slug": "terramaster-f4-424-vs-terramaster-f4-424-pro",
+      "nas_a_id": "terramaster-f4-424",
+      "nas_b_id": "terramaster-f4-424-pro",
+      "category": "same-brand-tier",
+      "highlight_reason": "N95 8GB value vs i3-N305 32GB stock (note single DDR5 slot on both)",
+      "titles": {
+        "en": "TerraMaster F4-424 vs F4-424 Pro",
+        "de": "TerraMaster F4-424 vs. F4-424 Pro",
+        "ja": "TerraMaster F4-424 vs F4-424 Pro",
+        "fr": "TerraMaster F4-424 vs F4-424 Pro",
+        "es": "TerraMaster F4-424 vs F4-424 Pro",
+        "zh": "铁威马 F4-424 对比 F4-424 Pro"
+      },
+      "summaries": {
+        "en": "Compares entry N95 vs 8-core i3-N305 performance while flagging single-slot DDR5 upgrade limits.",
+        "de": "Vergleicht N95-Einstieg mit 8-Kern i3-N305 und verweist auf die Ein-Slot-DDR5-Grenze.",
+        "ja": "N95搭載無印と8コアi3-N305搭載Proを比較し、DDR5単スロットの拡張上限を解説。",
+        "fr": "Compare le N95 au i3-N305 8 cœurs tout en rappelant la limite d'un seul slot DDR5.",
+        "es": "Compara N95 frente a i3-N305 de 8 núcleos señalando el límite de una sola ranura DDR5.",
+        "zh": "对比 N95 与 8 核 i3-N305 性能差距，同时提醒拆机单槽 DDR5 上限。"
+      }
+    },
+    {
+      "slug": "terramaster-f4-424-pro-vs-terramaster-f4-424-max",
+      "nas_a_id": "terramaster-f4-424-pro",
+      "nas_b_id": "terramaster-f4-424-max",
+      "category": "same-brand-tier",
+      "highlight_reason": "1-slot DDR5 + 2.5GbE (Pro) vs 2-slot DDR5 + dual 10GbE + Core i5 (Max)",
+      "titles": {
+        "en": "TerraMaster F4-424 Pro vs F4-424 Max",
+        "de": "TerraMaster F4-424 Pro vs. F4-424 Max",
+        "ja": "TerraMaster F4-424 Pro vs F4-424 Max",
+        "fr": "TerraMaster F4-424 Pro vs F4-424 Max",
+        "es": "TerraMaster F4-424 Pro vs F4-424 Max",
+        "zh": "铁威马 F4-424 Pro 对比 F4-424 Max"
+      },
+      "summaries": {
+        "en": "Shows the exact hardware leap from single-slot i3-N305 2.5GbE to dual-slot Core i5 10GbE.",
+        "de": "Zeigt den genauen Hardwaresprung von Ein-Slot i3-N305 2.5GbE auf Dual-Slot Core i5 10GbE.",
+        "ja": "単スロットi3-N305・2.5GbEから、2スロットCore i5・10GbEへの進化幅を数値で確認。",
+        "fr": "Montre le bond matériel entre i3-N305 1 slot 2,5GbE et Core i5 2 slots 10GbE.",
+        "es": "Muestra el salto desde i3-N305 de 1 ranura 2.5GbE a Core i5 de 2 ranuras 10GbE.",
+        "zh": "清晰呈现从单槽 i3-N305 双 2.5GbE 跃升至双槽酷睿 i5 万兆的硬件差异。"
+      }
+    },
+    {
+      "slug": "terramaster-f4-424-max-vs-ugreen-dxp4800-plus",
+      "nas_a_id": "terramaster-f4-424-max",
+      "nas_b_id": "ugreen-dxp4800-plus",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "Core i5 10GbE workstation power vs Pentium 8505 10GbE lower cost & idle power",
+      "titles": {
+        "en": "TerraMaster F4-424 Max vs UGREEN DXP4800 Plus",
+        "de": "TerraMaster F4-424 Max vs. UGREEN DXP4800 Plus",
+        "ja": "TerraMaster F4-424 Max vs UGREEN DXP4800 Plus",
+        "fr": "TerraMaster F4-424 Max vs UGREEN DXP4800 Plus",
+        "es": "TerraMaster F4-424 Max vs UGREEN DXP4800 Plus",
+        "zh": "铁威马 F4-424 Max 对比绿联 DXP4800 Plus"
+      },
+      "summaries": {
+        "en": "Balances heavier VM/transcode compute on F4-424 Max against lower entry cost and quieter chassis on DXP4800 Plus.",
+        "de": "Wägt höhere VM-Leistung des F4-424 Max gegen geringere Einstiegskosten des DXP4800 Plus ab.",
+        "ja": "VM・変換性能重視のF4-424 Maxと、価格・静音バランスのDXP4800 Plusを比較。",
+        "fr": "Équilibre puissance VM du F4-424 Max face au coût plus bas du DXP4800 Plus.",
+        "es": "Equilibra la potencia VM del F4-424 Max frente al menor coste del DXP4800 Plus.",
+        "zh": "权衡 F4-424 Max 的更强虚拟化算力与 DXP4800 Plus 的入门成本与静音表现。"
+      }
+    },
+    {
+      "slug": "terramaster-f6-424-max-vs-ugreen-dxp6800-pro",
+      "nas_a_id": "terramaster-f6-424-max",
+      "nas_b_id": "ugreen-dxp6800-pro",
+      "category": "six-bay-duel",
+      "highlight_reason": "6-bay 10GbE homelab titans: TOS 6 / TrueNAS / Unraid vs UGOS Pro / Thunderbolt 4",
+      "titles": {
+        "en": "TerraMaster F6-424 Max vs UGREEN DXP6800 Pro",
+        "de": "TerraMaster F6-424 Max vs. UGREEN DXP6800 Pro",
+        "ja": "TerraMaster F6-424 Max vs UGREEN DXP6800 Pro",
+        "fr": "TerraMaster F6-424 Max vs UGREEN DXP6800 Pro",
+        "es": "TerraMaster F6-424 Max vs UGREEN DXP6800 Pro",
+        "zh": "铁威马 F6-424 Max 对比绿联 DXP6800 Pro"
+      },
+      "summaries": {
+        "en": "Compares two open 6-bay dual-10GbE flagships on Thunderbolt 4, PCIe expansion, M.2 wiring, and 3-year power draw.",
+        "de": "Vergleicht zwei offene 6-Bay-Dual-10GbE-Flaggschiffe bei TB4, PCIe, M.2-Lanes und 3-Jahres-Stromkosten.",
+        "ja": "6ベイ・デュアル10GbEフラッグシップ対決：TB4、PCIe拡張、M.2帯域、3年間電気代を徹底比較。",
+        "fr": "Compare deux modèles phares 6 baies double 10GbE sur TB4, PCIe, câblage M.2 et coût électrique.",
+        "es": "Compara dos buques insignia de 6 bahías doble 10GbE en TB4, PCIe, M.2 y consumo a 3 años.",
+        "zh": "开放式六盘位双万兆旗舰对决，对比雷电 4、PCIe 扩展、M.2 通道与 3 年电费。"
+      }
+    },
+    {
+      "slug": "qnap-ts-664-vs-ugreen-dxp6800-pro",
+      "nas_a_id": "qnap-ts-664",
+      "nas_b_id": "ugreen-dxp6800-pro",
+      "category": "six-bay-duel",
+      "highlight_reason": "Lower-wattage 6-bay N5095 + QTS vs i5-1235U dual 10GbE + DDR5",
+      "titles": {
+        "en": "QNAP TS-664 vs UGREEN DXP6800 Pro",
+        "de": "QNAP TS-664 vs. UGREEN DXP6800 Pro",
+        "ja": "QNAP TS-664 vs UGREEN DXP6800 Pro",
+        "fr": "QNAP TS-664 vs UGREEN DXP6800 Pro",
+        "es": "QNAP TS-664 vs UGREEN DXP6800 Pro",
+        "zh": "威联通 TS-664 对比绿联 DXP6800 Pro"
+      },
+      "summaries": {
+        "en": "6-bay matchup comparing QNAP's efficient N5095 platform and mature apps against UGREEN's dual 10GbE i5-1235U powerhouse.",
+        "de": "6-Bay-Vergleich zwischen QNAPs sparsamer N5095-Plattform und UGREENs Dual-10GbE i5-1235U.",
+        "ja": "省電力N5095・成熟QTSのTS-664と、10GbE×2・i5-1235UのDXP6800 Proを比較。",
+        "fr": "Match 6 baies opposant le N5095 économe de QNAP à l'i5-1235U double 10GbE de UGREEN.",
+        "es": "Comparativa de 6 bahías entre el N5095 eficiente de QNAP y el i5-1235U doble 10GbE de UGREEN.",
+        "zh": "六盘位对决：省电稳健的威联通 N5095 平台对比绿联双万兆 i5-1235U 性能怪兽。"
+      }
+    },
+    {
+      "slug": "qnap-ts-473a-vs-synology-ds923-plus",
+      "nas_a_id": "qnap-ts-473a",
+      "nas_b_id": "synology-ds923-plus",
+      "category": "ecc-business",
+      "highlight_reason": "Headless AMD Ryzen ECC duel: ZFS QuTS hero + PCIe slots vs DSM + SHR",
+      "titles": {
+        "en": "QNAP TS-473A vs Synology DS923+",
+        "de": "QNAP TS-473A vs. Synology DS923+",
+        "ja": "QNAP TS-473A vs Synology DS923+",
+        "fr": "QNAP TS-473A vs Synology DS923+",
+        "es": "QNAP TS-473A vs Synology DS923+",
+        "zh": "威联通 TS-473A 对比群晖 DS923+"
+      },
+      "summaries": {
+        "en": "Two ECC-capable headless Ryzen 4-bay boxes: QuTS hero ZFS + dual PCIe + 2.5GbE vs DSM + SHR mixed-drive simplicity.",
+        "de": "Zwei ECC-fähige Ryzen-4-Bay-NAS: QuTS hero ZFS + Dual-PCIe + 2.5GbE gegen DSM + SHR-Komfort.",
+        "ja": "ECC対応Ryzen 4ベイ対決：ZFS・PCIe×2・2.5GbEのTS-473A対DSM・SHRのDS923+。",
+        "fr": "Deux 4 baies Ryzen ECC : QuTS hero ZFS + double PCIe + 2,5GbE contre DSM et SHR.",
+        "es": "Dos 4 bahías Ryzen ECC: QuTS hero ZFS + doble PCIe + 2.5GbE frente a DSM y SHR.",
+        "zh": "两款 ECC 锐龙四盘机：QuTS hero ZFS 加双 PCIe 与 2.5GbE 对比 DSM 与 SHR 混盘便利。"
+      }
+    },
+    {
+      "slug": "qnap-tvs-h474-vs-ugreen-dxp4800-plus",
+      "nas_a_id": "qnap-tvs-h474",
+      "nas_b_id": "ugreen-dxp4800-plus",
+      "category": "ecc-business",
+      "highlight_reason": "ZFS QuTS hero + dual PCIe Gen4 vs compact 10GbE + lower upfront price",
+      "titles": {
+        "en": "QNAP TVS-h474 vs UGREEN DXP4800 Plus",
+        "de": "QNAP TVS-h474 vs. UGREEN DXP4800 Plus",
+        "ja": "QNAP TVS-h474 vs UGREEN DXP4800 Plus",
+        "fr": "QNAP TVS-h474 vs UGREEN DXP4800 Plus",
+        "es": "QNAP TVS-h474 vs UGREEN DXP4800 Plus",
+        "zh": "威联通 TVS-h474 对比绿联 DXP4800 Plus"
+      },
+      "summaries": {
+        "en": "Compares QNAP's workstation ZFS platform (QuTS hero + PCIe slots) against UGREEN's turnkey 10GbE aluminum chassis.",
+        "de": "Vergleicht QNAPs ZFS-Plattform (QuTS hero + PCIe) mit UGREENs kompaktem 10GbE-Aluminiumgehäuse.",
+        "ja": "QuTS hero ZFS・PCIe拡張重視のTVS-h474と、10GbE標準・省スペースのDXP4800 Plusを比較。",
+        "fr": "Compare la plateforme ZFS QuTS hero avec slots PCIe au châssis aluminium 10GbE clé en main de UGREEN.",
+        "es": "Compara la plataforma ZFS QuTS hero con ranuras PCIe frente al chasis 10GbE compacto de UGREEN.",
+        "zh": "对比威联通 QuTS hero ZFS 与双 PCIe 工作站平台，以及绿联开箱即用的万兆铝机身。"
+      }
+    },
+    {
+      "slug": "qnap-tvs-h674-vs-ugreen-dxp6800-pro",
+      "nas_a_id": "qnap-tvs-h674",
+      "nas_b_id": "ugreen-dxp6800-pro",
+      "category": "six-bay-duel",
+      "highlight_reason": "PCIe 3.0 x4 symmetric M.2 + QuTS hero vs dual 10GbE + Thunderbolt 4",
+      "titles": {
+        "en": "QNAP TVS-h674 vs UGREEN DXP6800 Pro",
+        "de": "QNAP TVS-h674 vs. UGREEN DXP6800 Pro",
+        "ja": "QNAP TVS-h674 vs UGREEN DXP6800 Pro",
+        "fr": "QNAP TVS-h674 vs UGREEN DXP6800 Pro",
+        "es": "QNAP TVS-h674 vs UGREEN DXP6800 Pro",
+        "zh": "威联通 TVS-h674 对比绿联 DXP6800 Pro"
+      },
+      "summaries": {
+        "en": "Prosumer 6-bay shootout focusing on symmetric M.2 Gen3 x4 lanes, ZFS support, dual 10GbE, and idle wattage.",
+        "de": "Prosumer-6-Bay-Duell zu symmetrischen M.2-Gen3-x4-Lanes, ZFS, Dual 10GbE und Leerlaufstrom.",
+        "ja": "対称M.2 Gen3 x4とZFSのTVS-h674対10GbE×2・TB4のDXP6800 Proを比較。",
+        "fr": "Duel prosumer 6 baies axé sur les lignes M.2 Gen3 x4 symétriques, ZFS et double 10GbE.",
+        "es": "Duelo prosumer de 6 bahías centrado en M.2 Gen3 x4 simétrico, ZFS y doble 10GbE.",
+        "zh": "高阶六盘对决，聚焦对称 M.2 Gen3 x4 通道、ZFS、双万兆与待机功耗。"
+      }
+    },
+    {
+      "slug": "asustor-as5404t-vs-qnap-ts-464",
+      "nas_a_id": "asustor-nimbustor-4-gen2-as5404t",
+      "nas_b_id": "qnap-ts-464",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "4x M.2 NVMe slots (PCIe 3.0 x1) + N5105 vs PCIe Gen3 x2 expansion + N5095",
+      "titles": {
+        "en": "ASUSTOR AS5404T vs QNAP TS-464",
+        "de": "ASUSTOR AS5404T vs. QNAP TS-464",
+        "ja": "ASUSTOR AS5404T vs QNAP TS-464",
+        "fr": "ASUSTOR AS5404T vs QNAP TS-464",
+        "es": "ASUSTOR AS5404T vs QNAP TS-464",
+        "zh": "华芸 AS5404T 对比威联通 TS-464"
+      },
+      "summaries": {
+        "en": "Open 4-bay Jasper Lake rivals: AS5404T packs four M.2 slots (x1 each), TS-464 offers a PCIe slot for 10GbE.",
+        "de": "Offene Jasper-Lake-4-Bay-Rivalen: AS5404T mit 4× M.2 (je x1), TS-464 mit PCIe-Slot für 10GbE.",
+        "ja": "4×M.2（各x1）のAS5404Tと、10GbE増設PCIeスロット対応のTS-464を比較。",
+        "fr": "Rivaux 4 baies Jasper Lake : 4 slots M.2 (x1) sur AS5404T, slot PCIe 10GbE sur TS-464.",
+        "es": "Rivales 4 bahías Jasper Lake: 4 ranuras M.2 (x1) en AS5404T, ranura PCIe 10GbE en TS-464.",
+        "zh": "四盘位开放阵营对比：AS5404T 配备 4 个 M.2 槽位（各 x1），TS-464 提供 PCIe 万兆扩展槽。"
+      }
+    },
+    {
+      "slug": "asustor-as5404t-vs-synology-ds423-plus",
+      "nas_a_id": "asustor-nimbustor-4-gen2-as5404t",
+      "nas_b_id": "synology-ds423-plus",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "Dual 2.5GbE + 4x open M.2 vs 1GbE + DSM simplicity",
+      "titles": {
+        "en": "ASUSTOR AS5404T vs Synology DS423+",
+        "de": "ASUSTOR AS5404T vs. Synology DS423+",
+        "ja": "ASUSTOR AS5404T vs Synology DS423+",
+        "fr": "ASUSTOR AS5404T vs Synology DS423+",
+        "es": "ASUSTOR AS5404T vs Synology DS423+",
+        "zh": "华芸 AS5404T 对比群晖 DS423+"
+      },
+      "summaries": {
+        "en": "Contrasts ASUSTOR's fast 2.5GbE and four open M.2 slots against Synology's refined DSM software experience.",
+        "de": "Stellt ASUSTORs 2.5GbE und vier offene M.2-Slots Synologys bewährtem DSM gegenüber.",
+        "ja": "2.5GbE・4×M.2開放のAS5404Tと、洗練されたDSM体験のDS423+を比較。",
+        "fr": "Oppose le 2,5GbE et les 4 M.2 ouverts d'ASUSTOR à l'expérience logicielle DSM de Synology.",
+        "es": "Contrasta el 2.5GbE y los 4 M.2 abiertos de ASUSTOR frente a la experiencia DSM de Synology.",
+        "zh": "对比华芸双 2.5GbE 加四路开放 M.2 槽位，与群晖成熟的 DSM 系统体验。"
+      }
+    },
+    {
+      "slug": "asustor-as6704t-vs-ugreen-dxp4800-plus",
+      "nas_a_id": "asustor-lockerstor-4-gen2-as6704t",
+      "nas_b_id": "ugreen-dxp4800-plus",
+      "category": "flagship-cross-brand",
+      "highlight_reason": "4x M.2 + PCIe option on N5105 vs native 10GbE + Pentium 8505 AV1",
+      "titles": {
+        "en": "ASUSTOR AS6704T vs UGREEN DXP4800 Plus",
+        "de": "ASUSTOR AS6704T vs. UGREEN DXP4800 Plus",
+        "ja": "ASUSTOR AS6704T vs UGREEN DXP4800 Plus",
+        "fr": "ASUSTOR AS6704T vs UGREEN DXP4800 Plus",
+        "es": "ASUSTOR AS6704T vs UGREEN DXP4800 Plus",
+        "zh": "华芸 AS6704T 对比绿联 DXP4800 Plus"
+      },
+      "summaries": {
+        "en": "Compares Lockerstor 4 Gen2's quad-M.2 caching/pool versatility against DXP4800 Plus's native 10GbE and AV1 decoding.",
+        "de": "Vergleicht die vier M.2-Slots des Lockerstor 4 Gen2 mit nativem 10GbE und AV1 beim DXP4800 Plus.",
+        "ja": "4×M.2運用の柔軟性を持つAS6704Tと、10GbE標準・AV1対応のDXP4800 Plusを比較。",
+        "fr": "Compare la polyvalence quad-M.2 du Lockerstor 4 Gen2 au 10GbE natif et AV1 du DXP4800 Plus.",
+        "es": "Compara la versatilidad quad-M.2 del Lockerstor 4 Gen2 frente al 10GbE nativo y AV1 del DXP4800 Plus.",
+        "zh": "对比 Lockerstor 4 Gen2 的四槽 M.2 灵活性与 DXP4800 Plus 的原生万兆及 AV1 解码。"
+      }
+    },
+    {
+      "slug": "aoostar-wtr-pro-n100-vs-ugreen-dxp4800-plus",
+      "nas_a_id": "aoostar-wtr-pro-n100",
+      "nas_b_id": "ugreen-dxp4800-plus",
+      "category": "diy-barebone",
+      "highlight_reason": "Budget barebone N100 for TrueNAS/Unraid vs turnkey aluminum 10GbE NAS",
+      "titles": {
+        "en": "Aoostar WTR Pro N100 vs UGREEN DXP4800 Plus",
+        "de": "Aoostar WTR Pro N100 vs. UGREEN DXP4800 Plus",
+        "ja": "Aoostar WTR Pro N100 vs UGREEN DXP4800 Plus",
+        "fr": "Aoostar WTR Pro N100 vs UGREEN DXP4800 Plus",
+        "es": "Aoostar WTR Pro N100 vs UGREEN DXP4800 Plus",
+        "zh": "Aoostar WTR Pro N100 对比绿联 DXP4800 Plus"
+      },
+      "summaries": {
+        "en": "Popular homelab value pick: barebone N100 (bring your own OS/RAM) vs turnkey Pentium 8505 chassis with 10GbE.",
+        "de": "Homelab-Budget-Duell: Barebone-N100 (eigenes OS/RAM) gegen fertiges 10GbE-Gehäuse mit Pentium 8505.",
+        "ja": "自作系コスパ対決：OS・メモリ別売のベアボーンN100対10GbE標準搭載の完成機DXP4800 Plus。",
+        "fr": "Duello valeur homelab : barebone N100 (OS/RAM à ajouter) face au boîtier 10GbE prêt à l'emploi.",
+        "es": "Duelo de valor homelab: barebone N100 (OS/RAM aparte) frente al chasis 10GbE listo para usar.",
+        "zh": "Homelab 高性价比对决：准系统 N100（自备系统与内存）对比带万兆开箱即用的 DXP4800 Plus。"
+      }
+    },
+    {
+      "slug": "terramaster-f8-ssd-plus-vs-ugreen-dxp4800-plus",
+      "nas_a_id": "terramaster-f8-ssd-plus",
+      "nas_b_id": "ugreen-dxp4800-plus",
+      "category": "all-flash-vs-hdd",
+      "highlight_reason": "Silent 8-bay all-NVMe 10GbE footprint vs high-TB/dollar 4-bay 3.5-inch HDDs",
+      "titles": {
+        "en": "TerraMaster F8 SSD Plus vs UGREEN DXP4800 Plus",
+        "de": "TerraMaster F8 SSD Plus vs. UGREEN DXP4800 Plus",
+        "ja": "TerraMaster F8 SSD Plus vs UGREEN DXP4800 Plus",
+        "fr": "TerraMaster F8 SSD Plus vs UGREEN DXP4800 Plus",
+        "es": "TerraMaster F8 SSD Plus vs UGREEN DXP4800 Plus",
+        "zh": "铁威马 F8 SSD Plus 对比绿联 DXP4800 Plus"
+      },
+      "summaries": {
+        "en": "All-flash silence and compact size vs 3.5-inch HDD capacity economics over a 3-year TCO window.",
+        "de": "Flüsterleises All-Flash im Kompaktformat gegen die Kapazitätskosten von 3,5-Zoll-HDDs über 3 Jahre.",
+        "ja": "静音・省スペースなオールフラッシュ機と、大容量単価に優れる3.5インチHDD機の3年間TCO比較。",
+        "fr": "Silence tout-flash compact face à l'économie de capacité des disques 3,5 pouces sur 3 ans.",
+        "es": "Silencio todo-flash compacto frente a la economía de capacidad HDD de 3,5 pulgadas a 3 años.",
+        "zh": "全闪存静音紧凑方案对比 3.5 寸机械盘大容量方案的 3 年 TCO 成本。"
+      }
+    },
+    {
+      "slug": "ugreen-dxp8800-plus-vs-synology-ds1825-plus",
+      "nas_a_id": "ugreen-dxp8800-plus",
+      "nas_b_id": "synology-ds1825-plus",
+      "category": "eight-bay-duel",
+      "highlight_reason": "8-bay dual 10GbE + Thunderbolt 4 + QuickSync vs ECC + DSM 7.3 ecosystem",
+      "titles": {
+        "en": "UGREEN DXP8800 Plus vs Synology DS1825+",
+        "de": "UGREEN DXP8800 Plus vs. Synology DS1825+",
+        "ja": "UGREEN DXP8800 Plus vs Synology DS1825+",
+        "fr": "UGREEN DXP8800 Plus vs Synology DS1825+",
+        "es": "UGREEN DXP8800 Plus vs Synology DS1825+",
+        "zh": "绿联 DXP8800 Plus 对比群晖 DS1825+"
+      },
+      "summaries": {
+        "en": "8-bay flagship battle: UGREEN brings dual 10GbE, TB4, and open NVMe; Synology counters with ECC, DSM, and DX525 expansion.",
+        "de": "8-Bay-Spitzenduell: UGREEN bietet Dual 10GbE, TB4 und offenes NVMe; Synology kontert mit ECC, DSM und DX525.",
+        "ja": "8ベイ最上位対決：10GbE×2・TB4・開放NVMeのUGREEN対ECC・DSM・DX525拡張のSynology。",
+        "fr": "Bataille 8 baies : double 10GbE, TB4 et NVMe ouvert chez UGREEN ; ECC, DSM et DX525 chez Synology.",
+        "es": "Batalla de 8 bahías: doble 10GbE, TB4 y NVMe abierto en UGREEN; ECC, DSM y DX525 en Synology.",
+        "zh": "八盘位旗舰大战：绿联主打双万兆、雷电 4 与开放 NVMe，群晖以 ECC、DSM 与 DX525 扩展应对。"
+      }
+    }
+  ]
+}

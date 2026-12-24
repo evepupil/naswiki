@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "slug": "nas-3-year-tco-electricity-ups-guide",
+  "category": "power",
+  "updated_at": "2026-12-24",
+  "reading_time_min": 5,
+  "related_tools": ["/tco-calculator/"],
+  "related_nas_ids": [
+    "synology-ds925-plus",
+    "ugreen-dxp4800-plus",
+    "ugreen-dxp6800-pro",
+    "terramaster-f4-424-pro",
+    "qnap-ts-464"
+  ],
+  "titles": {
+    "en": "3-Year NAS TCO: Electricity Rates, Time-of-Use & UPS Sizing",
+    "de": "3-Jahres-NAS-TCO: Strompreise, Tarife & USV-Dimensionierung",
+    "ja": "NASの3年間TCO完全ガイド：電気代・時間帯別料金・UPS選定",
+    "fr": "TCO NAS sur 3 ans : électricité, heures creuses et onduleur",
+    "es": "TCO de NAS a 3 años: electricidad, tarifas y tamaño del SAI",
+    "zh": "家用 NAS 三年真实拥有成本（TCO）：电价、峰谷与 UPS 选购"
+  },
+  "summaries": {
+    "en": "Breaks down why chassis MSRP tells less than half the story across US ($0.17), DE (€0.38), EU (€0.26), UK (£0.28), and JP (¥35) rates.",
+    "de": "Zeigt, warum der Kaufpreis des Gehäuses nur die halbe Rechnung ist – inklusive Deutschland-Szenario mit 0,38 €/kWh.",
+    "ja": "本体価格だけでは見えない3年間コスト（HDD・メモリ・UPS・電気代）を日米欧の電気料金で試算。",
+    "fr": "Montre pourquoi le prix du châssis ne représente qu'une fraction du coût total sur 3 ans avec l'électricité européenne.",
+    "es": "Muestra por qué el precio del chasis es solo una parte del coste real a 3 años incluyendo discos, SAI y electricidad.",
+    "zh": "拆解整机裸机价之外的隐性大头：CMR 硬盘、扩容内存、UPS 与 3 年 26,280 小时电费。"
+  },
+  "sections": [
+    {
+      "id": "six-stack-tco",
+      "heading": {
+        "en": "The 6 Components of True 3-Year NAS Cost",
+        "de": "Die 6 Bausteine der echten 3-Jahres-Kosten",
+        "ja": "3年間TCOを構成する6つの要素",
+        "fr": "Les 6 composantes du coût réel sur 3 ans",
+        "es": "Los 6 componentes del coste real a 3 años",
+        "zh": "真实三年 TCO 的六大组成部分"
+      },
+      "body": {
+        "en": "A home NAS runs 26,280 hours over 3 years. Evaluating Chassis + CMR HDDs + RAM + NVMe + UPS + 3-Year Electricity reveals surprises: a $100 cheaper chassis or air-filled 7200 RPM drive pulling 15W extra adds ~394 kWh, which equals €150 in Germany (€0.38/kWh) or ¥13,800 in Japan (¥35/kWh).",
+        "de": "Ein Heim-NAS läuft in 3 Jahren 26.280 Stunden. 15 W Mehrverbrauch entsprechen 394 kWh – in Deutschland (0,38 €/kWh) rund 150 € Aufpreis allein beim Strom.",
+        "ja": "3年間で26,280時間稼働するため、15Wの差は約394 kWhとなる。日本（35円/kWh）で約13,800円、ドイツ（0.38ユーロ）で約150ユーロの差になる。",
+        "fr": "En 3 ans (26 280 h), 15 W supplémentaires représentent 394 kWh, soit ~150 € en Allemagne (0,38 €/kWh) ou ~102 € en moyenne européenne.",
+        "es": "En 3 años (26.280 h), 15 W extra suponen 394 kWh (~150 € en Alemania a 0,38 €/kWh).",
+        "zh": "家用 NAS 三年累计运行 26,280 小时。仅多出 15W 待机功耗就相当于 394 kWh，在德国（€0.38/kWh）约多花 €150，在日本（¥35/kWh）约多花 ¥13,800。"
+      },
+      "key_facts": [
+        "US default: $0.17/kWh | DE: €0.38/kWh | EU: €0.26/kWh | UK: £0.28/kWh | JP: ¥35/kWh",
+        "Metric that matters most: 3-Year Cost per Usable TiB"
+      ]
+    },
+    {
+      "id": "ups-sizing",
+      "heading": {
+        "en": "Sizing a UPS for Spin-Up Surge & 15-Minute Safe Shutdown",
+        "de": "USV richtig dimensionieren: Anlaufstrom & 15 Min. Laufzeit",
+        "ja": "UPS選定：HDD起動サージと15分安全シャットダウン",
+        "fr": "Dimensionner son onduleur : pic de démarrage et arrêt sûr",
+        "es": "Dimensionar el SAI: pico de arranque y 15 min de apagado",
+        "zh": "UPS 容量怎么算：留足启动浪涌与 15 分钟关机缓冲"
+      },
+      "body": {
+        "en": "Always size against peak load (chassis max + ~12W spin-up per HDD + router/switch), keeping load under 80% of rated watts. Verify USB HID / NUT support and pick pure sine wave units for Active-PFC power supplies—such as CyberPower CP850/CP900EPFCLCD (US/EU) or Omron BY50S / APC BR550S-JP (Japan 100V).",
+        "de": "Dimensioniere nach Spitzenlast (Gehäuse + ~12 W/HDD Anlaufstrom + Router) und bleibe unter 80 % Auslastung. Achte auf USB-HID/NUT und reine Sinuswelle für Aktiv-PFC-Netzteile.",
+        "ja": "最大負荷＋HDD起動サージ（約12W/本）＋ルーターで80%以下に抑えたい。日本100V環境ではOmron BY50SやAPC BR550S-JP等の正弦波＋USB HID機が定番。",
+        "fr": "Dimensionnez selon le pic (châssis + ~12 W/HDD + routeur) sous 80 % de charge, avec USB HID/NUT et onde sinusoïdale pure pour les alimentations PFC actif.",
+        "es": "Dimensiona para el pico (chasis + ~12 W/HDD + router) bajo el 80 % de carga, con USB HID/NUT y onda sinusoidal pura para fuentes PFC activo.",
+        "zh": "按满载加每盘约 12W 启动浪涌及路由器功耗计算，负载控制在额定功率 80% 以内，并确认支持 USB HID / NUT 自动关机。欧洲推荐 Eaton Ellipse ECO / CP900EPFCLCD，日本 100V 推荐 Omron BY50S / APC BR550S-JP。"
+      },
+      "key_facts": ["UPS Load >80%: Caution | >100%: Danger", "Target ≥15 minutes shutdown runtime at running wattage"]
+    }
+  ]
+}

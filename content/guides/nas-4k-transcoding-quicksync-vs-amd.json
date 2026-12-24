@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "nas-4k-transcoding-quicksync-vs-amd",
+  "category": "transcoding",
+  "updated_at": "2026-12-24",
+  "reading_time_min": 5,
+  "related_tools": ["/screener/", "/migration/"],
+  "related_nas_ids": [
+    "synology-ds920-plus",
+    "synology-ds423-plus",
+    "synology-ds925-plus",
+    "ugreen-dxp4800-plus",
+    "terramaster-f4-424-pro",
+    "qnap-ts-464"
+  ],
+  "titles": {
+    "en": "4K HDR NAS Transcoding: Intel QuickSync vs Headless AMD Ryzen",
+    "de": "4K-HDR-Transkodierung: Intel QuickSync vs. AMD Ryzen ohne iGPU",
+    "ja": "4K HDRトランスコード比較：Intel QuickSync vs GPU非搭載AMD Ryzen",
+    "fr": "Transcodage 4K HDR : Intel QuickSync vs AMD Ryzen sans iGPU",
+    "es": "Transcodificación 4K HDR: Intel QuickSync vs AMD Ryzen sin iGPU",
+    "zh": "NAS 4K HDR 转码避坑：Intel QuickSync 对比无核显 AMD Ryzen"
+  },
+  "summaries": {
+    "en": "Explains why moving from J4125 to AMD Ryzen V1500B/R1600 breaks real-time 4K Plex/Jellyfin transcoding, and compares N100, i3-N305, 8505, and i5-1235U.",
+    "de": "Erklärt den Verlust der 4K-Transkodierung beim Wechsel von J4125 auf Ryzen V1500B/R1600 und ordnet N100 bis i5-1235U ein.",
+    "ja": "J4125からV1500B/R1600への移行で4K変換ができなくなる理由と、N100/i3-N305/8505/i5-1235Uの実力を解説。",
+    "fr": "Explique pourquoi passer du J4125 aux Ryzen V1500B/R1600 casse le transcodage 4K et situe les puces Intel récentes.",
+    "es": "Explica por qué pasar de J4125 a Ryzen V1500B/R1600 pierde transcodificación 4K y compara N100, i3-N305, 8505 e i5-1235U.",
+    "zh": "讲清从 J4125 换到无核显 AMD V1500B/R1600 为何出现转码倒退，并横向对比 N100 / i3-N305 / 8505 / i5-1235U。"
+  },
+  "sections": [
+    {
+      "id": "why-amd-fails",
+      "heading": {
+        "en": "Why Headless Embedded Ryzen Fails Real-Time 4K HDR",
+        "de": "Warum eingebettete Ryzen ohne iGPU bei 4K HDR scheitern",
+        "ja": "GPU非搭載Ryzenが4K HDR変換に向かない理由",
+        "fr": "Pourquoi les Ryzen embarqués sans iGPU échouent en 4K HDR",
+        "es": "Por qué los Ryzen integrados sin iGPU fallan en 4K HDR",
+        "zh": "无核显嵌入式 AMD 平台为何扛不住实时 4K HDR"
+      },
+      "body": {
+        "en": "Synology DS923+ (Ryzen R1600) and DS925+ (Ryzen V1500B) include ECC memory support at the cost of omitting an integrated GPU. When clients support Direct Play, they stream 4K cleanly; the moment a remote phone or browser triggers 4K HDR-to-1080p transcoding, software CPU encoding saturates all cores and buffers continuously.",
+        "de": "DS923+ (R1600) und DS925+ (V1500B) bieten ECC-RAM, verzichten aber auf eine iGPU. Direct Play läuft problemlos, doch sobald ein Mobilgerät 4K-HDR-Transkodierung anfordert, überlastet reines CPU-Encoding sofort.",
+        "ja": "DS923+（R1600）やDS925+（V1500B）はECC対応と引き換えに内蔵GPUを持たない。Direct Playは快適だが、外出先の端末が4K HDR変換を要求するとCPUソフト変換が追いつかない。",
+        "fr": "Les DS923+ et DS925+ gagnent l'ECC mais perdent l'iGPU. Le Direct Play fonctionne sans souci, mais dès qu'un client mobile exige un transcodage 4K HDR, l'encodage CPU sature.",
+        "es": "DS923+ y DS925+ añaden ECC pero carecen de iGPU. En Direct Play van bien, pero ante transcodificación 4K HDR remota la CPU se satura.",
+        "zh": "群晖 DS923+（R1600）与 DS925+（V1500B）支持 ECC 内存却移除了核显。局域网直通播放毫无压力，一旦手机端或外网浏览器触发 4K HDR 转码，纯 CPU 软解立刻满载卡顿。"
+      },
+      "key_facts": [
+        "AMD Ryzen R1600 / V1500B: has_igpu = false, est_4k_streams = 0",
+        "Direct Play needs minimal CPU regardless of iGPU presence"
+      ]
+    },
+    {
+      "id": "quicksync-tiers",
+      "heading": {
+        "en": "Intel QuickSync Capability Tiers (2020–2026)",
+        "de": "Intel-QuickSync-Leistungsklassen",
+        "ja": "Intel QuickSync世代別能力目安",
+        "fr": "Niveaux de performance Intel QuickSync",
+        "es": "Niveles de capacidad Intel QuickSync",
+        "zh": "主流 Intel QuickSync 核显梯队"
+      },
+      "body": {
+        "en": "Celeron J4125 (DS920+/DS423+) handles 1–2 4K HEVC streams without AV1 decode. Jasper Lake N5095/N5105 (TS-464/AS5404T) adds HDR tone-mapping headroom for 2–3 streams. Alder Lake-N (N100/i3-N305) introduces AV1 10-bit hardware decode (4–5 streams), while Pentium Gold 8505 (DXP4800 Plus) and Core i5-1235U (DXP6800 Pro) sustain 8–10 streams plus fast Immich OpenVINO photo AI.",
+        "de": "J4125 schafft 1–2 4K-HEVC-Streams ohne AV1. N5095/N5105 liegen bei 2–3 Streams. N100/i3-N305 bringen AV1-Hardware-Dekodierung (4–5 Streams), Pentium 8505 und i5-1235U bewältigen 8–10 Streams inklusive schnellem Immich OpenVINO.",
+        "ja": "J4125は1〜2本（AV1非対応）、N5095/N5105は2〜3本、N100/i3-N305はAV1対応で4〜5本、8505・i5-1235Uは8〜10本に加えImmich OpenVINO高速化も快適。",
+        "fr": "J4125 gère 1–2 flux HEVC (sans AV1), N5095/N5105 montent à 2–3 flux, N100/i3-N305 ajoutent l'AV1 (4–5 flux), et 8505/i5-1235U tiennent 8–10 flux avec Immich OpenVINO.",
+        "es": "J4125 mueve 1–2 flujos HEVC (sin AV1), N5095/N5105 llegan a 2–3, N100/i3-N305 suman AV1 (4–5), y 8505/i5-1235U sostienen 8–10 más Immich OpenVINO.",
+        "zh": "J4125 约 1～2 路 4K HEVC（无 AV1）；N5095/N5105 约 2～3 路；N100 / i3-N305 加入 AV1 10-bit 硬解（4～5 路）；奔腾 8505 与 i5-1235U 可达 8～10 路并大幅加速 Immich OpenVINO。"
+      },
+      "key_facts": [
+        "Jellyfin: Free Intel QuickSync hardware transcoding",
+        "Plex: Requires paid Plex Pass for hardware acceleration",
+        "DSM 7.2.2 removed Video Station; rely on Plex or Jellyfin"
+      ]
+    }
+  ]
+}

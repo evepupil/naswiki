@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "batch_id": "tier2-brands-v1",
+  "source_track": "tier2_html",
+  "brands": [
+    {
+      "id": "zspace",
+      "name": "ZSpace (极空间)",
+      "country_code": "CN",
+      "default_os": "ZOS",
+      "scrape_tier": "tier3_curated",
+      "official_url": "https://www.zspace.cn",
+      "compat_api_url": null,
+      "affiliate_program": "retailer_only",
+      "notes": "Consumer-friendly home NAS lineup popular in China with polished photo, video, and remote access apps.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "wd",
+      "name": "Western Digital (My Cloud)",
+      "country_code": "US",
+      "default_os": "My Cloud OS 5",
+      "scrape_tier": "tier3_curated",
+      "official_url": "https://www.westerndigital.com/products/cloud-storage",
+      "compat_api_url": null,
+      "affiliate_program": "retailer_only",
+      "notes": "Classic consumer and prosumer My Cloud enclosures kept as reference baselines; note limited app ecosystems and legacy hardware.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "minisforum",
+      "name": "Minisforum",
+      "country_code": "CN",
+      "default_os": "MinisCloud OS / Open",
+      "scrape_tier": "tier2_html",
+      "official_url": "https://www.minisforum.com",
+      "compat_api_url": null,
+      "affiliate_program": "retailer_only",
+      "notes": "High-performance hybrid AI NAS series (N5 lineup only; desktop mini PCs excluded from this catalog).",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "beelink",
+      "name": "Beelink",
+      "country_code": "CN",
+      "default_os": "Open / Multi-OS",
+      "scrape_tier": "tier2_html",
+      "official_url": "https://www.bee-link.com",
+      "compat_api_url": null,
+      "affiliate_program": "beelink_webgains",
+      "notes": "Dedicated ME-series NAS hardware only (all-flash ME Mini and hybrid ME Pro); standard mini PCs excluded.",
+      "verified_date": "2026-12-24"
+    },
+    {
+      "id": "lincplus",
+      "name": "LincPlus",
+      "country_code": "CN",
+      "default_os": "Unraid OS (licensed)",
+      "scrape_tier": "tier2_html",
+      "official_url": "https://www.lincplus.com.cn",
+      "compat_api_url": null,
+      "affiliate_program": "retailer_only",
+      "notes": "Compact all-flash LincStation N1/N2 NAS appliances bundled with Unraid OS support.",
+      "verified_date": "2026-12-24"
+    }
+  ]
+}

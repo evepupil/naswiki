@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "nas-unofficial-ram-upgrade-guide",
+  "category": "hardware",
+  "updated_at": "2026-12-24",
+  "reading_time_min": 5,
+  "related_tools": ["/screener/", "/tco-calculator/", "/migration/"],
+  "related_nas_ids": [
+    "synology-ds423-plus",
+    "synology-ds923-plus",
+    "synology-ds925-plus",
+    "terramaster-f4-424-pro",
+    "ugreen-dxp4800-plus",
+    "qnap-ts-464"
+  ],
+  "titles": {
+    "en": "Official vs Unofficial NAS RAM Limits & Single-Slot Teardown Traps",
+    "de": "Offizielle vs. inoffizielle RAM-Limits & Ein-Slot-Fallen",
+    "ja": "NASの公式vs非公式メモリ上限と単スロットの落とし穴",
+    "fr": "Limites RAM officielles vs communautaires et pièges simple slot",
+    "es": "Límites de RAM oficiales vs no oficiales y trampas de ranura única",
+    "zh": "NAS 官方与非官方内存上限指南：警惕拆机单槽陷阱"
+  },
+  "summaries": {
+    "en": "Shows real teardown slot counts and community-verified maximums so you avoid buying unusable kits or overpaying for OEM sticks.",
+    "de": "Zeigt echte Slot-Zahlen und stabil getestete Maxima, damit du Fehlkäufe und überteuerte OEM-Module vermeidest.",
+    "ja": "分解検証された物理スロット数とコミュニティ上限を紹介し、買い間違いや純正高額メモリの出費を防ぐ。",
+    "fr": "Présente le nombre réel de slots et les maximums validés par la communauté pour éviter les kits incompatibles.",
+    "es": "Muestra ranuras físicas reales y topes verificados para evitar kits incompatibles o sobrecostes OEM.",
+    "zh": "汇总拆机核实的物理插槽数与社区稳定上限，避免买错套装或多花数倍原厂内存溢价。"
+  },
+  "sections": [
+    {
+      "id": "why-limits-differ",
+      "heading": {
+        "en": "Why Vendor Specs Trail Real Hardware Capabilities",
+        "de": "Warum Herstellerangaben oft hinter der Realität zurückbleiben",
+        "ja": "メーカー公称値が実際の上限より低い理由",
+        "fr": "Pourquoi les fiches constructeurs sous-estiment la capacité RAM",
+        "es": "Por qué las fichas oficiales subestiman la RAM soportada",
+        "zh": "为何厂商官标上限往往低于实际可用容量"
+      },
+      "body": {
+        "en": "NAS vendors certify RAM limits using only modules they sell or validate at launch. Synology DS423+ lists 6GB officially (2GB soldered + 4GB) yet reliably runs 18GB (+16GB Crucial CT16G4SFRA266). DS923+ and DS925+ list 32GB officially while running 64GB ECC (2x32GB Kingston/Timetec) with only a dismissible DSM notice.",
+        "de": "Hersteller testen nur ihre eigenen Start-Module. Das DS423+ nennt 6 GB, läuft aber stabil mit 18 GB; DS923+/DS925+ schaffen inoffiziell 64 GB ECC statt 32 GB (mit ausblendbarem Hinweis).",
+        "ja": "メーカーは自社認証品のみで上限を記載するため保守的になりやすい。DS423+は6GB→18GB、DS923+/DS925+は32GB→64GB ECCが定番構成として定着している。",
+        "fr": "Les fabricants ne certifient que leurs propres barrettes. Le DS423+ atteint 18 Go au lieu de 6 Go, et les DS923+/DS925+ tournent à 64 Go ECC au lieu de 32 Go.",
+        "es": "Los fabricantes solo certifican sus propios módulos. El DS423+ llega a 18 GB frente a 6 GB oficiales, y DS923+/DS925+ alcanzan 64 GB ECC.",
+        "zh": "厂商通常仅以发售时自营测试的内存条标注上限。例如 DS423+ 官标 6GB 实测可加 16GB 到 18GB；DS923+/DS925+ 官标 32GB，实测 2×32GB ECC（64GB）仅弹出可关闭的非原厂提示。"
+      },
+      "key_facts": [
+        "DS423+: Official 6GB vs Community 18GB (1 slot + 2GB soldered)",
+        "DS923+ / DS925+: Official 32GB ECC vs Community 64GB ECC (2 slots)",
+        "OEM vs Third-party: Synology D4ES02-32G ~$599 vs Kingston/Timetec 32GB ECC ~$115–$119"
+      ]
+    },
+    {
+      "id": "single-slot-trap",
+      "heading": {
+        "en": "Watch Out for Single-Slot Teardown Realities",
+        "de": "Achtung bei Geräten mit nur einem physischen Slot",
+        "ja": "物理1スロット機種の見落としに注意",
+        "fr": "Attention aux modèles équipés d'un seul slot physique",
+        "es": "Cuidado con los equipos de una sola ranura física",
+        "zh": "警惕拆机仅 1 个物理插槽的机型"
+      },
+      "body": {
+        "en": "Always check physical slot count before ordering a dual-channel kit. TerraMaster F4-424 Pro ships with a single DDR5 SO-DIMM slot pre-populated with 32GB—leaving zero room for a second stick—contrasting with UGREEN DXP4800 Plus which provides two accessible DDR5 slots up to 64GB.",
+        "de": "Vor dem Kauf eines Dual-Kits immer die Slot-Anzahl prüfen: Das TerraMaster F4-424 Pro hat nur 1 DDR5-Slot (mit 32 GB belegt), während das UGREEN DXP4800 Plus 2 Slots bis 64 GB bietet.",
+        "ja": "2枚組キットを買う前に必ず実機の物理スロット数を調べたい。TerraMaster F4-424 ProはDDR5スロットが1基のみ（32GB装着済み）である。",
+        "fr": "Vérifiez toujours les slots réels : le TerraMaster F4-424 Pro ne dispose que d'un seul slot DDR5 (occupé par 32 Go), contre deux sur le UGREEN DXP4800 Plus.",
+        "es": "Comprueba siempre las ranuras reales: TerraMaster F4-424 Pro solo trae 1 ranura DDR5 ocupada con 32 GB, frente a 2 en UGREEN DXP4800 Plus.",
+        "zh": "购买双条套装前务必核对拆机槽数：铁威马 F4-424 Pro 实际仅 1 根 DDR5 插槽（出厂已插满 32GB），无法再插第二条；而绿联 DXP4800 Plus 提供双槽可扩至 64GB。"
+      },
+      "key_facts": [
+        "Always run memtest after installing unofficial ECC or non-ECC RAM",
+        "Match voltage (1.2V DDR4 / 1.1V DDR5) and avoid XMP gaming profiles"
+      ]
+    }
+  ]
+}

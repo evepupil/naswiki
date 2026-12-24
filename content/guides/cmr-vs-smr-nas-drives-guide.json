@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "slug": "cmr-vs-smr-nas-drives-guide",
+  "category": "drives",
+  "updated_at": "2026-12-24",
+  "reading_time_min": 5,
+  "related_tools": ["/tco-calculator/", "/drives/"],
+  "related_nas_ids": ["synology-ds925-plus", "ugreen-dxp4800-plus", "qnap-ts-464"],
+  "titles": {
+    "en": "CMR vs SMR NAS Drives: Why EFAX Model Suffixes Matter",
+    "de": "CMR vs. SMR bei NAS-Festplatten: Warum EFAX-Endungen entscheidend sind",
+    "ja": "CMR vs SMR完全ガイド：WD Red EFAXの型番トラップを避ける方法",
+    "fr": "Disques NAS CMR vs SMR : l'importance du suffixe EFAX",
+    "es": "Discos NAS CMR vs SMR: por qué importan los sufijos EFAX",
+    "zh": "CMR 对比 SMR 硬盘避坑指南：认清 EFAX 型号后缀陷阱"
+  },
+  "summaries": {
+    "en": "Identifies known DM-SMR traps (WD20EFAX–WD60EFAX, BarraCuda ST2000/4000/8000DM, WD40EZAZ, P300 HDWD240) and lists safe CMR replacements.",
+    "de": "Nennt bekannte DM-SMR-Fallen (WD20EFAX–WD60EFAX, BarraCuda, WD40EZAZ, P300) und sichere CMR-Alternativen.",
+    "ja": "代表的なSMR地雷型番と安全なCMR代替モデル、TLER/ERCおよびヘリウム充填の省電力効果を紹介。",
+    "fr": "Recense les pièges DM-SMR connus et indique les remplacements CMR sûrs pour RAID, SHR et ZFS.",
+    "es": "Identifica trampas DM-SMR conocidas y enumera reemplazos CMR seguros para RAID, SHR y ZFS.",
+    "zh": "点名常见 DM-SMR 叠瓦盘雷区与安全 CMR 替代型号，兼顾 TLER/ERC 与氦气盘待机功耗。"
+  },
+  "sections": [
+    {
+      "id": "smr-danger",
+      "heading": {
+        "en": "How DM-SMR Triggers RAID & ZFS Rebuild Failures",
+        "de": "Wie DM-SMR zu RAID- und ZFS-Rebuild-Abbrüchen führt",
+        "ja": "DM-SMRがRAID/ZFSリビルド障害を起こす仕組み",
+        "fr": "Comment le DM-SMR provoque des échecs de reconstruction RAID/ZFS",
+        "es": "Cómo el DM-SMR provoca fallos de reconstrucción RAID/ZFS",
+        "zh": "DM-SMR 叠瓦盘为何会导致 RAID/ZFS 重建掉盘"
+      },
+      "body": {
+        "en": "Shingled Magnetic Recording (SMR) overlaps tracks like roof shingles to raise density. Rewriting even small blocks forces the drive to rewrite an entire band of neighboring tracks. During heavy RAID 5, SHR, or ZFS resilvering, sustained writes collapse, triggering I/O timeouts and array dropouts.",
+        "de": "SMR überlappt Datenspuren wie Dachziegel. Selbst kleine Änderungen erzwingen das Neuschreiben ganzer Spurenbänder. Bei RAID-Rebuilds oder ZFS-Resilvering bricht die Schreibrate ein und löst Timeouts aus.",
+        "ja": "SMRはトラックを瓦状に重ね書きするため、少量更新でも周辺領域の再書き込みが発生する。RAIDリビルドやZFSリシルバー中に速度が急落し、タイムアウト離脱を招く。",
+        "fr": "L'enregistrement SMR chevauche les pistes : une petite modification oblige à réécrire toute une bande. En reconstruction RAID ou resilver ZFS, les débits s'effondrent jusqu'au timeout.",
+        "es": "El SMR solapa las pistas: reescribir bloques obliga a reescribir bandas enteras, colapsando las reconstrucciones RAID/ZFS.",
+        "zh": "SMR 叠瓦磁道彼此压盖，修改少量数据也需擦写整组磁道。在多盘 RAID / SHR / ZFS 重建的高连续写入下，性能骤降易触发超时掉盘。"
+      },
+      "key_facts": [
+        "SMR Traps: WD20EFAX, WD30EFAX, WD40EFAX, WD60EFAX, ST2000DM008, ST4000DM004, ST8000DM004, WD40EZAZ, HDWD240",
+        "Safe Exception: WD80EFAX (8TB) is CMR, plus every WD Red Plus (EFPX/EFBX) and WD Red Pro drive"
+      ]
+    },
+    {
+      "id": "helium-tco",
+      "heading": {
+        "en": "Don't Ignore Idle Power: Helium 12TB+ Beats Air 8TB",
+        "de": "Leerlaufstrom beachten: Helium 12 TB+ schlägt Luft 8 TB",
+        "ja": "待機電力の差：ヘリウム12TB超は空気8TBより省電力",
+        "fr": "Consommation au repos : l'hélium 12 To+ bat l'air 8 To",
+        "es": "Consumo en reposo: helio 12 TB+ supera al aire de 8 TB",
+        "zh": "别忽略待机功耗：12TB+ 氦气盘常比 8TB 空气盘更省电"
+      },
+      "body": {
+        "en": "Over 3 years of 24/7 operation (26,280 hours) at European electricity rates (€0.38/kWh in Germany), every extra watt costs roughly €10 per drive. Four helium WD Red Plus 12TB drives (2.9W idle each) pull nearly 20W less at idle than four air-filled IronWolf Pro 8TB drives (7.8W idle each), saving nearly €200 in electricity alone over 3 years.",
+        "de": "Bei 0,38 €/kWh über 3 Jahre (26.280 h) kostet jedes zusätzliche Watt pro HDD rund 10 €. Vier heliumgefüllte WD120EFBX (2,9 W) sparen gegenüber vier luftgefüllten ST8000NT001 (7,8 W) fast 200 € Strom.",
+        "ja": "3年間24時間稼働（26,280時間）では1Wあたりの電気代差が効いてくる。ヘリウム12TB（2.9W）×4本は空気8TB（7.8W）×4本比で約20W低く、高電気代地域で大きな差となる。",
+        "fr": "Sur 3 ans (26 280 h) à 0,38 €/kWh, chaque watt coûte ~10 € par disque. Quatre WD120EFBX (2,9 W) consomment près de 20 W de moins que quatre ST8000NT001 (7,8 W).",
+        "es": "En 3 años (26.280 h) a 0,38 €/kWh, cada vatio cuesta ~10 € por disco. Cuatro WD120EFBX (2,9 W) ahorran ~20 W frente a cuatro ST8000NT001 (7,8 W).",
+        "zh": "按 3 年 7x24 小时（26,280 小时）及德国 €0.38/kWh 计算，每多 1W 约多花 €10。4 块氦气 WD120EFBX（2.9W 待机）比 4 块空气 ST8000NT001（7.8W）合计省近 20W，3 年仅电费就省约 €200。"
+      },
+      "key_facts": [
+        "Always check TLER (WD) or ERC (Seagate/Toshiba) for multi-bay RAID",
+        "HomeNASWiki TCO Calculator blocks SMR arrays with a red alert and one-click CMR swap"
+      ]
+    }
+  ]
+}

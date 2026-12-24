@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "nas-m2-nvme-pcie-lanes-bottleneck",
+  "category": "hardware",
+  "updated_at": "2026-12-24",
+  "reading_time_min": 4,
+  "related_tools": ["/screener/", "/tco-calculator/"],
+  "related_nas_ids": [
+    "ugreen-dxp4800-plus",
+    "ugreen-dxp6800-pro",
+    "qnap-ts-464",
+    "terramaster-f4-424-pro",
+    "synology-ds925-plus"
+  ],
+  "titles": {
+    "en": "M.2 NVMe PCIe Lane Bottlenecks & Asymmetric NAS Slots Explained",
+    "de": "M.2-NVMe-PCIe-Lanes: Engpässe & asymmetrische NAS-Slots",
+    "ja": "NASのM.2 NVMe PCIeレーン制限と非対称スロットの罠",
+    "fr": "Goulots d'étranglement PCIe M.2 NVMe et slots asymétriques",
+    "es": "Cuellos de botella PCIe M.2 NVMe y ranuras asimétricas",
+    "zh": "NAS 的 M.2 NVMe 通道瓶颈：别为跑不满的 Gen4 SSD 多花冤枉钱"
+  },
+  "summaries": {
+    "en": "Explains why dual M.2 slots in NAS units frequently run at PCIe 3.0 x1 (~950 MB/s) or asymmetric Gen4x4 + Gen3x2 wiring.",
+    "de": "Zeigt, warum M.2-Slots im NAS oft auf PCIe 3.0 x1 (~950 MB/s) oder asymmetrisch auf Gen4x4 + Gen3x2 begrenzt sind.",
+    "ja": "PCIe 3.0 x1制限やGen4x4+Gen3x2の非対称配線を知り、SSD選びのムダを防ぐ実践ガイド。",
+    "fr": "Explique pourquoi de nombreux slots M.2 NAS tournent en PCIe 3.0 x1 ou en câblage asymétrique Gen4x4 + Gen3x2.",
+    "es": "Explica por qué muchas ranuras M.2 en NAS funcionan a PCIe 3.0 x1 o en configuración asimétrica Gen4x4 + Gen3x2.",
+    "zh": "揭秘家用 NAS 中常见的 PCIe 3.0 x1 限速与 Gen4x4 + Gen3x2 不对称槽位，帮你省下无效 SSD 预算。"
+  },
+  "sections": [
+    {
+      "id": "x1-limit",
+      "heading": {
+        "en": "The PCIe 3.0 x1 Ceiling (~950 MB/s)",
+        "de": "Die PCIe-3.0-x1-Grenze (~950 MB/s)",
+        "ja": "PCIe 3.0 x1の上限（約950 MB/s）",
+        "fr": "Le plafond PCIe 3.0 x1 (~950 Mo/s)",
+        "es": "El techo PCIe 3.0 x1 (~950 MB/s)",
+        "zh": "PCIe 3.0 x1 通道上限（约 950 MB/s）"
+      },
+      "body": {
+        "en": "Many popular 4-bay units—including QNAP TS-464, TerraMaster F4-424 Pro, and ASUSTOR AS5404T—wire their onboard M.2 slots with just one PCIe 3.0 lane. Even a 7,000 MB/s flagship Gen4 NVMe SSD hits ~950 MB/s ceiling inside a single x1 slot. Choose cool, high-TBW Gen3 NAS SSDs instead of hot flagship Gen4 sticks.",
+        "de": "Viele beliebte 4-Bay-NAS (TS-464, F4-424 Pro, AS5404T) binden M.2-Slots nur mit einer PCIe-3.0-Lane an (~950 MB/s). Kühle Gen3-SSDs mit hoher TBW sind hier sinnvoller als teure Gen4-Spitzenmodelle.",
+        "ja": "TS-464やF4-424 Pro、AS5404T等はM.2がPCIe 3.0 x1接続のため実測約950 MB/sで頭打ちになる。発熱の少ない高耐久Gen3 SSDが合理的だ。",
+        "fr": "Les TS-464, F4-424 Pro et AS5404T câblent leurs slots M.2 en PCIe 3.0 x1 (~950 Mo/s max). Des SSD Gen3 durables et froids y sont plus pertinents.",
+        "es": "TS-464, F4-424 Pro y AS5404T usan PCIe 3.0 x1 (~950 MB/s). Conviene elegir SSD Gen3 frescos y de alta durabilidad.",
+        "zh": "威联通 TS-464、铁威马 F4-424 Pro、华芸 AS5404T 等机型板载 M.2 均为 PCIe 3.0 x1，实际峰值约 950 MB/s，上旗舰 Gen4 SSD 只能跑出零头，选低温高耐久 Gen3 盘更划算。"
+      },
+      "key_facts": [
+        "PCIe 3.0 x1: ~950 MB/s effective ceiling",
+        "PCIe 3.0 x2: ~1,900 MB/s effective ceiling",
+        "PCIe 4.0 x4: ~7,000 MB/s effective ceiling"
+      ]
+    },
+    {
+      "id": "asymmetric-slots",
+      "heading": {
+        "en": "Asymmetric Dual Slots: Put Your Fastest Drive in Slot 1",
+        "de": "Asymmetrische Doppel-Slots: Schnelle SSD in Slot 1",
+        "ja": "非対称デュアルスロット：高速SSDはスロット1へ",
+        "fr": "Double slot asymétrique : placez le SSD rapide dans le slot 1",
+        "es": "Doble ranura asimétrica: coloca el SSD rápido en la ranura 1",
+        "zh": "不对称双槽怎么插：主高速盘务必插在 1 号槽"
+      },
+      "body": {
+        "en": "UGREEN DXP4800 Plus and DXP6800 Pro wire Slot 1 at PCIe 4.0 x4 and Slot 2 at PCIe 3.0 x2. If you run two single-drive volumes, put Docker/VM databases in Slot 1. If you mirror them in RAID 1 for redundancy, write throughput naturally aligns to Slot 2 (~1,900 MB/s).",
+        "de": "UGREEN DXP4800 Plus und DXP6800 Pro koppeln Slot 1 mit Gen4 x4 und Slot 2 mit Gen3 x2. Datenbanken gehören in Slot 1; ein RAID-1-Spiegel passt sich automatisch an Slot 2 (~1.900 MB/s) an.",
+        "ja": "DXP4800 Plus / DXP6800 Proはスロット1がGen4 x4、スロット2がGen3 x2。単体運用ならDBをスロット1へ、RAID 1ならスロット2帯域が基準となる。",
+        "fr": "Sur DXP4800 Plus et DXP6800 Pro, le slot 1 est en Gen4 x4 et le slot 2 en Gen3 x2. Placez les bases de données en slot 1 ; un RAID 1 s'alignera sur ~1 900 Mo/s.",
+        "es": "En DXP4800 Plus y DXP6800 Pro, el slot 1 es Gen4 x4 y el slot 2 Gen3 x2. Pon bases de datos en el slot 1; RAID 1 se limita a ~1.900 MB/s.",
+        "zh": "绿联 DXP4800 Plus / DXP6800 Pro 的 1 号槽为 PCIe 4.0 x4，2 号槽为 PCIe 3.0 x2。单盘运行 Docker/数据库请放 1 号槽；若组双盘 RAID 1，吞吐会向较慢的 2 号槽（约 1,900 MB/s）看齐。"
+      },
+      "key_facts": [
+        "Always check heatsink clearance (typically 3–5mm in bottom trays)",
+        "Remember: over 1GbE (~115 MB/s) or 2.5GbE (~280 MB/s), LAN speed bottlenecks before NVMe"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,546 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-24",
+  "items": [
+    {
+      "id": "quicksync-4k-hdr",
+      "slug": "quicksync-4k-hdr",
+      "category": "transcoding",
+      "related_path": "/screener/",
+      "terms": {
+        "en": "Intel QuickSync (4K HDR)",
+        "de": "Intel QuickSync (4K HDR)",
+        "ja": "Intel QuickSync（4K HDR）",
+        "fr": "Intel QuickSync (4K HDR)",
+        "es": "Intel QuickSync (4K HDR)",
+        "zh": "Intel QuickSync（4K HDR 硬转）"
+      },
+      "short_defs": {
+        "en": "Dedicated media engine inside Intel integrated GPUs that converts 4K HEVC/HDR streams in real time at low wattage.",
+        "de": "Integrierte Video-Einheit in Intel-iGPUs zur stromsparenden Echtzeit-Umwandlung von 4K HEVC/HDR.",
+        "ja": "Intel内蔵GPUに搭載された専用動画処理回路。低消費電力で4K HEVC/HDRをリアルタイム変換。",
+        "fr": "Moteur vidéo intégré aux iGPU Intel permettant de transcoder la 4K HEVC/HDR en temps réel à faible consommation.",
+        "es": "Motor de vídeo integrado en las iGPU de Intel que transcodifica 4K HEVC/HDR en tiempo real con bajo consumo.",
+        "zh": "Intel 核显内置的专用媒体编解码引擎，低功耗实时完成 4K HEVC/HDR 转码。"
+      },
+      "plain_explanations": {
+        "en": "Without an iGPU (such as AMD Ryzen V1500B or R1600), a NAS falls back to CPU software transcoding and stalls on 4K HDR tone mapping. Jellyfin enables QuickSync free of charge, whereas Plex requires Plex Pass.",
+        "de": "Ohne iGPU (z. B. AMD Ryzen V1500B/R1600) fällt die Last auf die CPU und 4K-HDR-Tonemapping stockt. Jellyfin nutzt QuickSync kostenlos, Plex verlangt Plex Pass.",
+        "ja": "AMD Ryzen V1500BやR1600のように内蔵GPUがない機種ではCPU負荷が張り付き、4K HDRトーンマッピングが破綻しやすい。Jellyfinは無料、PlexはPlex Pass必須。",
+        "fr": "Sans iGPU (AMD Ryzen V1500B/R1600), le NAS bascule en décodage CPU et sature sur le tone mapping 4K HDR. Jellyfin l'active gratuitement ; Plex demande un Plex Pass.",
+        "es": "Sin iGPU (AMD Ryzen V1500B/R1600), el NAS recurre a la CPU y colapsa con el mapeo de tonos 4K HDR. Jellyfin lo habilita gratis; Plex exige Plex Pass.",
+        "zh": "没有核显的处理器（如 AMD Ryzen V1500B / R1600）只能软解，4K HDR 色调映射极易卡顿。Jellyfin 可免费开启核显硬转，Plex 需要订阅 Plex Pass。"
+      }
+    },
+    {
+      "id": "dsm-7-3-drive-lock",
+      "slug": "dsm-7-3-drive-lock",
+      "category": "policy",
+      "related_path": "/migration/",
+      "terms": {
+        "en": "DSM 7.3 Drive-Lock Reversal",
+        "de": "DSM-7.3-Laufwerkssperre (Teillockerung)",
+        "ja": "DSM 7.3 HDDロック撤回（M.2は継続）",
+        "fr": "Assouplissement DSM 7.3",
+        "es": "Reversión de bloqueo DSM 7.3",
+        "zh": "DSM 7.3 盘锁反转"
+      },
+      "short_defs": {
+        "en": "Synology's October 8, 2025 update reopening 3.5/2.5 SATA bays on 2025+ Plus models while keeping M.2 NVMe HCL-locked.",
+        "de": "Synology-Update vom 8. Oktober 2025: SATA-Schächte bei 2025+-Plus-Modellen wieder offen, M.2 NVMe bleibt HCL-gebunden.",
+        "ja": "2025年10月8日の更新で2025年PlusのSATA制限を解除した一方、M.2 NVMeプールはHCL制限を残した方針転換。",
+        "fr": "Mise à jour du 8 octobre 2025 rouvrant les baies SATA des Plus 2025 tout en gardant le verrou HCL sur les M.2 NVMe.",
+        "es": "Actualización del 8 de octubre de 2025 que reabre bahías SATA en Plus 2025 y mantiene el bloqueo HCL en M.2 NVMe.",
+        "zh": "2025-10-08 群晖放开 2025 款 Plus 机型主 SATA 盘位第三方硬盘限制，但 M.2 NVMe 仍保留 HCL 认证锁。"
+      },
+      "plain_explanations": {
+        "en": "Always evaluate SATA and M.2 lock policies separately. On DSM 7.3+, models like DS925+ accept standard CMR SATA drives freely; native third-party M.2 NVMe storage pools still require Synology SSDs or the community 007revad script.",
+        "de": "SATA- und M.2-Regeln müssen getrennt geprüft werden: Ab DSM 7.3 akzeptiert etwa das DS925+ reguläre CMR-SATA-HDDs frei, während Drittanbieter-NVMe-Pools weiter ein Skript (007revad) benötigen.",
+        "ja": "SATAとM.2は分けて確認する必要がある。DSM 7.3以降ならDS925+等で通常のCMR HDDをそのまま使えるが、社外M.2でのプール作成には007revad等のスクリプトが必要。",
+        "fr": "Il faut dissocier SATA et M.2 : sous DSM 7.3+, le DS925+ accepte les HDD SATA CMR standard, tandis que les pools NVMe tiers passent encore par le script 007revad.",
+        "es": "Conviene separar SATA y M.2: en DSM 7.3+, el DS925+ acepta HDD SATA CMR libres, pero los pools NVMe de terceros siguen requiriendo el script 007revad.",
+        "zh": "选机时需把 SATA 与 M.2 分开看：DSM 7.3+ 下 DS925+ 可自由使用主流 CMR 机械盘，而第三方 M.2 建池仍需依赖社区脚本（007revad）。"
+      }
+    },
+    {
+      "id": "cmr-vs-smr",
+      "slug": "cmr-vs-smr",
+      "category": "drives",
+      "related_path": "/tco-calculator/",
+      "terms": {
+        "en": "CMR vs SMR",
+        "de": "CMR vs. SMR",
+        "ja": "CMR vs SMR（記録方式）",
+        "fr": "CMR vs SMR",
+        "es": "CMR vs SMR",
+        "zh": "CMR 垂直盘 vs SMR 叠瓦盘"
+      },
+      "short_defs": {
+        "en": "CMR writes parallel non-overlapping tracks safe for RAID; SMR overlaps tracks and stalls severely during RAID rebuilds.",
+        "de": "CMR schreibt getrennte Spuren (RAID-sicher); SMR überlappt Spuren und bricht bei RAID-Rebuilds massiv ein.",
+        "ja": "CMRはトラック非重複でRAID向け。SMRは重ね書き構造のためリビルド時に極端に遅延する。",
+        "fr": "CMR écrit des pistes parallèles sûres en RAID ; SMR les chevauche et ralentit fortement les reconstructions RAID.",
+        "es": "CMR escribe pistas paralelas seguras para RAID; SMR las solapa y sufre caídas graves al reconstruir RAID.",
+        "zh": "CMR 磁道互不重叠，适合 24x7 RAID 重建；SMR 磁道像瓦片叠压，阵列重建时极易超时掉盘。"
+      },
+      "plain_explanations": {
+        "en": "Watch model suffixes closely: WD Red 2/3/4/6TB EFAX drives are DM-SMR and unsafe in multi-bay RAID/SHR/ZFS pools, whereas WD80EFAX (8TB) and all WD Red Plus EFPX/EFBX drives are CMR.",
+        "de": "Modellnummer genau prüfen: WD Red 2/3/4/6 TB EFAX nutzen DM-SMR und sind für RAID/SHR/ZFS riskant; WD80EFAX (8 TB) und sämtliche WD Red Plus EFPX/EFBX sind CMR.",
+        "ja": "型番確認が必須：WD Red 2/3/4/6TBのEFAXはDM-SMRのためRAID非推奨。一方WD80EFAX（8TB）やWD Red Plus（EFPX/EFBX）はCMR。",
+        "fr": "Vérifiez toujours le suffixe : les WD Red 2/3/4/6 To EFAX sont DM-SMR et risqués en RAID/ZFS ; le WD80EFAX et la gamme WD Red Plus sont CMR.",
+        "es": "Revisa siempre el sufijo: WD Red 2/3/4/6 TB EFAX son DM-SMR y arriesgados en RAID/ZFS; WD80EFAX y WD Red Plus son CMR.",
+        "zh": "务必核对具体后缀：WD Red 2/3/4/6TB 的 EFAX 为 DM-SMR，多盘 RAID/ZFS 风险高；WD80EFAX（8TB）与 WD Red Plus 全系均为安全 CMR。"
+      }
+    },
+    {
+      "id": "tler-erc",
+      "slug": "tler-erc",
+      "category": "drives",
+      "related_path": "/drives/",
+      "terms": {
+        "en": "TLER / ERC",
+        "de": "TLER / ERC",
+        "ja": "TLER / ERC（エラー回復制御）",
+        "fr": "TLER / ERC",
+        "es": "TLER / ERC",
+        "zh": "TLER / ERC 错误恢复控制"
+      },
+      "short_defs": {
+        "en": "Firmware timer (~7 seconds) that stops a drive from hanging so the RAID controller can repair bad sectors cleanly.",
+        "de": "Firmware-Zeitlimit (~7 s), damit der RAID-Controller fehlerhafte Sektoren korrigiert, statt die Platte auszuwerfen.",
+        "ja": "約7秒でエラー回復を切り上げ、RAID側へ処理を委ねることで不要なアレイ離脱を防ぐ機能。",
+        "fr": "Délai firmware (~7 s) évitant qu'un disque ne se fige afin que le contrôleur RAID corrige le secteur sans éjection.",
+        "es": "Temporizador de firmware (~7 s) que evita bloqueos prolongados y deja que la controladora RAID repare el sector.",
+        "zh": "硬盘固件内置的约 7 秒超时机制，避免单盘反复重试卡死而被 RAID 阵列误踢掉盘。"
+      },
+      "plain_explanations": {
+        "en": "Desktop drives (BarraCuda, WD Blue, P300) retry unreadable sectors for 30–120 seconds, causing mdadm or ZFS to eject them. NAS CMR drives enable TLER (WD) or ERC (Seagate/Toshiba).",
+        "de": "Desktop-HDDs (BarraCuda, WD Blue, P300) versuchen es 30–120 s lang und fliegen aus dem Array. NAS-CMR-Platten aktivieren TLER bzw. ERC.",
+        "ja": "デスクトップ向けHDDは30〜120秒も再試行を続けRAIDから脱落しやすい。NAS向けCMRはTLER/ERCを有効化している。",
+        "fr": "Les disques bureautiques (BarraCuda, WD Blue) retentent 30 à 120 s et sont éjectés. Les disques NAS CMR activent TLER/ERC.",
+        "es": "Los discos de escritorio (BarraCuda, WD Blue) reintentan 30–120 s y salen del RAID. Los CMR de NAS activan TLER/ERC.",
+        "zh": "桌面盘（酷鱼、蓝盘、P300）读取坏道常卡死 30～120 秒导致掉盘，NAS 专用 CMR 盘均默认开启 TLER 或 ERC。"
+      }
+    },
+    {
+      "id": "unofficial-ram-limit",
+      "slug": "unofficial-ram-limit",
+      "category": "hardware",
+      "related_path": "/nas/",
+      "terms": {
+        "en": "Unofficial RAM Limit",
+        "de": "Inoffizielles RAM-Limit",
+        "ja": "非公式メモリ上限",
+        "fr": "Plafond RAM non officiel",
+        "es": "Límite de RAM no oficial",
+        "zh": "非官方内存上限"
+      },
+      "short_defs": {
+        "en": "Maximum memory verified stable by teardown and community users beyond the vendor's conservative datasheet spec.",
+        "de": "Von Community und Teardowns stabil bestätigte Speichermenge oberhalb der konservativen Herstellerangabe.",
+        "ja": "メーカー公称値を上回り、分解検証やコミュニティで安定動作が確認された最大メモリ容量。",
+        "fr": "Capacité mémoire confirmée stable par la communauté au-delà de la fiche technique conservatrice du fabricant.",
+        "es": "Capacidad de RAM verificada como estable por la comunidad por encima de la ficha técnica oficial.",
+        "zh": "社区长期实测与拆机确认可稳定运行的最大内存容量，常高于厂商保守官标。"
+      },
+      "plain_explanations": {
+        "en": "For example, Synology DS423+ lists 6GB max officially while running 18GB (2GB soldered + 16GB) reliably, and DS923+/DS925+ list 32GB officially while supporting 64GB ECC. Always check physical slot count too (e.g., TerraMaster F4-424 Pro has 1 slot).",
+        "de": "DS423+ nennt offiziell 6 GB, läuft aber stabil mit 18 GB; DS923+/DS925+ schaffen inoffiziell 64 GB ECC statt 32 GB. Immer die physische Slot-Anzahl prüfen (F4-424 Pro hat nur 1 Slot).",
+        "ja": "DS423+は公称6GBに対し18GB、DS923+/DS925+は公称32GBに対し64GB ECCが広く稼働。物理スロット数も必須確認（F4-424 Proは1スロット）。",
+        "fr": "Le DS423+ affiche 6 Go officiels mais accepte 18 Go ; les DS923+/DS925+ montent à 64 Go ECC. Vérifiez aussi le nombre réel de slots (1 seul sur F4-424 Pro).",
+        "es": "El DS423+ indica 6 GB oficiales pero funciona con 18 GB; DS923+/DS925+ llegan a 64 GB ECC. Revisa siempre las ranuras físicas (1 en F4-424 Pro).",
+        "zh": "例如群晖 DS423+ 官标 6GB 但实测稳定 18GB，DS923+/DS925+ 官标 32GB 社区实测 64GB ECC；同时要核对物理插槽数（如 F4-424 Pro 仅 1 槽）。"
+      }
+    },
+    {
+      "id": "m2-asymmetric-pcie-lanes",
+      "slug": "m2-asymmetric-pcie-lanes",
+      "category": "hardware",
+      "related_path": "/guides/nas-m2-nvme-pcie-lanes-bottleneck/",
+      "terms": {
+        "en": "Asymmetric M.2 PCIe Lanes",
+        "de": "Asymmetrische M.2-PCIe-Lanes",
+        "ja": "非対称M.2 PCIeレーン",
+        "fr": "Lignes PCIe M.2 asymétriques",
+        "es": "Líneas PCIe M.2 asimétricas",
+        "zh": "M.2 不对称 PCIe 通道"
+      },
+      "short_defs": {
+        "en": "When dual M.2 NVMe slots inside the same NAS have mismatched speeds, bottlenecking RAID 1 pools to the slower slot.",
+        "de": "Unterschiedlich schnelle M.2-Slots im selben NAS, wodurch ein RAID-1-Verbund auf den langsameren Slot gedrosselt wird.",
+        "ja": "同一NAS内の2基のM.2スロットで帯域が異なり、RAID 1時に遅い方へ律速される配線構造。",
+        "fr": "Lorsque deux slots M.2 d'un même NAS offrent des débits différents, bridant un RAID 1 sur le slot le plus lent.",
+        "es": "Cuando dos ranuras M.2 del mismo NAS tienen velocidades distintas, limitando el RAID 1 a la más lenta.",
+        "zh": "同一台 NAS 的两个 M.2 插槽 PCIe 代数或通道数不同，组 RAID 1 时性能会受限于较慢槽位。"
+      },
+      "plain_explanations": {
+        "en": "UGREEN DXP4800 Plus and DXP6800 Pro wire Slot 1 at PCIe 4.0 x4 (~7,000 MB/s) and Slot 2 at PCIe 3.0 x2 (~1,900 MB/s). QNAP TS-464 and TerraMaster F4-424 Pro wire both slots at PCIe 3.0 x1 (~950 MB/s).",
+        "de": "UGREEN DXP4800 Plus und DXP6800 Pro binden Slot 1 mit PCIe 4.0 x4 und Slot 2 mit PCIe 3.0 x2 an; QNAP TS-464 und TerraMaster F4-424 Pro nutzen PCIe 3.0 x1.",
+        "ja": "DXP4800 Plus / DXP6800 Proはスロット1がGen4 x4、スロット2がGen3 x2。TS-464やF4-424 ProはGen3 x1接続。",
+        "fr": "Les DXP4800 Plus et DXP6800 Pro câblent le slot 1 en Gen4 x4 et le slot 2 en Gen3 x2 ; les TS-464 et F4-424 Pro restent en Gen3 x1.",
+        "es": "DXP4800 Plus y DXP6800 Pro cablean el slot 1 en Gen4 x4 y el slot 2 en Gen3 x2; TS-464 y F4-424 Pro usan Gen3 x1.",
+        "zh": "绿联 DXP4800 Plus / DXP6800 Pro 槽 1 为 Gen4 x4、槽 2 降为 Gen3 x2；威联通 TS-464 与铁威马 F4-424 Pro 则是 Gen3 x1。"
+      }
+    },
+    {
+      "id": "tb-vs-tib",
+      "slug": "tb-vs-tib",
+      "category": "storage",
+      "related_path": "/tco-calculator/",
+      "terms": {
+        "en": "TB vs TiB",
+        "de": "TB vs. TiB",
+        "ja": "TB vs TiB（実効容量）",
+        "fr": "TB vs TiB (To vs Tio)",
+        "es": "TB vs TiB",
+        "zh": "TB（十进制）vs TiB（二进制）"
+      },
+      "short_defs": {
+        "en": "Drive boxes use decimal TB (10^12 bytes); NAS operating systems display binary TiB (2^40 bytes), ~9.05% smaller.",
+        "de": "Hersteller nutzen dezimale TB (10^12 Bytes), NAS-Systeme binäre TiB (2^40 Bytes) – rund 9,05 % weniger.",
+        "ja": "メーカー表記は10進数TB、NAS画面は2進数TiBのため約9.05%少なく表示される。",
+        "fr": "Les fabricants utilisent le To décimal (10^12 octets) ; les NAS affichent le Tio binaire (2^40 octets), ~9,05 % plus petit.",
+        "es": "Los fabricantes usan TB decimales (10^12 bytes); el NAS muestra TiB binarios (2^40 bytes), ~9,05 % menos.",
+        "zh": "硬盘包装标称十进制 TB，NAS 系统显示二进制 TiB，天生相差约 9.05%。"
+      },
+      "plain_explanations": {
+        "en": "Multiply TB by 0.90949 to estimate binary TiB before subtracting RAID parity and filesystem overhead (e.g., Btrfs ~4% or ZFS recommended headroom ~15%). An 8TB drive shows roughly 7.28 TiB raw.",
+        "de": "Mit 0,90949 multiplizieren, bevor RAID-Parität und Dateisystem-Overhead (Btrfs ~4 %, ZFS ~15 %) abgezogen werden. Eine 8-TB-HDD liefert ~7,28 TiB roh.",
+        "ja": "TBに0.90949を掛け、さらにRAIDパリティとFSオーバーヘッド（Btrfs約4%、ZFS約15%）を差し引く。8TB単体は約7.28 TiB。",
+        "fr": "Multipliez les To par 0,90949 avant de déduire la parité RAID et la surcharge système (Btrfs ~4 %, ZFS ~15 %). Un disque 8 To donne ~7,28 Tio bruts.",
+        "es": "Multiplica TB por 0,90949 antes de restar paridad RAID y sobrecarga (Btrfs ~4 %, ZFS ~15 %). Un disco de 8 TB muestra ~7,28 TiB.",
+        "zh": "换算系数约为 0.90949（单块 8TB 约 7.28 TiB），再扣除 RAID 校验盘及 Btrfs（约 4%）或 ZFS（建议预留 15%）开销才是最终可用容量。"
+      }
+    },
+    {
+      "id": "raid-shr-zfs",
+      "slug": "raid-shr-zfs",
+      "category": "storage",
+      "related_path": "/tco-calculator/",
+      "terms": {
+        "en": "RAID / SHR / ZFS",
+        "de": "RAID / SHR / ZFS",
+        "ja": "RAID / SHR / ZFS",
+        "fr": "RAID / SHR / ZFS",
+        "es": "RAID / SHR / ZFS",
+        "zh": "RAID / SHR / ZFS 阵列"
+      },
+      "short_defs": {
+        "en": "Redundancy layouts protecting uptime against failed drives (remember: RAID is never a backup).",
+        "de": "Redundanzverfahren für Ausfallsicherheit im laufenden Betrieb (ersetzt niemals ein echtes Backup).",
+        "ja": "ドライブ故障時に運用を継続するための冗長構成（バックアップの代替にはならない）。",
+        "fr": "Schémas de redondance assurant la continuité en cas de panne disque (ne remplace jamais une sauvegarde).",
+        "es": "Esquemas de redundancia que mantienen disponibilidad ante fallos de disco (nunca sustituyen una copia de seguridad).",
+        "zh": "保障单/双盘损坏后数据在线可用的冗余机制，切记阵列不能替代 3-2-1 备份。"
+      },
+      "plain_explanations": {
+        "en": "Synology SHR excels when mixing mismatched drive sizes. Traditional RAID 5/6 requires equal drives to avoid wasted space. ZFS (RAIDZ1/Z2) adds end-to-end checksumming and snapshots while recommending ECC RAM and ~15% free headroom.",
+        "de": "Synology SHR glänzt bei gemischten Festplattengrößen. RAID 5/6 bevorzugt identische Größen. ZFS (RAIDZ1/Z2) bietet Checksummen und Snapshots, empfiehlt ECC-RAM und ca. 15 % freien Platz.",
+        "ja": "異容量HDDを活かすならSynology SHRが便利。RAID 5/6は同容量が基本。ZFS（RAIDZ1/Z2）は整合性チェックに優れ、ECCメモリと15%の空き容量が推奨される。",
+        "fr": "SHR excelle pour mixer des tailles de disques. RAID 5/6 préfère des disques identiques. ZFS (RAIDZ1/Z2) apporte sommes de contrôle et snapshots, avec ECC et ~15 % d'espace libre recommandés.",
+        "es": "SHR destaca mezclando capacidades. RAID 5/6 prefiere discos iguales. ZFS (RAIDZ1/Z2) suma checksums y snapshots, recomendando ECC y ~15 % libre.",
+        "zh": "群晖 SHR 最适合混插不同容量硬盘；传统 RAID 5/6 建议同容量；ZFS（RAIDZ1/Z2）拥有端到端校验与快照，推荐搭配 ECC 内存并预留约 15% 空余空间。"
+      }
+    },
+    {
+      "id": "ecc-memory",
+      "slug": "ecc-memory",
+      "category": "hardware",
+      "related_path": "/nas/",
+      "terms": {
+        "en": "ECC Memory",
+        "de": "ECC-Arbeitsspeicher",
+        "ja": "ECCメモリ",
+        "fr": "Mémoire ECC",
+        "es": "Memoria ECC",
+        "zh": "ECC 纠错内存"
+      },
+      "short_defs": {
+        "en": "Error-Correcting Code RAM that detects and fixes single-bit flips before silent data corruption reaches disk.",
+        "de": "Fehlerkorrigierender Speicher, der Bitfehler erkennt und behebt, bevor Daten beschädigt auf die Platte gelangen.",
+        "ja": "1ビット反転を自動検出・訂正し、サイレントデータ破損を防ぐサーバー向けメモリ。",
+        "fr": "RAM à code correcteur d'erreurs détectant et corrigeant les inversions de bits avant écriture sur disque.",
+        "es": "RAM con código corrector que detecta y corrige errores de bit antes de dañar datos en disco.",
+        "zh": "可实时检测并修复单比特内存翻转的纠错内存，降低静默数据损坏风险。"
+      },
+      "plain_explanations": {
+        "en": "Both the CPU and motherboard must support ECC (e.g., AMD Ryzen V1500B/R1600 in DS923+/DS925+ or Intel Xeon in TrueNAS Mini). Non-ECC consumer CPUs like N100/8505/i5-1235U ignore ECC pins.",
+        "de": "CPU und Mainboard müssen ECC unterstützen (etwa Ryzen V1500B/R1600 in DS923+/DS925+). Consumer-CPUs wie N100, 8505 oder i5-1235U nutzen kein ECC.",
+        "ja": "CPUとマザーボード双方の対応が必要（DS923+/DS925+のRyzen V1500B/R1600やTrueNAS Miniなど）。N100/8505/i5-1235Uは非対応。",
+        "fr": "CPU et carte mère doivent tous deux gérer l'ECC (Ryzen V1500B/R1600, Xeon). Les puces grand public N100/8505/i5-1235U n'en bénéficient pas.",
+        "es": "CPU y placa base deben soportar ECC (Ryzen V1500B/R1600, Xeon). Chips de consumo como N100/8505/i5-1235U no lo activan.",
+        "zh": "需 CPU 与主板同时支持 ECC（如 DS923+/DS925+ 的 V1500B/R1600 或 TrueNAS Mini）；N100 / 8505 / i5-1235U 等消费级平台不支持 ECC。"
+      }
+    },
+    {
+      "id": "ups-pure-sine-nut",
+      "slug": "ups-pure-sine-nut",
+      "category": "power",
+      "related_path": "/tco-calculator/",
+      "terms": {
+        "en": "Pure Sine Wave UPS & NUT",
+        "de": "Reine Sinuswelle (USV) & NUT",
+        "ja": "正弦波UPSとNUT自動シャットダウン",
+        "fr": "Onduleur onde sinusoïdale pure & NUT",
+        "es": "SAI onda sinusoidal pura y NUT",
+        "zh": "纯正弦波 UPS 与 NUT"
+      },
+      "short_defs": {
+        "en": "Clean battery waveform for Active-PFC power supplies paired with USB HID signaling for automatic safe shutdown.",
+        "de": "Saubere Sinusspannung für Aktiv-PFC-Netzteile plus USB-HID-Signal für sicheres Herunterfahren über NUT.",
+        "ja": "Active PFC電源に適した正弦波出力と、停電時にNASを安全停止させるUSB HID/NUT連携。",
+        "fr": "Onde propre adaptée aux alimentations PFC actif, couplée à la signalisation USB HID / NUT pour un arrêt sûr.",
+        "es": "Onda limpia ideal para fuentes PFC activo junto con señalización USB HID / NUT para apagado seguro.",
+        "zh": "适合主动 PFC 电源的纯净电池波形，配合 USB HID 通讯实现停电自动安全关机。"
+      },
+      "plain_explanations": {
+        "en": "Always reserve headroom for HDD spin-up surge (~12W per drive) and target at least 15 minutes of safe shutdown runtime. Network UPS Tools (NUT) powers DSM, QTS, TrueNAS, and Unraid shutdown hooks over USB.",
+        "de": "Immer Reserve für Anlaufströme (~12 W/HDD) einplanen und mindestens 15 Minuten Laufzeit anpeilen. NUT steuert über USB das geordnete Herunterfahren unter DSM, QTS und TrueNAS.",
+        "ja": "HDD起動サージ（1台あたり約12W）を見込み、最低15分の稼働余力を確保したい。USB HID経由のNUTはDSM/QTS/TrueNAS/Unraidで広く動作する。",
+        "fr": "Prévoyez une marge pour le pic de démarrage des HDD (~12 W/disque) et au moins 15 minutes d'autonomie. NUT fonctionne via USB sur DSM, QTS et TrueNAS.",
+        "es": "Reserva margen para el pico de arranque HDD (~12 W/disco) y busca al menos 15 minutos de autonomía. NUT opera vía USB en DSM, QTS y TrueNAS.",
+        "zh": "选型时需预留硬盘启动浪涌（每盘约 12W）并确保至少 15 分钟安全关机续航；NUT 协议通用 DSM、QTS、TrueNAS 与 Unraid。"
+      }
+    },
+    {
+      "id": "immich-openvino",
+      "slug": "immich-openvino",
+      "category": "transcoding",
+      "related_path": "/screener/",
+      "terms": {
+        "en": "Immich OpenVINO Acceleration",
+        "de": "Immich-OpenVINO-Beschleunigung",
+        "ja": "Immich OpenVINO高速化",
+        "fr": "Accélération Immich OpenVINO",
+        "es": "Aceleración Immich OpenVINO",
+        "zh": "Immich OpenVINO 加速"
+      },
+      "short_defs": {
+        "en": "Uses Intel integrated GPUs to accelerate Immich face recognition and smart photo search by 5–10x over CPU.",
+        "de": "Nutzt Intel-iGPUs, um Gesichtserkennung und Smart-Suche in Immich 5–10× schneller als per CPU zu berechnen.",
+        "ja": "Intel内蔵GPUを使い、Immichの顔認識やスマート検索をCPU比で数倍高速化する仕組み。",
+        "fr": "Exploite l'iGPU Intel pour accélérer la reconnaissance faciale et la recherche intelligente Immich.",
+        "es": "Aprovecha la iGPU Intel para acelerar el reconocimiento facial y búsqueda inteligente en Immich.",
+        "zh": "调用 Intel 核显加速 Immich 开源相册的人脸识别与语义搜图，速度远超纯 CPU。"
+      },
+      "plain_explanations": {
+        "en": "Intel Alder Lake-N (N100/i3-N305) and 12th-gen Core (8505/i5-1235U) shine for self-hosted photo migration away from Google Photos or Synology Photos.",
+        "de": "Intel Alder Lake-N (N100/i3-N305) und Core der 12. Gen (8505/i5-1235U) sind ideal für selbstgehostete Foto-Migrationen.",
+        "ja": "N100・i3-N305・8505・i5-1235UなどIntel世代CPUはGoogleフォトやSynology Photosからの移行先に好相性。",
+        "fr": "Les puces Intel N100, i3-N305, 8505 et i5-1235U excellent pour remplacer Google Photos ou Synology Photos.",
+        "es": "Los chips Intel N100, i3-N305, 8505 e i5-1235U brillan al migrar desde Google Photos o Synology Photos.",
+        "zh": "搭载 N100 / i3-N305 / 8505 / i5-1235U 的 NAS，非常适合作为摆脱 Synology Photos 或云相册的本地照片库。"
+      }
+    },
+    {
+      "id": "av1-hardware-decode",
+      "slug": "av1-hardware-decode",
+      "category": "transcoding",
+      "related_path": "/screener/",
+      "terms": {
+        "en": "AV1 Hardware Decode",
+        "de": "AV1-Hardware-Dekodierung",
+        "ja": "AV1ハードウェアデコード",
+        "fr": "Décodage matériel AV1",
+        "es": "Decodificación hardware AV1",
+        "zh": "AV1 硬件解码"
+      },
+      "short_defs": {
+        "en": "Native playback/decoding of royalty-free AV1 video streams available on Intel 12th-gen+ (N100/8505/i5-1235U) iGPUs.",
+        "de": "Native Wiedergabe/Dekodierung lizenzfreier AV1-Videos ab Intel 12. Gen (N100/8505/i5-1235U).",
+        "ja": "Intel第12世代以降（N100/8505/i5-1235U等）の内蔵GPUが備えるAV1動画の専用再生処理。",
+        "fr": "Décodage natif du codec AV1 libre de droits disponible dès Intel 12e gén. (N100/8505/i5-1235U).",
+        "es": "Decodificación nativa de vídeo AV1 presente desde Intel 12.ª gen. (N100/8505/i5-1235U).",
+        "zh": "免版税新一代视频编码 AV1 的硬件解码能力，Intel 12 代核显（N100/8505/i5-1235U）起支持。"
+      },
+      "plain_explanations": {
+        "en": "Older QuickSync chips (J4125, N5095, N5105) handle H.265/HEVC 10-bit cleanly yet lack AV1 hardware decode. For future-proof 4K libraries, choose Alder Lake-N or newer.",
+        "de": "Ältere Chips (J4125, N5095, N5105) schaffen HEVC 10-bit gut, aber kein AV1. Für zukunftssichere Mediatheken empfiehlt sich Alder Lake-N oder neuer.",
+        "ja": "J4125/N5095/N5105はHEVC 10-bitには強いがAV1は非対応。今後のライブラリ対応ならN100世代以降が安心。",
+        "fr": "Les J4125/N5095/N5105 gèrent le HEVC 10 bits mais pas l'AV1. Visez Alder Lake-N ou plus récent pour durer.",
+        "es": "Los J4125/N5095/N5105 dominan HEVC 10 bits pero no AV1. Elige Alder Lake-N o superior para mayor vida útil.",
+        "zh": "老款 J4125 / N5095 / N5105 虽能硬解 HEVC 10-bit，却缺少 AV1 硬解；看重长期媒体兼容建议选 N100 或更新平台。"
+      }
+    },
+    {
+      "id": "btrfs-snapshots-bitrot",
+      "slug": "btrfs-snapshots-bitrot",
+      "category": "storage",
+      "related_path": "/tco-calculator/",
+      "terms": {
+        "en": "Btrfs Snapshots & Data Scrubbing",
+        "de": "Btrfs-Snapshots & Data Scrubbing",
+        "ja": "Btrfsスナップショットとスクラブ",
+        "fr": "Snapshots Btrfs & scrubbing",
+        "es": "Instantáneas Btrfs y scrubbing",
+        "zh": "Btrfs 快照与数据清洗"
+      },
+      "short_defs": {
+        "en": "Copy-on-write filesystem features that fight ransomware rollback and detect silent bit-rot corruption.",
+        "de": "Copy-on-Write-Funktionen für Ransomware-Wiederherstellung und Erkennung stiller Bitfehler.",
+        "ja": "ランサムウェア対策の世代復元と、サイレント破損検出を実現するCoWファイルシステム機能。",
+        "fr": "Fonctions Copy-on-Write protégeant contre les rançongiciels et détectant la dégradation silencieuse des bits.",
+        "es": "Funciones Copy-on-Write que permiten revertir ransomware y detectar corrupción silenciosa de bits.",
+        "zh": "写时复制文件系统特性，用于防勒索软件快速回滚与定期检测静默位衰减。"
+      },
+      "plain_explanations": {
+        "en": "Reserve roughly 4% overhead for Btrfs metadata on typical home pools and schedule periodic scrubbing quarterly alongside immutable snapshots.",
+        "de": "Plane rund 4 % Overhead für Btrfs-Metadaten ein und führe quartalsweise Scrubbing zusammen mit unveränderlichen Snapshots durch.",
+        "ja": "Btrfsは容量の約4%程度をメタデータ余力として見込み、定期スクラブと不変スナップショットを併用すると堅牢。",
+        "fr": "Prévoyez environ 4 % de surcharge Btrfs et planifiez un scrubbing trimestriel avec des snapshots immuables.",
+        "es": "Reserva ~4 % para metadatos Btrfs y programa scrubbing trimestral junto con instantáneas inmutables.",
+        "zh": "家用池通常预留约 4% 的 Btrfs 元数据开销，建议每季度执行数据清洗并配合不可变快照。"
+      }
+    },
+    {
+      "id": "proprietary-expansion-dx525",
+      "slug": "proprietary-expansion-dx525",
+      "category": "policy",
+      "related_path": "/nas/",
+      "terms": {
+        "en": "Proprietary Expansion Port (DX525)",
+        "de": "Proprietärer Erweiterungsport (DX525)",
+        "ja": "独自拡張ポート（DX525）",
+        "fr": "Port d'extension propriétaire (DX525)",
+        "es": "Puerto de expansión propietario (DX525)",
+        "zh": "专有扩展柜接口（DX525）"
+      },
+      "short_defs": {
+        "en": "Synology 2025+ USB-C shaped expansion port that only connects to official DX525 enclosures, unlike generic USB DAS.",
+        "de": "USB-C-ähnlicher Port an 2025+-Modellen, der ausschließlich mit dem offiziellen DX525 funktioniert.",
+        "ja": "USB-C形状ながら純正DX525専用に制限された2025年モデルの拡張ポート。",
+        "fr": "Port au format USB-C des modèles 2025+ réservé uniquement au boîtier officiel DX525.",
+        "es": "Puerto con forma USB-C en modelos 2025+ limitado únicamente a la unidad oficial DX525.",
+        "zh": "群晖 2025 款机型上外观似 USB-C 的专有扩展口，仅适配官方 DX525，不兼容通用硬盘柜。"
+      },
+      "plain_explanations": {
+        "en": "Avoid spanning a single RAID pool across an external expansion cable on any brand; a loose cable can take down the entire volume. Create a separate pool on expansion bays.",
+        "de": "Erstelle niemals einen einzigen RAID-Pool über ein externes Erweiterungskabel; ein Wackelkontakt gefährdet das gesamte Volume.",
+        "ja": "どのメーカーでも拡張ケーブル越しに単一RAIDを跨ぐ構成は危険。拡張側には別プールを作成するのが鉄則。",
+        "fr": "N'étendez jamais un seul pool RAID à travers un câble externe ; créez un pool distinct sur l'unité d'extension.",
+        "es": "Evita extender un único pool RAID a través de un cable externo; crea siempre un pool separado.",
+        "zh": "任何品牌都不建议跨外部扩展线组单个存储池，线缆松动可能危及整池数据；扩展柜应单独建池。"
+      }
+    },
+    {
+      "id": "subtitle-burn-in",
+      "slug": "subtitle-burn-in",
+      "category": "transcoding",
+      "related_path": "/screener/",
+      "terms": {
+        "en": "Subtitle Burn-In (PGS / ASS)",
+        "de": "Untertitel-Einbrennen (PGS / ASS)",
+        "ja": "字幕焼き込み（PGS / ASS）",
+        "fr": "Incrustation de sous-titres (PGS / ASS)",
+        "es": "Incrustación de subtítulos (PGS / ASS)",
+        "zh": "字幕烧录（PGS / ASS）"
+      },
+      "short_defs": {
+        "en": "Image-based or styled subtitles force CPU frame compositing even when video decoding itself runs on QuickSync.",
+        "de": "Bild- oder Effekt-Untertitel erzwingen CPU-Last beim Einbrennen, selbst wenn das Video per QuickSync läuft.",
+        "ja": "画像字幕や装飾字幕は、映像自体がハードウェア変換できてもCPU合成を強いる場合がある。",
+        "fr": "Les sous-titres image ou stylisés forcent un compositing CPU même si le décodage vidéo utilise QuickSync.",
+        "es": "Los subtítulos de imagen o estilizados fuerzan composición en CPU incluso con QuickSync activo.",
+        "zh": "图形字幕或特效字幕即使视频本身开启了核显硬转，也可能触发单核 CPU 实时合成导致卡顿。"
+      },
+      "plain_explanations": {
+        "en": "Prefer external SRT text subtitles for effortless Direct Play, or pick stronger CPUs (i3-N305 / Pentium 8505 / i5-1235U) when streaming anime ASS or Blu-ray PGS subtitles.",
+        "de": "Nutze bevorzugt SRT-Textuntertitel für Direct Play oder stärkere CPUs (i3-N305 / 8505 / i5-1235U) für ASS/PGS.",
+        "ja": "SRTテキスト字幕なら負荷ゼロで再生可能。アニメのASSやBlu-rayのPGSを多用するならi3-N305以上が無難。",
+        "fr": "Privilégiez les sous-titres texte SRT pour le Direct Play, ou un CPU plus musclé (i3-N305 / 8505 / i5-1235U) pour ASS/PGS.",
+        "es": "Usa subtítulos de texto SRT para Direct Play, o elige CPU más potente (i3-N305 / 8505 / i5-1235U) para ASS/PGS.",
+        "zh": "日常观影优先外挂 SRT 文本字幕实现直通播放；若频繁播放蓝光 PGS 或动漫 ASS 字幕，建议选 i3-N305 / 8505 / i5-1235U。"
+      }
+    },
+    {
+      "id": "helium-vs-air-hdd",
+      "slug": "helium-vs-air-hdd",
+      "category": "drives",
+      "related_path": "/drives/",
+      "terms": {
+        "en": "Helium vs Air-Filled HDD",
+        "de": "Helium- vs. luftgefüllte HDD",
+        "ja": "ヘリウム充填 vs 空気充填HDD",
+        "fr": "HDD hélium vs air",
+        "es": "HDD de helio frente a aire",
+        "zh": "氦气盘 vs 空气盘"
+      },
+      "short_defs": {
+        "en": "Helium reduces platter drag, cutting idle wattage by 2–3W and dropping idle noise noticeably at 12TB+ capacities.",
+        "de": "Helium senkt den Luftwiderstand: 2–3 W weniger Leerlaufstrom und spürbar leiser ab ca. 12 TB.",
+        "ja": "ヘリウムは抵抗が少なく、12TB超クラスで待機電力が2〜3W低く静音性にも優れる。",
+        "fr": "L'hélium réduit la traînée, économisant 2 à 3 W au repos et réduisant le bruit dès 12 To.",
+        "es": "El helio reduce la fricción, ahorrando 2–3 W en reposo y bajando el ruido desde 12 TB.",
+        "zh": "氦气密度低可大幅减小盘片阻力，在 12TB 以上容量通常比空气盘省电 2～3W 且待机更安静。"
+      },
+      "plain_explanations": {
+        "en": "For example, air-filled 8TB IronWolf Pro ST8000NT001 idles at ~7.8W, whereas helium-filled 12TB WD Red Plus WD120EFBX idles at just 2.9W and 20 dBA.",
+        "de": "Die luftgefüllte 8-TB-IronWolf-Pro zieht im Leerlauf ~7,8 W, die heliumgefüllte 12-TB-WD120EFBX nur 2,9 W bei 20 dBA.",
+        "ja": "空気充填のIronWolf Pro 8TBが約7.8W待機なのに対し、ヘリウム充填WD120EFBX（12TB）は2.9W・20dBA。",
+        "fr": "Un IronWolf Pro 8 To à air consomme ~7,8 W au repos contre 2,9 W et 20 dBA pour le WD120EFBX 12 To hélium.",
+        "es": "Un IronWolf Pro 8 TB de aire consume ~7,8 W en reposo frente a 2,9 W y 20 dBA del WD120EFBX 12 TB de helio.",
+        "zh": "例如空气盘 IronWolf Pro 8TB 待机约 7.8W，而氦气盘 WD Red Plus 12TB（WD120EFBX）待机仅 2.9W、20 dBA。"
+      }
+    },
+    {
+      "id": "backup-3-2-1-rule",
+      "slug": "backup-3-2-1-rule",
+      "category": "storage",
+      "related_path": "/migration/",
+      "terms": {
+        "en": "3-2-1 Backup Rule",
+        "de": "3-2-1-Backup-Regel",
+        "ja": "3-2-1バックアップルール",
+        "fr": "Règle de sauvegarde 3-2-1",
+        "es": "Regla de copia 3-2-1",
+        "zh": "3-2-1 备份原则"
+      },
+      "short_defs": {
+        "en": "Keep 3 copies of important data on 2 different media types, with 1 copy stored off-site or offline.",
+        "de": "3 Kopien wichtiger Daten auf 2 unterschiedlichen Medien, davon 1 Kopie extern oder offline.",
+        "ja": "重要データは3つのコピー、2種類の媒体、うち1つは遠隔地・オフラインに保管する原則。",
+        "fr": "Conservez 3 copies sur 2 supports distincts, dont 1 hors site ou hors ligne.",
+        "es": "Mantén 3 copias en 2 medios distintos, con 1 copia fuera de sitio o desconectada.",
+        "zh": "重要数据保留 3 份副本，存于 2 种不同介质，其中 1 份放在异地或离线冷备。"
+      },
+      "plain_explanations": {
+        "en": "Fire, theft, PSU surges, accidental deletion, and ransomware destroy single-box RAID pools instantaneously. Always prepare an external cold backup before migrating NAS brands.",
+        "de": "Feuer, Diebstahl, Überspannung, Fehlbedienung oder Ransomware löschen ein einzelnes NAS-RAID sofort. Vor jedem Markenwechsel zuerst ein externes Backup erstellen.",
+        "ja": "火災・電源故障・誤削除・ランサムウェアは単一筐体RAIDを一瞬で破壊する。ブランド移行前は必ず外付け冷備を確保しよう。",
+        "fr": "Incendie, surtension, suppression accidentelle ou rançongiciel détruisent un RAID unique instantanément. Préparez toujours une sauvegarde externe avant migration.",
+        "es": "Incendios, picos eléctricos, borrados o ransomware destruyen un RAID único al instante. Prepara siempre una copia externa antes de migrar.",
+        "zh": "火灾、电源浪涌、误删或勒索软件会瞬间摧毁单机阵列。跨品牌迁徙前务必先准备好离线冷备盘。"
+      }
+    },
+    {
+      "id": "open-nas-specs",
+      "slug": "open-nas-specs",
+      "category": "data",
+      "related_path": "/data/",
+      "terms": {
+        "en": "open-nas-specs Dataset",
+        "de": "Datensatz open-nas-specs",
+        "ja": "open-nas-specs 公開データセット",
+        "fr": "Jeu de données open-nas-specs",
+        "es": "Conjunto de datos open-nas-specs",
+        "zh": "open-nas-specs 开源事实包"
+      },
+      "short_defs": {
+        "en": "Clean MIT/CC-BY-4.0 JSON and CSV hardware dataset published by HomeNASWiki with zero affiliate or tracking fields.",
+        "de": "Freier Hardware-Datensatz (MIT/CC-BY-4.0) von HomeNASWiki als JSON/CSV ohne Affiliate- oder Tracking-Felder.",
+        "ja": "アフィリエイトや追跡情報を完全に除外したMIT/CC-BY-4.0公開のJSON/CSVハードウェアデータ。",
+        "fr": "Jeu de données matériel libre (MIT/CC-BY-4.0) en JSON et CSV, sans lien affilié ni traceur.",
+        "es": "Datos de hardware libres (MIT/CC-BY-4.0) en JSON y CSV sin parámetros de afiliación ni rastreo.",
+        "zh": "HomeNASWiki 开源发布的纯净 JSON/CSV 硬件参数包（MIT + CC-BY-4.0），零商业追踪字段。"
+      },
+      "plain_explanations": {
+        "en": "Includes normalized NAS specs, CPU QuickSync tables, per-slot M.2 PCIe lanes, drive-lock history, and CMR/SMR drive registries for developers and AI agents.",
+        "de": "Enthält normalisierte NAS-Specs, CPU-QuickSync-Tabellen, M.2-Slot-Lanes, Sperr-Historien und CMR/SMR-Listen.",
+        "ja": "正規化NASスペック、CPU変換表、M.2スロット別帯域、ロック履歴、CMR/SMR一覧を収録。",
+        "fr": "Inclut specs NAS normalisées, profils CPU QuickSync, lignes M.2, historique des verrous et registres CMR/SMR.",
+        "es": "Incluye specs NAS normalizadas, perfiles CPU QuickSync, líneas M.2, historial de bloqueos y tablas CMR/SMR.",
+        "zh": "收录规范化 NAS 参数、CPU 核显转码表、逐槽 M.2 通道、盘锁历史与 CMR/SMR 清单，供开发者与 AI 工具直接引用。"
+      }
+    }
+  ]
+}
