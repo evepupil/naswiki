@@ -1,5 +1,5 @@
 import type { RefUpsTier } from "@homenas/catalog";
-import { roundTo, worstTrafficLight, type TrafficLightStatus } from "../common.js";
+import { roundTo, sanitizeCount, sanitizeNonNegative, worstTrafficLight, type TrafficLightStatus } from "../common.js";
 
 export const DEFAULT_HDD_STARTUP_SURGE_W = 12;
 export const DEFAULT_HDD_RUNNING_LOAD_W = 6;
@@ -43,22 +43,66 @@ export interface UpsRuntimeResult {
  * Peukert-adjusted battery runtime for safe NAS shutdown (>=15m safe, 8-15m caution, <8m danger).
  */
 export function calculateUpsRuntime(input: UpsRuntimeInput): UpsRuntimeResult {
-  const driveCount = Math.max(0, Math.floor(input.driveCount));
-  const nvmeCount = Math.max(0, Math.floor(input.nvmeCount ?? 0));
-  const nasLoadW = Math.max(0, input.nasLoadW);
-  const hddLoadW = Math.max(0, input.hddLoadW ?? DEFAULT_HDD_RUNNING_LOAD_W);
-  const hddStartupSurgeW = Math.max(hddLoadW, input.hddStartupSurgeW ?? DEFAULT_HDD_STARTUP_SURGE_W);
-  const nvmeLoadW = Math.max(0, input.nvmeLoadW ?? DEFAULT_UPS_NVME_LOAD_W);
-  const extraGearW = Math.max(0, input.extraGearW ?? 0);
-  const peukertExponent = Math.max(1.0, input.peukertExponent ?? DEFAULT_PEUKERT_EXPONENT);
-  const nominalHours = Math.max(1, input.nominalDischargeHours ?? DEFAULT_NOMINAL_DISCHARGE_HOURS);
+  const hasInvalidNumericInput =
+    !Number.isFinite(input.nasLoadW) ||
+    input.nasLoadW < 0 ||
+    !Number.isFinite(input.driveCount) ||
+    input.driveCount < 0 ||
+    (input.hddLoadW !== undefined && (!Number.isFinite(input.hddLoadW) || input.hddLoadW < 0)) ||
+    (input.extraGearW !== undefined && (!Number.isFinite(input.extraGearW) || input.extraGearW < 0)) ||
+    !Number.isFinite(input.ups.watt_rating) ||
+    input.ups.watt_rating <= 0 ||
+    !Number.isFinite(input.ups.battery_wh) ||
+    input.ups.battery_wh <= 0 ||
+    !Number.isFinite(input.ups.usable_efficiency) ||
+    input.ups.usable_efficiency <= 0;
+
+  if (hasInvalidNumericInput) {
+    return {
+      upsId: input.ups.id,
+      upsLabel: `${input.ups.tier_label} (${input.ups.representative_model})`,
+      upsWattRating: sanitizeNonNegative(input.ups.watt_rating, 0),
+      batteryWh: sanitizeNonNegative(input.ups.battery_wh, 0),
+      usableBatteryWh: 0,
+      runningLoadW: 0,
+      peakStartupLoadW: 0,
+      loadPct: 0,
+      loadStatus: "danger",
+      linearRuntimeMinutes: 0,
+      peukertDeratingFactor: 1,
+      estimatedRuntimeMinutes: 0,
+      runtimeStatus: "danger",
+      overallStatus: "danger",
+      warnings: ["Invalid or non-finite load/UPS parameters supplied; cannot verify safe UPS runtime."],
+    };
+  }
+
+  const driveCount = sanitizeCount(input.driveCount, 0);
+  const nvmeCount = sanitizeCount(input.nvmeCount, 0);
+  const nasLoadW = sanitizeNonNegative(input.nasLoadW, 0);
+  const hddLoadW = sanitizeNonNegative(input.hddLoadW, DEFAULT_HDD_RUNNING_LOAD_W);
+  const hddStartupSurgeW = Math.max(hddLoadW, sanitizeNonNegative(input.hddStartupSurgeW, DEFAULT_HDD_STARTUP_SURGE_W));
+  const nvmeLoadW = sanitizeNonNegative(input.nvmeLoadW, DEFAULT_UPS_NVME_LOAD_W);
+  const extraGearW = sanitizeNonNegative(input.extraGearW, 0);
+  const peukertExponent = Math.max(
+    1.0,
+    input.peukertExponent !== undefined && Number.isFinite(input.peukertExponent)
+      ? input.peukertExponent
+      : DEFAULT_PEUKERT_EXPONENT,
+  );
+  const nominalHours = Math.max(
+    1,
+    input.nominalDischargeHours !== undefined && Number.isFinite(input.nominalDischargeHours)
+      ? input.nominalDischargeHours
+      : DEFAULT_NOMINAL_DISCHARGE_HOURS,
+  );
 
   const runningLoadW = nasLoadW + driveCount * hddLoadW + nvmeCount * nvmeLoadW + extraGearW;
   const peakStartupLoadW = nasLoadW + driveCount * hddStartupSurgeW + nvmeCount * nvmeLoadW + extraGearW;
 
   const loadPct = (peakStartupLoadW / input.ups.watt_rating) * 100;
   let loadStatus: TrafficLightStatus = "safe";
-  if (loadPct > 100) {
+  if (!Number.isFinite(loadPct) || loadPct > 100) {
     loadStatus = "danger";
   } else if (loadPct > 80) {
     loadStatus = "caution";
@@ -81,12 +125,14 @@ export function calculateUpsRuntime(input: UpsRuntimeInput): UpsRuntimeResult {
       estimatedRuntimeMinutes = linearRuntimeMinutes;
     }
   } else {
-    linearRuntimeMinutes = 999;
-    estimatedRuntimeMinutes = 999;
+    linearRuntimeMinutes = 0;
+    estimatedRuntimeMinutes = 0;
   }
 
   let runtimeStatus: TrafficLightStatus = "safe";
-  if (estimatedRuntimeMinutes < 8) {
+  if (runningLoadW <= 0) {
+    runtimeStatus = "caution";
+  } else if (estimatedRuntimeMinutes < 8) {
     runtimeStatus = "danger";
   } else if (estimatedRuntimeMinutes < 15) {
     runtimeStatus = "caution";

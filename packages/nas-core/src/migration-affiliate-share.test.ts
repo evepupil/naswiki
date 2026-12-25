@@ -72,7 +72,8 @@ describe("synology-migrator", () => {
     expect(dxpCard?.migrationType).toBe("cold_backup_and_rebuild");
     expect(dxpCard?.reverseDowngradeDanger).toBe(false);
     expect(dxpCard?.migrationCost.stagingBackupRequired).toBe(true);
-    expect(dxpCard?.migrationCost.stagingBackupDriveCount).toBe(1);
+    // 16 TiB data exceeds one 16TB external drive's ~14.26 TiB usable binary capacity -> requires 2 drives
+    expect(dxpCard?.migrationCost.stagingBackupDriveCount).toBe(2);
     expect(dxpCard?.migrationCost.stagingBackupCost).toBeGreaterThan(0);
     expect(dxpCard?.migrationCost.estimatedTotalMigrationCost).toBe(
       dxpCard !== undefined ? dxpCard.migrationCost.chassisCost + dxpCard.migrationCost.stagingBackupCost : -1,

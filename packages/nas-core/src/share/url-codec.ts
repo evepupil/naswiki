@@ -11,7 +11,12 @@ import {
 } from "@homenas/catalog";
 import { SYNOLOGY_ECOSYSTEM_DEPENDENCIES, type SynologyEcosystemDependency } from "../migration/synology-migrator.js";
 import type { DriveFreedomPolicy } from "../screener/drive-lock-eval.js";
-import type { NetworkRequirement, NoisePreset, ScreenerConstraints } from "../screener/screener-engine.js";
+import type {
+  NetworkRequirement,
+  NoisePreset,
+  ScreenerConstraints,
+  StorageTypeFilter,
+} from "../screener/screener-engine.js";
 import type { TariffMode } from "../tco/power-tco.js";
 
 export interface DecodedShareState<T> {
@@ -39,6 +44,8 @@ export interface TcoShareState {
   readonly flatRateOverride: number | null;
   readonly peakRateOverride: number | null;
   readonly offPeakRateOverride: number | null;
+  readonly peakHoursPerDay?: number;
+  readonly extraUpsGearW?: number;
   readonly activeHours: number;
   readonly idleHours: number;
   readonly sleepHours: number;
@@ -70,8 +77,9 @@ export const DEFAULT_SCREENER_STATE: ScreenerConstraints = {
   allowDriveLockScript: false,
   minNetwork: "2.5g",
   noisePreset: "living_room",
-  minBays: 2,
-  maxBays: 8,
+  minBays: 0,
+  maxBays: 12,
+  storageType: "any",
   maxBudget: null,
   budgetCurrency: "USD",
 };
@@ -83,6 +91,8 @@ export const DEFAULT_TCO_STATE: TcoShareState = {
   flatRateOverride: null,
   peakRateOverride: null,
   offPeakRateOverride: null,
+  peakHoursPerDay: 12,
+  extraUpsGearW: 0,
   activeHours: 4,
   idleHours: 14,
   sleepHours: 6,
@@ -155,6 +165,18 @@ const SHORT_TO_NOISE: Record<string, NoisePreset> = {
   bed: "bedroom",
   liv: "living_room",
   any: "unlimited",
+};
+
+const STORAGE_TYPE_SHORT: Record<StorageTypeFilter, string> = {
+  any: "any",
+  hdd: "hdd",
+  all_flash: "af",
+};
+const SHORT_TO_STORAGE_TYPE: Record<string, StorageTypeFilter> = {
+  any: "any",
+  hdd: "hdd",
+  af: "all_flash",
+  all_flash: "all_flash",
 };
 
 const DEP_SHORT: Record<SynologyEcosystemDependency, string> = {
@@ -362,6 +384,9 @@ export function encodeScreenerState(state: ScreenerConstraints): string {
   if (state.maxBays !== undefined) {
     params.set("xb", String(state.maxBays));
   }
+  if (state.storageType !== undefined && state.storageType !== "any") {
+    params.set("st", STORAGE_TYPE_SHORT[state.storageType]);
+  }
   if (state.maxBudget !== undefined && state.maxBudget !== null) {
     params.set("bud", String(state.maxBudget));
   }
@@ -433,12 +458,23 @@ export function decodeScreenerState(query: string | URLSearchParams): DecodedSha
     }
   }
 
-  let minBays = parseIntParam(params, "nb", 1, 24, DEFAULT_SCREENER_STATE.minBays ?? 2, invalidParams);
-  let maxBays = parseIntParam(params, "xb", 1, 24, DEFAULT_SCREENER_STATE.maxBays ?? 8, invalidParams);
+  let minBays = parseIntParam(params, "nb", 0, 24, DEFAULT_SCREENER_STATE.minBays ?? 0, invalidParams);
+  let maxBays = parseIntParam(params, "xb", 0, 24, DEFAULT_SCREENER_STATE.maxBays ?? 12, invalidParams);
   if (minBays > maxBays) {
     invalidParams.push("nb", "xb");
-    minBays = DEFAULT_SCREENER_STATE.minBays ?? 2;
-    maxBays = DEFAULT_SCREENER_STATE.maxBays ?? 8;
+    minBays = DEFAULT_SCREENER_STATE.minBays ?? 0;
+    maxBays = DEFAULT_SCREENER_STATE.maxBays ?? 12;
+  }
+
+  const rawSt = params.get("st");
+  let storageType: StorageTypeFilter = DEFAULT_SCREENER_STATE.storageType ?? "any";
+  if (rawSt !== null) {
+    const mapped = SHORT_TO_STORAGE_TYPE[rawSt];
+    if (mapped !== undefined) {
+      storageType = mapped;
+    } else {
+      invalidParams.push("st");
+    }
   }
 
   const maxBudget = parseOptionalPositiveNumber(params, "bud", 50000, null, invalidParams);
@@ -461,6 +497,7 @@ export function decodeScreenerState(query: string | URLSearchParams): DecodedSha
       noisePreset,
       minBays,
       maxBays,
+      storageType,
       maxBudget,
       budgetCurrency,
     },
@@ -543,6 +580,12 @@ export function encodeTcoState(state: TcoShareState): string {
   if (state.offPeakRateOverride !== null) {
     params.set("op", String(state.offPeakRateOverride));
   }
+  if (state.peakHoursPerDay !== undefined && state.peakHoursPerDay !== 12) {
+    params.set("ph", String(state.peakHoursPerDay));
+  }
+  if (state.extraUpsGearW !== undefined && state.extraUpsGearW > 0) {
+    params.set("ew", String(state.extraUpsGearW));
+  }
   params.set("ah", String(state.activeHours));
   params.set("ih", String(state.idleHours));
   params.set("sh", String(state.sleepHours));
@@ -573,6 +616,8 @@ export function decodeTcoState(query: string | URLSearchParams): DecodedShareSta
   const flatRateOverride = parseOptionalPositiveNumber(params, "er", 500, null, invalidParams);
   const peakRateOverride = parseOptionalPositiveNumber(params, "pk", 500, null, invalidParams);
   const offPeakRateOverride = parseOptionalPositiveNumber(params, "op", 500, null, invalidParams);
+  const peakHoursPerDay = parseNumberParam(params, "ph", 0, 24, DEFAULT_TCO_STATE.peakHoursPerDay ?? 12, invalidParams);
+  const extraUpsGearW = parseNumberParam(params, "ew", 0, 1000, DEFAULT_TCO_STATE.extraUpsGearW ?? 0, invalidParams);
 
   let activeHours = parseNumberParam(params, "ah", 0, 24, DEFAULT_TCO_STATE.activeHours, invalidParams);
   let idleHours = parseNumberParam(params, "ih", 0, 24, DEFAULT_TCO_STATE.idleHours, invalidParams);
@@ -594,6 +639,8 @@ export function decodeTcoState(query: string | URLSearchParams): DecodedShareSta
       flatRateOverride,
       peakRateOverride,
       offPeakRateOverride,
+      peakHoursPerDay,
+      extraUpsGearW,
       activeHours,
       idleHours,
       sleepHours,

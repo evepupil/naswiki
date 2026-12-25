@@ -7,5 +7,6 @@ export * from "./screener/transcode-grader.js";
 export * from "./share/markdown-export.js";
 export * from "./share/url-codec.js";
 export * from "./tco/capacity-tib.js";
+export * from "./tco/memory-constraints.js";
 export * from "./tco/power-tco.js";
 export * from "./tco/ups-runtime.js";

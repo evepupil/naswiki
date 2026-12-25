@@ -192,11 +192,7 @@ function evaluateSataLock(
   }
 }
 
-function evaluateM2Lock(
-  nas: NasModel,
-  freedomPolicy: DriveFreedomPolicy,
-  allowCommunityScript: boolean,
-): M2DriveLockStatus {
+function evaluateM2Lock(nas: NasModel, freedomPolicy: DriveFreedomPolicy): M2DriveLockStatus {
   const minOsVersion = nas.drive_lock_min_os_ver;
   const scriptAvailable = nas.drive_lock_script_workaround;
   const scriptUrl = scriptAvailable ? (nas.drive_lock_script_url ?? DEFAULT_SYNOLOGY_M2_SCRIPT_URL) : null;
@@ -233,7 +229,8 @@ function evaluateM2Lock(
     case "cache_only_hcl":
     case "vendor_locked": {
       const osTag = minOsVersion !== null ? ` (${minOsVersion})` : "";
-      if (freedomPolicy === "require_open_m2_no_script" && !allowCommunityScript) {
+      // Strict "no script" redline unconditionally blocks locked M.2 slots regardless of allowCommunityScript.
+      if (freedomPolicy === "require_open_m2_no_script") {
         return {
           policy: nas.m2_drive_lock_policy,
           status: "danger",
@@ -282,7 +279,7 @@ export function evaluateDriveLock(
   const allowCommunityScript = options.allowCommunityScript ?? false;
 
   const sata = evaluateSataLock(nas, freedomPolicy, allowCommunityScript);
-  const m2 = evaluateM2Lock(nas, freedomPolicy, allowCommunityScript);
+  const m2 = evaluateM2Lock(nas, freedomPolicy);
   const m2SlotAnalysis = evaluateM2Slots(nas.id, m2Slots);
   const overallStatus = worstTrafficLight([sata.status, m2.status]);
 

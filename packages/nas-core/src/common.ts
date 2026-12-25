@@ -36,8 +36,31 @@ export function worstTrafficLight(statuses: readonly TrafficLightStatus[]): Traf
  * Rounds a finite floating-point number to a fixed number of decimal places.
  */
 export function roundTo(value: number, decimals: number): number {
+  if (!Number.isFinite(value)) {
+    return 0;
+  }
   const factor = 10 ** decimals;
   return Math.round((value + Number.EPSILON) * factor) / factor;
+}
+
+/**
+ * Clamps a numeric input to a finite non-negative number, falling back when NaN/Infinity/negative.
+ */
+export function sanitizeNonNegative(value: number | null | undefined, fallback = 0): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    return fallback;
+  }
+  return value;
+}
+
+/**
+ * Clamps an integer count input to a finite non-negative integer.
+ */
+export function sanitizeCount(value: number | null | undefined, fallback = 0): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    return fallback;
+  }
+  return Math.floor(value);
 }
 
 export interface RegionalPriceFields {

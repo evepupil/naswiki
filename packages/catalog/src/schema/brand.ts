@@ -6,6 +6,7 @@ export type ScrapeTier = (typeof SCRAPE_TIERS)[number];
 export const ScrapeTierSchema = z.enum(SCRAPE_TIERS);
 
 export const AFFILIATE_PROGRAMS = [
+  "direct",
   "ugreen_awin",
   "terramaster_goaffpro",
   "zimaspace_awin",

@@ -1,4 +1,5 @@
 import {
+  convertCurrency,
   ELECTRICITY_PRESETS,
   isWdRedSmrEfaxModel,
   type CurrencyCode,
@@ -7,7 +8,14 @@ import {
   type RaidMode,
   type RefHdd,
 } from "@homenas/catalog";
-import { getRegionDefaultCurrency, resolveRegionalPrice, roundTo, type TrafficLightStatus } from "../common.js";
+import {
+  getRegionDefaultCurrency,
+  resolveRegionalPrice,
+  roundTo,
+  sanitizeCount,
+  sanitizeNonNegative,
+  type TrafficLightStatus,
+} from "../common.js";
 
 /** Exact decimal TB to binary TiB conversion factor: 10^12 / 2^40. */
 export const TB_TO_TIB = 1_000_000_000_000 / 1_099_511_627_776;
@@ -347,7 +355,10 @@ function findSafeCmrReplacement(
     (6 * unsafeHdd.power_load_w + 14 * unsafeHdd.power_idle_w + 4 * unsafeHdd.power_idle_w * 0.25) / 24;
   const safeAvgW = (6 * chosen.power_load_w + 14 * chosen.power_idle_w + 4 * chosen.power_idle_w * 0.25) / 24;
   const kwhDelta3Yr = (safeAvgW - unsafeAvgW) * driveCount * 26.28;
-  const rate = electricityRateOverride ?? ELECTRICITY_PRESETS[region].ratePerKwh;
+  const preset = ELECTRICITY_PRESETS[region];
+  const presetRateInTargetCurrency =
+    preset.currency === currency ? preset.ratePerKwh : convertCurrency(preset.ratePerKwh, preset.currency, currency);
+  const rate = sanitizeNonNegative(electricityRateOverride ?? presetRateInTargetCurrency, presetRateInTargetCurrency);
   const estimated3YrPowerDelta = roundTo(kwhDelta3Yr * rate, currency === "JPY" ? 0 : 2);
   const estimated3YrTcoDelta = roundTo(totalHardwareDelta + estimated3YrPowerDelta, currency === "JPY" ? 0 : 2);
 
@@ -368,22 +379,28 @@ function findSafeCmrReplacement(
  */
 export function calculateCapacityTib(input: CapacityCalculationInput): CapacityCalculationResult {
   const raidMode = normalizeRaidMode(input.raidMode);
+  const safeSingleDriveTb = sanitizeNonNegative(input.hdd.capacity_tb, 0);
+  const safeDriveCount = sanitizeCount(input.driveCount, 0);
   const driveCapacitiesTb =
     input.driveCapacitiesTb !== undefined && input.driveCapacitiesTb.length > 0
-      ? input.driveCapacitiesTb
-      : Array.from({ length: Math.max(0, Math.floor(input.driveCount)) }, () => input.hdd.capacity_tb);
+      ? input.driveCapacitiesTb.map((cap) => sanitizeNonNegative(cap, 0)).filter((cap) => cap > 0)
+      : Array.from({ length: safeDriveCount }, () => safeSingleDriveTb).filter((cap) => cap > 0);
   const driveCount = driveCapacitiesTb.length;
-  const singleDriveTb = input.hdd.capacity_tb;
+  const singleDriveTb = safeSingleDriveTb;
   const singleDriveTib = tbToTib(singleDriveTb);
 
   const rawTotalTb = driveCapacitiesTb.reduce((acc, cap) => acc + cap, 0);
   const rawTotalTib = tbToTib(rawTotalTb);
 
-  const fsParams = getFilesystemOverheadParams(input.filesystemProfile, input.zfsHeadroomPct);
+  const safeZfsHeadroom =
+    input.zfsHeadroomPct !== undefined && Number.isFinite(input.zfsHeadroomPct)
+      ? Math.max(0, Math.min(0.5, input.zfsHeadroomPct))
+      : undefined;
+  const fsParams = getFilesystemOverheadParams(input.filesystemProfile, safeZfsHeadroom);
   const effectiveDrivesTib = driveCapacitiesTb.map((tb) =>
     Math.max(0, tbToTib(tb - fsParams.systemPartitionTbPerDrive)),
   );
-  const systemPartitionOverheadTib = rawTotalTib - effectiveDrivesTib.reduce((acc, v) => acc + v, 0);
+  const systemPartitionOverheadTib = Math.max(0, rawTotalTib - effectiveDrivesTib.reduce((acc, v) => acc + v, 0));
 
   const raidCalc = computeRaidUsableTib(effectiveDrivesTib, raidMode);
   const raidUsableTib = raidCalc.valid ? raidCalc.usableTib : 0;

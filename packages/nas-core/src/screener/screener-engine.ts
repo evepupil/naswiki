@@ -9,6 +9,9 @@ export type NoisePreset = (typeof NOISE_PRESETS)[number];
 export const NETWORK_REQUIREMENTS = ["1g", "2.5g", "10g_native", "10g_or_pcie"] as const;
 export type NetworkRequirement = (typeof NETWORK_REQUIREMENTS)[number];
 
+export const STORAGE_TYPE_FILTERS = ["any", "hdd", "all_flash"] as const;
+export type StorageTypeFilter = (typeof STORAGE_TYPE_FILTERS)[number];
+
 export const SCREENER_DIMENSIONS = ["transcode", "drive_lock", "memory", "network", "noise", "bays_budget"] as const;
 export type ScreenerDimension = (typeof SCREENER_DIMENSIONS)[number];
 
@@ -30,6 +33,7 @@ export interface ScreenerConstraints {
   readonly maxNoiseIdleDba?: number | null;
   readonly minBays?: number;
   readonly maxBays?: number;
+  readonly storageType?: StorageTypeFilter;
   readonly maxBudget?: number | null;
   readonly budgetCurrency?: CurrencyCode;
   readonly includeDiscontinued?: boolean;
@@ -349,23 +353,34 @@ function evaluateNoiseCell(nas: NasModel, maxNoiseDba: number | null): ScreenerD
 
 function evaluateBaysAndBudgetCell(
   nas: NasModel,
+  m2SlotCount: number,
   constraints: ScreenerConstraints,
   priceInBudgetCurrency: number,
   currency: CurrencyCode,
 ): ScreenerDimensionCell {
   const sourceUrl = nas.source_urls[0] ?? nas.official_product_url;
-  const totalBays = nas.bays_35_sata + nas.bays_25_dedicated;
-  const minBays = constraints.minBays ?? 1;
+  const sataBays = nas.bays_35_sata + nas.bays_25_dedicated;
+  const isAllFlash = sataBays === 0 && (nas.form_factor === "all_flash" || m2SlotCount > 0);
+  const effectiveBays = isAllFlash ? m2SlotCount : sataBays;
+  const storageType = constraints.storageType ?? "any";
+  const minBays = constraints.minBays ?? 0;
   const maxBays = constraints.maxBays ?? 64;
   const maxBudget = constraints.maxBudget ?? null;
 
   const issues: string[] = [];
   let status: TrafficLightStatus = "safe";
 
-  if (totalBays < minBays || totalBays > maxBays) {
+  if (storageType === "all_flash" && !isAllFlash) {
     status = "danger";
+    issues.push(`Chassis has ${String(sataBays)} SATA bay(s) and is not a pure all-flash NVMe NAS.`);
+  } else if (storageType === "hdd" && sataBays === 0) {
+    status = "danger";
+    issues.push(`All-flash NVMe chassis (${String(m2SlotCount)}x M.2) has no 3.5"/2.5" SATA HDD bays.`);
+  } else if (effectiveBays < minBays || effectiveBays > maxBays) {
+    status = "danger";
+    const bayKind = isAllFlash ? "M.2 NVMe" : "internal SATA";
     issues.push(
-      `Chassis provides ${String(totalBays)} internal SATA bay(s), outside the requested ${String(minBays)}-${String(maxBays)} bay range.`,
+      `Chassis provides ${String(effectiveBays)} ${bayKind} bay(s), outside the requested ${String(minBays)}-${String(maxBays)} bay range.`,
     );
   }
 
@@ -384,13 +399,13 @@ function evaluateBaysAndBudgetCell(
   }
 
   const priceLabel = priceInBudgetCurrency > 0 ? `${String(priceInBudgetCurrency)} ${currency}` : "Price TBD";
+  const baySummary = isAllFlash ? `${String(m2SlotCount)}-bay NVMe` : `${String(sataBays)}-bay`;
 
   return {
     dimension: "bays_budget",
     status,
-    summary: `${String(totalBays)}-bay · ${priceLabel}`,
-    detail:
-      issues.length > 0 ? issues.join(" ") : `${String(totalBays)} internal bay(s) and ${priceLabel} fit target range.`,
+    summary: `${baySummary} · ${priceLabel}`,
+    detail: issues.length > 0 ? issues.join(" ") : `${baySummary} and ${priceLabel} fit target range.`,
     confidence: nas.confidence,
     sourceUrl,
     verifiedDate: nas.verified_date,
@@ -515,7 +530,13 @@ export function runNasScreener(constraints: ScreenerConstraints, catalog: Screen
     const memoryCell = evaluateMemoryCell(nas, constraints);
     const networkCell = evaluateNetworkCell(nas, constraints.minNetwork);
     const noiseCell = evaluateNoiseCell(nas, maxNoiseDba);
-    const baysBudgetCell = evaluateBaysAndBudgetCell(nas, constraints, priceInBudgetCurrency, budgetCurrency);
+    const baysBudgetCell = evaluateBaysAndBudgetCell(
+      nas,
+      driveLock.m2SlotAnalysis.slotCount,
+      constraints,
+      priceInBudgetCurrency,
+      budgetCurrency,
+    );
 
     const cells: Record<ScreenerDimension, ScreenerDimensionCell> = {
       transcode: transcodeCell,

@@ -77,12 +77,13 @@ describe("drive-lock-eval", () => {
     expect(strictM2Result.m2.status).toBe("danger");
     expect(strictM2Result.overallStatus).toBe("danger");
 
-    // User allows 007revad script -> M.2 drops to caution instead of danger
-    const scriptAcceptedResult = evaluateDriveLock(ds925, TEST_M2_SLOTS, {
+    // Strict no-script policy MUST stay danger even when allowCommunityScript is true (P1-11 fix)
+    const scriptAttemptOnStrictPolicy = evaluateDriveLock(ds925, TEST_M2_SLOTS, {
       freedomPolicy: "require_open_m2_no_script",
       allowCommunityScript: true,
     });
-    expect(scriptAcceptedResult.m2.status).toBe("caution");
+    expect(scriptAttemptOnStrictPolicy.m2.status).toBe("danger");
+    expect(scriptAttemptOnStrictPolicy.overallStatus).toBe("danger");
   });
 
   it("detects asymmetric M.2 PCIe lanes on UGREEN DXP4800 Plus and PCIe 3.0 x1 cap on F4-424 Pro", () => {

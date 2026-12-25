@@ -35,7 +35,15 @@ export interface OpenAlternativeRecommendation {
   readonly nasId: string;
   readonly fullName: string;
   readonly brandId: string;
+  readonly brandName: string;
   readonly bays: number;
+  readonly lanGbps: number;
+  readonly reasonKey: "buy.altReasonOpenBays";
+  readonly reasonParams: {
+    readonly bays: number;
+    readonly brand: string;
+    readonly lanGbps: number;
+  };
   readonly reason: string;
   readonly primaryOffer: RoutedAffiliateOffer | null;
 }
@@ -82,11 +90,13 @@ const MULTI_CATEGORY_BRANDS_NEEDING_NAS_GUARD = new Set(["ugreen", "beelink", "m
 function isRakutenRetailer(retailer: RetailerTemplate): boolean {
   const idLower = retailer.id.toLowerCase();
   const nameLower = retailer.name.toLowerCase();
+  const templateLower = retailer.search_url_template.toLowerCase();
   return (
     idLower.includes("rakuten") ||
     nameLower.includes("rakuten") ||
     nameLower.includes("楽天") ||
     nameLower.includes("乐天") ||
+    templateLower.includes("rakuten") ||
     retailer.domains.some((d) => d.toLowerCase().includes("rakuten"))
   );
 }
@@ -306,7 +316,15 @@ export function routeNasOffers(
         nasId: alt.id,
         fullName: alt.full_name,
         brandId: alt.brand_id,
+        brandName: altBrandName,
         bays: targetBays,
+        lanGbps: alt.max_native_lan_gbps,
+        reasonKey: "buy.altReasonOpenBays",
+        reasonParams: {
+          bays: targetBays,
+          brand: altBrandName,
+          lanGbps: alt.max_native_lan_gbps,
+        },
         reason: `Same ${String(targetBays)}-bay class with open SATA & M.2 drive pools, ${String(alt.max_native_lan_gbps)}GbE LAN, and third-party OS support.`,
         primaryOffer,
       });

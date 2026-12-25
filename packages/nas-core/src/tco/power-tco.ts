@@ -8,7 +8,13 @@ import {
   type RefRamModule,
   type RefUpsTier,
 } from "@homenas/catalog";
-import { getRegionDefaultCurrency, resolveRegionalPrice, roundTo } from "../common.js";
+import {
+  getRegionDefaultCurrency,
+  resolveRegionalPrice,
+  roundTo,
+  sanitizeCount,
+  sanitizeNonNegative,
+} from "../common.js";
 import {
   calculateCapacityTib,
   type CapacityCalculationResult,
@@ -26,6 +32,59 @@ export const DEFAULT_NVME_IDLE_W = 0.8;
 export const DEFAULT_NVME_LOAD_W = 3.5;
 export const DEFAULT_NVME_SLEEP_W = 0.2;
 export const DEFAULT_HDD_SLEEP_FACTOR = 0.25;
+
+/**
+ * Reference 3.5" SATA HDD power baseline used by major NAS vendors (Synology, QNAP,
+ * UGREEN, TerraMaster, ASUSTOR, WD, Buffalo) when publishing fully populated chassis wattage.
+ */
+export const REFERENCE_POPULATED_HDD_IDLE_W = 3.4;
+export const REFERENCE_POPULATED_HDD_LOAD_W = 5.3;
+export const REFERENCE_POPULATED_HDD_SLEEP_W = 0.85;
+
+export interface ChassisBasePowerWatts {
+  readonly basis: "populated_drives" | "diskless";
+  readonly sleepW: number;
+  readonly idleW: number;
+  readonly loadW: number;
+}
+
+/**
+ * Resolves diskless chassis baseline wattage from published NAS specs so that adding
+ * `driveCount * hddPower` never double-counts HDD wattage on populated-spec vendors.
+ */
+export function resolveChassisBasePowerW(nas: NasModel): ChassisBasePowerWatts {
+  const rawIdleW = sanitizeNonNegative(nas.power_idle_w, 22);
+  const rawLoadW = sanitizeNonNegative(nas.power_load_w, Math.max(rawIdleW + 12, 35));
+  const rawSleepW = sanitizeNonNegative(nas.power_sleep_w, rawIdleW * 0.5);
+
+  const inferredBasis: "populated_drives" | "diskless" =
+    nas.power_measurement_basis ?? (nas.bays_35_sata > 0 ? "populated_drives" : "diskless");
+
+  if (inferredBasis === "diskless" || nas.bays_35_sata <= 0) {
+    return {
+      basis: "diskless",
+      sleepW: rawSleepW,
+      idleW: rawIdleW,
+      loadW: rawLoadW,
+    };
+  }
+
+  const refBayCount = nas.bays_35_sata;
+  const idleFloor = Math.min(rawIdleW, 6);
+  const loadFloor = Math.min(rawLoadW, 12);
+  const sleepFloor = Math.min(rawSleepW, 2.5);
+
+  const idleW = Math.max(idleFloor, rawIdleW - refBayCount * REFERENCE_POPULATED_HDD_IDLE_W);
+  const loadW = Math.max(loadFloor, idleW + 2, rawLoadW - refBayCount * REFERENCE_POPULATED_HDD_LOAD_W);
+  const sleepW = Math.max(sleepFloor, Math.min(idleW, rawSleepW - refBayCount * REFERENCE_POPULATED_HDD_SLEEP_W));
+
+  return {
+    basis: "populated_drives",
+    sleepW,
+    idleW,
+    loadW,
+  };
+}
 
 export interface DailyDutyCycle {
   readonly activeHours: number;
@@ -127,9 +186,9 @@ export interface TcoComparisonResult {
 }
 
 function normalizeDutyCycle(cycle: DailyDutyCycle): DailyDutyCycle {
-  const active = Math.max(0, cycle.activeHours);
-  const idle = Math.max(0, cycle.idleHours);
-  const sleep = Math.max(0, cycle.sleepHours);
+  const active = sanitizeNonNegative(cycle.activeHours, 0);
+  const idle = sanitizeNonNegative(cycle.idleHours, 0);
+  const sleep = sanitizeNonNegative(cycle.sleepHours, 0);
   const sum = active + idle + sleep;
   if (sum <= 0) {
     return { activeHours: 4, idleHours: 14, sleepHours: 6 };
@@ -157,18 +216,18 @@ export function calculatePowerAndElectricity3Yr(params: {
   readonly dutyCycle: DailyDutyCycle;
   readonly tariff: ElectricityTariffConfig;
 }): PowerEstimateResult {
-  const nvmeCount = Math.max(0, Math.floor(params.nvmeCount ?? 0));
-  const driveCount = Math.max(0, Math.floor(params.driveCount));
+  const nvmeCount = sanitizeCount(params.nvmeCount, 0);
+  const driveCount = sanitizeCount(params.driveCount, 0);
   const cycle = normalizeDutyCycle(params.dutyCycle);
 
-  const nasIdleW = params.nas.power_idle_w ?? 22;
-  const nasLoadW = params.nas.power_load_w ?? Math.max(nasIdleW + 12, 35);
-  const nasSleepW = params.nas.power_sleep_w ?? nasIdleW * 0.5;
-  const hddSleepW = params.hdd.power_idle_w * DEFAULT_HDD_SLEEP_FACTOR;
+  const chassisBase = resolveChassisBasePowerW(params.nas);
+  const hddIdleW = sanitizeNonNegative(params.hdd.power_idle_w, 0);
+  const hddLoadW = sanitizeNonNegative(params.hdd.power_load_w, hddIdleW);
+  const hddSleepW = hddIdleW * DEFAULT_HDD_SLEEP_FACTOR;
 
-  const activeWatts = nasLoadW + driveCount * params.hdd.power_load_w + nvmeCount * DEFAULT_NVME_LOAD_W;
-  const idleWatts = nasIdleW + driveCount * params.hdd.power_idle_w + nvmeCount * DEFAULT_NVME_IDLE_W;
-  const sleepWatts = nasSleepW + driveCount * hddSleepW + nvmeCount * DEFAULT_NVME_SLEEP_W;
+  const activeWatts = chassisBase.loadW + driveCount * hddLoadW + nvmeCount * DEFAULT_NVME_LOAD_W;
+  const idleWatts = chassisBase.idleW + driveCount * hddIdleW + nvmeCount * DEFAULT_NVME_IDLE_W;
+  const sleepWatts = chassisBase.sleepW + driveCount * hddSleepW + nvmeCount * DEFAULT_NVME_SLEEP_W;
 
   const averageWatts =
     (cycle.activeHours * activeWatts + cycle.idleHours * idleWatts + cycle.sleepHours * sleepWatts) / HOURS_PER_DAY;
@@ -180,16 +239,31 @@ export function calculatePowerAndElectricity3Yr(params: {
   const currency = params.tariff.currency ?? preset.currency;
   const decimals = currency === "JPY" ? 0 : 2;
 
-  const flatRate = params.tariff.flatRatePerKwhOverride ?? preset.ratePerKwh;
-  const peakRate = params.tariff.peakRatePerKwhOverride ?? preset.peakRatePerKwh;
-  const offPeakRate = params.tariff.offPeakRatePerKwhOverride ?? preset.offPeakRatePerKwh;
+  const toTargetCurrency = (rateInPresetCurrency: number): number =>
+    preset.currency === currency
+      ? rateInPresetCurrency
+      : convertCurrency(rateInPresetCurrency, preset.currency, currency);
+
+  const flatRate = sanitizeNonNegative(
+    params.tariff.flatRatePerKwhOverride ?? toTargetCurrency(preset.ratePerKwh),
+    toTargetCurrency(preset.ratePerKwh),
+  );
+  const peakRate = sanitizeNonNegative(
+    params.tariff.peakRatePerKwhOverride ?? toTargetCurrency(preset.peakRatePerKwh),
+    toTargetCurrency(preset.peakRatePerKwh),
+  );
+  const offPeakRate = sanitizeNonNegative(
+    params.tariff.offPeakRatePerKwhOverride ?? toTargetCurrency(preset.offPeakRatePerKwh),
+    toTargetCurrency(preset.offPeakRatePerKwh),
+  );
 
   let dailyPeakKwh = 0;
   let dailyOffPeakKwh = 0;
   let threeYearElectricityCost = 0;
 
   if (params.tariff.mode === "tou") {
-    const peakHoursBudget = Math.max(0, Math.min(HOURS_PER_DAY, params.tariff.peakHoursPerDay ?? 12));
+    const rawPeakHours = params.tariff.peakHoursPerDay ?? 12;
+    const peakHoursBudget = Math.max(0, Math.min(HOURS_PER_DAY, Number.isFinite(rawPeakHours) ? rawPeakHours : 12));
     const offPeakHoursBudget = HOURS_PER_DAY - peakHoursBudget;
 
     // Active workloads fall primarily into daytime peak hours; sleep falls into overnight off-peak hours.
@@ -236,8 +310,9 @@ export function calculatePowerAndElectricity3Yr(params: {
 export function calculateTcoPlan(input: TcoPlanInput): TcoPlanResult {
   const currency = input.tariff.currency ?? getRegionDefaultCurrency(input.tariff.region);
   const decimals = currency === "JPY" ? 0 : 2;
-  const nvmeCount = Math.max(0, Math.floor(input.nvmeCount ?? 0));
-  const ramQty = Math.max(0, Math.floor(input.ramQty ?? 0));
+  const driveCount = sanitizeCount(input.driveCount, 0);
+  const nvmeCount = sanitizeCount(input.nvmeCount, 0);
+  const ramQty = sanitizeCount(input.ramQty, 0);
 
   const capacityInput: {
     hdd: RefHdd;
@@ -250,7 +325,7 @@ export function calculateTcoPlan(input: TcoPlanInput): TcoPlanResult {
     electricityRateOverride?: number | null;
   } = {
     hdd: input.hdd,
-    driveCount: input.driveCount,
+    driveCount,
     raidMode: input.raidMode,
     filesystemProfile: input.filesystemProfile,
     region: input.tariff.region,
@@ -267,40 +342,48 @@ export function calculateTcoPlan(input: TcoPlanInput): TcoPlanResult {
   const power = calculatePowerAndElectricity3Yr({
     nas: input.nas,
     hdd: input.hdd,
-    driveCount: input.driveCount,
+    driveCount,
     nvmeCount,
     dutyCycle: input.dutyCycle,
     tariff: { ...input.tariff, currency },
   });
 
-  const chassis = roundTo(input.chassisPriceOverride ?? resolveRegionalPrice(input.nas, currency), decimals);
-  const hddUnit = input.hddUnitPriceOverride ?? resolveRegionalPrice(input.hdd, currency);
-  const hdds = roundTo(hddUnit * input.driveCount, decimals);
+  const chassis = roundTo(
+    sanitizeNonNegative(input.chassisPriceOverride ?? resolveRegionalPrice(input.nas, currency), 0),
+    decimals,
+  );
+  const hddUnit = sanitizeNonNegative(input.hddUnitPriceOverride ?? resolveRegionalPrice(input.hdd, currency), 0);
+  const hdds = roundTo(hddUnit * driveCount, decimals);
   const ramUnit =
-    input.ramModule !== undefined && input.ramModule !== null ? resolveRegionalPrice(input.ramModule, currency) : 0;
+    input.ramModule !== undefined && input.ramModule !== null
+      ? sanitizeNonNegative(resolveRegionalPrice(input.ramModule, currency), 0)
+      : 0;
   const ram = roundTo(ramUnit * ramQty, decimals);
 
-  const rawNvmeUnit = input.nvmeUnitPrice ?? 0;
+  const rawNvmeUnit = sanitizeNonNegative(input.nvmeUnitPrice, 0);
   const nvmeSourceCurrency = input.nvmeUnitPriceCurrency ?? "USD";
   const nvmeUnitConverted = rawNvmeUnit > 0 ? convertCurrency(rawNvmeUnit, nvmeSourceCurrency, currency) : 0;
   const nvme = roundTo(nvmeUnitConverted * nvmeCount, decimals);
 
   const upsCost =
-    input.ups !== undefined && input.ups !== null ? roundTo(resolveRegionalPrice(input.ups, currency), decimals) : 0;
-  const power3yr = power.threeYearElectricityCost;
+    input.ups !== undefined && input.ups !== null
+      ? roundTo(sanitizeNonNegative(resolveRegionalPrice(input.ups, currency), 0), decimals)
+      : 0;
+  const power3yr = sanitizeNonNegative(power.threeYearElectricityCost, 0);
   const totalHardware = roundTo(chassis + hdds + ram + nvme + upsCost, decimals);
   const total3yrTco = roundTo(totalHardware + power3yr, decimals);
   const costPerUsableTib3yr = capacity.usableTib > 0 ? roundTo(total3yrTco / capacity.usableTib, decimals) : null;
 
+  const chassisBase = resolveChassisBasePowerW(input.nas);
   const upsRuntime =
     input.ups !== undefined && input.ups !== null
       ? calculateUpsRuntime({
           ups: input.ups,
-          nasLoadW: input.nas.power_load_w ?? 40,
-          driveCount: input.driveCount,
+          nasLoadW: chassisBase.loadW,
+          driveCount,
           hddLoadW: input.hdd.power_load_w,
           nvmeCount,
-          extraGearW: input.extraUpsGearW ?? 0,
+          extraGearW: sanitizeNonNegative(input.extraUpsGearW, 0),
         })
       : null;
 

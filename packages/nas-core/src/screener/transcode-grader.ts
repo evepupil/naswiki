@@ -1,5 +1,37 @@
 import type { ConfidenceTier, CpuProfile, HdrToneMappingTier, ImmichAccelMode } from "@homenas/catalog";
-import type { TrafficLightStatus } from "../common.js";
+import { worstTrafficLight, type TrafficLightStatus } from "../common.js";
+
+export type HardwareTranscodeEngine = "quicksync" | "vcn" | "rkmpp" | "other_igpu" | "none";
+
+/**
+ * Classifies a CPU's hardware video transcode engine by vendor/architecture
+ * so AMD VCN and Rockchip RKMPP iGPUs are never mislabeled as Intel QuickSync.
+ */
+export function getHardwareTranscodeEngine(
+  cpu: Pick<CpuProfile, "has_igpu" | "vendor" | "igpu_name" | "name">,
+): HardwareTranscodeEngine {
+  if (!cpu.has_igpu) {
+    return "none";
+  }
+  const vendor = cpu.vendor.toLowerCase();
+  const combined = `${cpu.name} ${cpu.igpu_name ?? ""}`.toLowerCase();
+  if (
+    vendor.includes("intel") ||
+    combined.includes("quicksync") ||
+    combined.includes("uhd") ||
+    combined.includes("iris") ||
+    combined.includes("arc")
+  ) {
+    return "quicksync";
+  }
+  if (vendor.includes("amd") || combined.includes("radeon") || combined.includes("vega") || combined.includes("rdna")) {
+    return "vcn";
+  }
+  if (vendor.includes("rockchip") || combined.includes("rkmpp") || combined.includes("rk35")) {
+    return "rkmpp";
+  }
+  return "other_igpu";
+}
 
 export type MediaServerChoice = "plex" | "jellyfin" | "both" | "none";
 
@@ -18,6 +50,7 @@ export interface TranscodeGradeResult {
   readonly cpuName: string;
   readonly hasIgpu: boolean;
   readonly igpuName: string | null;
+  readonly transcodeEngine: HardwareTranscodeEngine;
   readonly est4kStreams: number;
   readonly required4kStreams: number;
   readonly hdrToneMappingTier: HdrToneMappingTier;
@@ -64,17 +97,32 @@ function buildImmichSummary(
 function buildMediaServerNotes(
   cpu: CpuProfile,
   mediaServer: MediaServerChoice,
+  engine: HardwareTranscodeEngine,
 ): {
   readonly plexPassNote: string;
   readonly jellyfinNote: string;
 } {
-  const plexBase = cpu.has_igpu
-    ? "Plex requires a paid Plex Pass subscription to unlock hardware-accelerated 4K HDR transcoding."
-    : "Plex hardware transcoding is unavailable on this CPU (no iGPU) even with a paid Plex Pass; Direct Play works without transcoding.";
+  const can4kHdrHardware = cpu.has_igpu && cpu.est_4k_streams > 0 && cpu.codec_hevc_10bit;
+  const engineLabel =
+    engine === "quicksync"
+      ? "Intel QuickSync/VA-API"
+      : engine === "vcn"
+        ? "AMD VCN/VA-API"
+        : engine === "rkmpp"
+          ? "Rockchip RKMPP"
+          : "iGPU VA-API";
 
-  const jellyfinBase = cpu.has_igpu
-    ? "Jellyfin enables hardware-accelerated 4K HDR transcoding free of charge via QuickSync/VA-API."
-    : "Jellyfin is free, yet this CPU lacks an iGPU so real-time 4K HDR transcoding falls back to software CPU rendering and stalls.";
+  const plexBase = can4kHdrHardware
+    ? `Plex requires a paid Plex Pass subscription to unlock hardware-accelerated 4K HDR transcoding (${engineLabel}).`
+    : cpu.has_igpu
+      ? "This legacy iGPU lacks 10-bit HEVC 4K HDR hardware transcoding (1080p H.264 only); even with Plex Pass, 4K HDR streams fall back to CPU."
+      : "Plex hardware transcoding is unavailable on this CPU (no iGPU) even with a paid Plex Pass; Direct Play works without transcoding.";
+
+  const jellyfinBase = can4kHdrHardware
+    ? `Jellyfin enables hardware-accelerated 4K HDR transcoding free of charge via ${engineLabel}.`
+    : cpu.has_igpu
+      ? "Jellyfin is free, yet this legacy iGPU lacks 10-bit HEVC 4K HDR support; only 1080p H.264 hardware decode/encode or Direct Play is practical."
+      : "Jellyfin is free, yet this CPU lacks an iGPU so real-time 4K HDR transcoding falls back to software CPU rendering and stalls.";
 
   if (mediaServer === "none") {
     return {
@@ -157,12 +205,14 @@ export function gradeTranscode(
     }
   }
 
+  const engine = getHardwareTranscodeEngine(cpu);
   const immich = buildImmichSummary(cpu, requiresImmichAi);
   if (requiresImmichAi && immich.status === "caution") {
+    status = worstTrafficLight([status, "caution"]);
     warnings.push(immich.note);
   }
 
-  const mediaNotes = buildMediaServerNotes(cpu, mediaServer);
+  const mediaNotes = buildMediaServerNotes(cpu, mediaServer, engine);
 
   return {
     status,
@@ -170,6 +220,7 @@ export function gradeTranscode(
     cpuName: cpu.name,
     hasIgpu: cpu.has_igpu,
     igpuName: cpu.igpu_name,
+    transcodeEngine: engine,
     est4kStreams: cpu.est_4k_streams,
     required4kStreams: requiredStreams,
     hdrToneMappingTier: cpu.hdr_tone_mapping_tier,

@@ -47,6 +47,10 @@ export const RAM_FORM_FACTORS = ["SO-DIMM", "UDIMM", "soldered_only"] as const;
 export type RamFormFactor = (typeof RAM_FORM_FACTORS)[number];
 export const RamFormFactorSchema = z.enum(RAM_FORM_FACTORS);
 
+export const POWER_MEASUREMENT_BASES = ["populated_drives", "diskless"] as const;
+export type PowerMeasurementBasis = (typeof POWER_MEASUREMENT_BASES)[number];
+export const PowerMeasurementBasisSchema = z.enum(POWER_MEASUREMENT_BASES);
+
 export const PCIE_EXPANSION_SLOTS = [
   "none",
   "proprietary_mini_10g",
@@ -124,6 +128,7 @@ export const NasModelSchema = z
     power_idle_w: z.number().nonnegative().max(500).nullable().default(null),
     power_load_w: z.number().nonnegative().max(1000).nullable().default(null),
     power_psu_w: z.number().positive().max(2000).nullable().default(null),
+    power_measurement_basis: PowerMeasurementBasisSchema.optional(),
     power_confidence: ConfidenceTierSchema,
     power_missing_reason: MissingReasonSchema.nullable().default(null),
 

@@ -6,16 +6,19 @@ import {
   type MarketRegion,
   type NasM2Slot,
   type NasModel,
+  type RefHdd,
 } from "@homenas/catalog";
 import {
   DEFAULT_SYNOLOGY_M2_SCRIPT_URL,
   getRegionDefaultCurrency,
   resolveRegionalPrice,
   roundTo,
+  sanitizeNonNegative,
   worstTrafficLight,
   type TrafficLightStatus,
 } from "../common.js";
 import { evaluateDriveLock, type DriveLockEvalResult } from "../screener/drive-lock-eval.js";
+import { classifyDriveRecordingRisk, TB_TO_TIB } from "../tco/capacity-tib.js";
 
 export const SYNOLOGY_ECOSYSTEM_DEPENDENCIES = [
   "shr_mixed_drives",
@@ -29,7 +32,12 @@ export const SYNOLOGY_ECOSYSTEM_DEPENDENCIES = [
 export type SynologyEcosystemDependency = (typeof SYNOLOGY_ECOSYSTEM_DEPENDENCIES)[number];
 
 export type ReverseDowngradeCode =
-  "igpu_transcode_loss" | "ten_gbe_slot_loss" | "expansion_unit_incompatible" | "bay_count_loss" | "ecc_ram_loss";
+  | "igpu_transcode_loss"
+  | "ten_gbe_slot_loss"
+  | "expansion_unit_incompatible"
+  | "bay_count_loss"
+  | "ecc_ram_loss"
+  | "smr_drive_migration_risk";
 
 export interface ReverseDowngradeAlert {
   readonly code: ReverseDowngradeCode;
@@ -101,6 +109,8 @@ export interface MigrationInput {
   readonly candidateNasIds?: readonly string[];
   readonly dependencies: readonly SynologyEcosystemDependency[];
   readonly existingDataTb: number;
+  readonly existingHdd?: RefHdd | null;
+  readonly existingDrivesAreSmr?: boolean;
   readonly hasSpareBackupDrives: boolean;
   readonly willingToRunScript: boolean;
   readonly region?: MarketRegion;
@@ -212,14 +222,18 @@ function detectReverseDowngrades(
   if (
     sourceNas.brand_id === targetNas.brand_id &&
     sourceNas.expansion_port_protocol !== "none" &&
-    targetNas.expansion_port_protocol !== "none" &&
     sourceNas.expansion_port_protocol !== targetNas.expansion_port_protocol
   ) {
+    const targetExpText =
+      targetNas.expansion_port_protocol === "none"
+        ? "has no expansion unit port"
+        : `requires ${formatHumanExpansionProtocol(targetNas.expansion_port_protocol)} (${targetNas.expansion_unit_models.join(", ") || "new proprietary unit"})`;
     alerts.push({
       code: "expansion_unit_incompatible",
       severity: "caution",
-      title: "Expansion Unit Protocol Changed",
-      detail: `${sourceNas.model_name} uses ${formatHumanExpansionProtocol(sourceNas.expansion_port_protocol)} (${sourceNas.expansion_unit_models.join(", ") || "legacy unit"}), while ${targetNas.model_name} requires ${formatHumanExpansionProtocol(targetNas.expansion_port_protocol)} (${targetNas.expansion_unit_models.join(", ") || "new proprietary unit"}); older expansion enclosures cannot attach.`,
+      title:
+        targetNas.expansion_port_protocol === "none" ? "Expansion Port Removed" : "Expansion Unit Protocol Changed",
+      detail: `${sourceNas.model_name} uses ${formatHumanExpansionProtocol(sourceNas.expansion_port_protocol)} (${sourceNas.expansion_unit_models.join(", ") || "legacy unit"}), while ${targetNas.model_name} ${targetExpText}; older expansion enclosures cannot attach.`,
     });
   }
 
@@ -247,24 +261,28 @@ function detectReverseDowngrades(
 }
 
 function estimateStagingBackupCost(
-  existingDataTb: number,
+  existingDataTib: number,
   isSameBrand: boolean,
   hasSpareBackupDrives: boolean,
   currency: CurrencyCode,
 ): { readonly driveCount: number; readonly unitTb: number; readonly cost: number } {
-  if (isSameBrand || hasSpareBackupDrives || existingDataTb <= 0) {
+  const safeDataTib = sanitizeNonNegative(existingDataTib, 0);
+  if (isSameBrand || hasSpareBackupDrives || safeDataTib <= 0) {
     return { driveCount: 0, unitTb: 0, cost: 0 };
   }
   const decimals = currency === "JPY" ? 0 : 2;
-  // Choose practical external cold-backup drive tier (8TB ~$169 USD or 16TB ~$289 USD)
-  if (existingDataTb <= 8) {
+  // External drive usable binary capacity accounts for TB->TiB (~0.9095) and ~2% filesystem overhead.
+  const usable8TbInTib = 8 * TB_TO_TIB * 0.98; // ~7.13 TiB
+  const usable16TbInTib = 16 * TB_TO_TIB * 0.98; // ~14.26 TiB
+
+  if (safeDataTib <= usable8TbInTib) {
     return {
       driveCount: 1,
       unitTb: 8,
       cost: roundTo(convertCurrency(169, "USD", currency), decimals),
     };
   }
-  const driveCount = Math.ceil(existingDataTb / 16);
+  const driveCount = Math.ceil(safeDataTib / usable16TbInTib);
   const unitUsd = 289;
   return {
     driveCount,
@@ -512,7 +530,12 @@ export function evaluateSynologyMigration(
   const region = input.region ?? "US";
   const currency = input.currency ?? getRegionDefaultCurrency(region);
   const decimals = currency === "JPY" ? 0 : 2;
-  const existingDataTb = Math.max(0, input.existingDataTb);
+  const existingDataTb = sanitizeNonNegative(input.existingDataTb, 0);
+  const existingHddRisk =
+    input.existingHdd !== undefined && input.existingHdd !== null
+      ? classifyDriveRecordingRisk(input.existingHdd)
+      : null;
+  const hasSmrOldDrives = input.existingDrivesAreSmr === true || existingHddRisk?.isSmr === true;
 
   const candidateModels =
     input.candidateNasIds !== undefined && input.candidateNasIds.length > 0
@@ -533,6 +556,16 @@ export function evaluateSynologyMigration(
     const migrationType = isSameBrand ? "in_place_drive_swap" : "cold_backup_and_rebuild";
 
     const reverseDowngrades = detectReverseDowngrades(sourceNas, sourceCpu, targetNas, targetCpu, input.dependencies);
+    if (hasSmrOldDrives) {
+      reverseDowngrades.push({
+        code: "smr_drive_migration_risk",
+        severity: "danger",
+        title: "Existing SMR Drives Detected — Do Not Rebuild Multi-Bay RAID",
+        detail:
+          existingHddRisk?.reason ??
+          "Existing shingled (SMR) drives risk stalling and dropping out during array rebuild or migration; replace with CMR NAS drives before migrating.",
+      });
+    }
     const reverseDowngradeDanger = reverseDowngrades.some((alert) => alert.severity === "danger");
 
     const driveLock = evaluateDriveLock(targetNas, catalog.nasM2Slots, {
