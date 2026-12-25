@@ -1,8 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { posix, relative, resolve } from "node:path";
-import { SUPPORTED_LOCALES, type Locale } from "@homenas/catalog";
+import { DEFAULT_LOCALE, NON_DEFAULT_LOCALES, SUPPORTED_LOCALES, type Locale } from "@homenas/catalog";
+import type { OutputGateIssue } from "./gate-types.js";
 import { extractHreflangLinks, extractReferencedUrls, isNoindexHtml, type HtmlHreflangEntry } from "./html-utils.js";
 import { verifyMediaCoverage } from "./verify-media-coverage.js";
+
+export type { OutputGateIssue } from "./gate-types.js";
 
 export const CLOUDFLARE_WORKERS_MAX_FILES = 20_000;
 export const CLOUDFLARE_WORKERS_MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -15,11 +18,62 @@ const PRIVATE_FILE_PATTERNS: readonly RegExp[] = [
   /\.log$/i,
 ];
 
-export interface OutputGateIssue {
-  readonly severity: "error" | "warning";
-  readonly path: string;
-  readonly rule: string;
-  readonly message: string;
+const TEXT_LEAK_SCAN_EXTENSIONS = /\.(?:html|json|txt|xml|js|mjs|css)$/i;
+const LOCAL_ABSOLUTE_PATH_PATTERNS: readonly { readonly rule: string; readonly regex: RegExp }[] = [
+  {
+    rule: "local-path-leak-win",
+    regex: /(?:[A-Za-z]:\\(?:Users|code|Work|Projects)\\|[A-Za-z]:\\\\(?:Users|code|Work|Projects)\\\\)/i,
+  },
+  {
+    rule: "local-path-leak-unix",
+    regex:
+      /(?<![A-Za-z0-9.-])(?:\/Users\/[A-Za-z0-9._-]+\/|\/home\/[A-Za-z0-9._-]+\/(?:code|projects|workspace|Documents|Desktop|\.))/i,
+  },
+  { rule: "local-path-leak-workspace", regex: /workspace-data[\\/]/i },
+];
+
+function expectedLocaleForRelPath(relPath: string): Locale {
+  const normalized = relPath.replace(/\\/g, "/").replace(/^\/+/, "");
+  for (const locale of NON_DEFAULT_LOCALES) {
+    if (
+      normalized === `${locale}.html` ||
+      normalized === `${locale}/index.html` ||
+      normalized.startsWith(`${locale}/`)
+    ) {
+      return locale;
+    }
+  }
+  return DEFAULT_LOCALE;
+}
+
+function extractHtmlLang(html: string): string | null {
+  const tagMatch = /<html\b[^>]*>/i.exec(html.slice(0, 1024));
+  if (tagMatch === null) {
+    return null;
+  }
+  const langMatch = /\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(tagMatch[0]);
+  return (langMatch?.[1] ?? langMatch?.[2] ?? langMatch?.[3] ?? null)?.trim().toLowerCase() ?? null;
+}
+
+function collectSitemapLocs(outDir: string, files: readonly ScannedFile[]): Set<string> | null {
+  const sitemapFiles = files.filter((f) => /^sitemap(?:-[a-z-]+)?\.xml$/i.test(f.relPath));
+  if (sitemapFiles.length === 0) {
+    return null;
+  }
+  const locs = new Set<string>();
+  for (const f of sitemapFiles) {
+    if (f.relPath.toLowerCase() === "sitemap.xml") {
+      continue;
+    }
+    const xml = readFileSync(f.absPath, "utf8");
+    for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const raw = match[1]?.trim();
+      if (raw !== undefined && raw.length > 0) {
+        locs.add(raw.endsWith("/") ? raw : `${raw}/`);
+      }
+    }
+  }
+  return locs.size > 0 ? locs : null;
 }
 
 export interface VerifyOutputOptions {
@@ -256,7 +310,14 @@ export function verifyHtmlHreflangClosure(
 
       const normalizedTarget = targetHref.endsWith("/") ? targetHref : `${targetHref}/`;
       const peer = byFullUrl.get(normalizedTarget);
-      if (peer !== undefined) {
+      if (peer === undefined) {
+        issues.push({
+          severity: "error",
+          path: page.relPath,
+          rule: "hreflang-target-missing",
+          message: `Hreflang '${locale}' points to missing/non-indexable target: ${normalizedTarget}`,
+        });
+      } else {
         const peerHrefs = peer.alternates.map((a) => (a.href.endsWith("/") ? a.href : `${a.href}/`));
         if (!peerHrefs.includes(pageCanonical)) {
           issues.push({
@@ -339,6 +400,21 @@ export function verifySiteOutput(options: VerifyOutputOptions): VerifyOutputResu
         message: "Local private file must never be published in static output.",
       });
     }
+    if (TEXT_LEAK_SCAN_EXTENSIONS.test(file.relPath) && file.bytes <= 4 * 1024 * 1024) {
+      const content = readFileSync(file.absPath, "utf8");
+      for (const leak of LOCAL_ABSOLUTE_PATH_PATTERNS) {
+        const hit = leak.regex.exec(content);
+        if (hit !== null) {
+          issues.push({
+            severity: "error",
+            path: file.relPath,
+            rule: leak.rule,
+            message: `Local machine absolute path leaked in static output: '${hit[0]}'.`,
+          });
+          break;
+        }
+      }
+    }
   }
 
   // Check catalog-core.json size redline
@@ -414,6 +490,16 @@ export function verifySiteOutput(options: VerifyOutputOptions): VerifyOutputResu
     }
 
     if (!isNotFoundPath(htmlFile.relPath) && !isNoindexHtml(html)) {
+      const expectedLang = expectedLocaleForRelPath(htmlFile.relPath);
+      const actualLang = extractHtmlLang(html);
+      if (actualLang !== null && actualLang !== expectedLang && !actualLang.startsWith(`${expectedLang}-`)) {
+        issues.push({
+          severity: "error",
+          path: htmlFile.relPath,
+          rule: "html-lang-mismatch",
+          message: `Expected <html lang="${expectedLang}"> for '${htmlFile.relPath}', found lang="${actualLang}".`,
+        });
+      }
       indexableHreflangPages.push({
         relPath: htmlFile.relPath,
         urlPath,
@@ -433,6 +519,25 @@ export function verifySiteOutput(options: VerifyOutputOptions): VerifyOutputResu
 
   // Verify hreflang closure & x-default on indexable HTML pages
   issues.push(...verifyHtmlHreflangClosure(indexableHreflangPages, siteUrl, expectedLocales));
+
+  // Verify sitemap shards cover every indexable HTML page (when sitemap shards are present)
+  const sitemapLocs = collectSitemapLocs(outDir, files);
+  if (sitemapLocs !== null && indexableHreflangPages.length > 0) {
+    const cleanOrigin = siteUrl.replace(/\/+$/, "");
+    for (const page of indexableHreflangPages) {
+      const normalizedPath =
+        page.urlPath === "/" ? "/" : page.urlPath.endsWith("/") ? page.urlPath : `${page.urlPath}/`;
+      const fullUrl = `${cleanOrigin}${normalizedPath}`;
+      if (!sitemapLocs.has(fullUrl)) {
+        issues.push({
+          severity: "error",
+          path: page.relPath,
+          rule: "sitemap-page-missing",
+          message: `Indexable HTML page is missing from locale sitemaps: ${fullUrl}`,
+        });
+      }
+    }
+  }
 
   // Optional real-image media coverage hard gate
   if (options.enforceMedia === true) {

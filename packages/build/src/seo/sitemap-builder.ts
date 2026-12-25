@@ -18,7 +18,9 @@ export const CORE_STATIC_ROUTES: readonly string[] = [
   "/nas/",
   "/drives/",
   "/memory/",
+  "/compare/",
   "/brands/",
+  "/countries/",
   "/guides/",
   "/glossary/",
   "/data/",
@@ -85,7 +87,9 @@ export function formatCanonicalUrl(siteUrl: string, routePath: string, locale: L
 }
 
 export function collectCanonicalRoutePaths(
-  bundle: Pick<CatalogCoreBundle, "brands" | "nas_models">,
+  bundle: Pick<CatalogCoreBundle, "brands" | "nas_models"> & {
+    readonly ref_hdds?: CatalogCoreBundle["ref_hdds"];
+  },
   options?: {
     readonly curatedVsSlugs?: readonly string[];
     readonly guideSlugs?: readonly string[];
@@ -96,9 +100,16 @@ export function collectCanonicalRoutePaths(
 
   for (const brand of bundle.brands) {
     unique.add(`/brands/${brand.id}/`);
+    const countrySlug = brand.country_code.trim().toLowerCase();
+    if (countrySlug.length > 0) {
+      unique.add(`/countries/${countrySlug}/`);
+    }
   }
   for (const nas of bundle.nas_models) {
     unique.add(`/nas/${nas.id}/`);
+  }
+  for (const hdd of bundle.ref_hdds ?? []) {
+    unique.add(`/drives/${hdd.id}/`);
   }
   for (const slug of options?.curatedVsSlugs ?? []) {
     if (slug.trim().length > 0) {
@@ -203,7 +214,7 @@ export function renderCloudflareHeaders(): string {
     "/catalog-images/*",
     "  Cache-Control: public, max-age=31536000, immutable",
     "",
-    "/images/*",
+    "/brand-marks/*",
     "  Cache-Control: public, max-age=31536000, immutable",
     "",
     "/data/*",

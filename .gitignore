@@ -34,6 +34,9 @@ apps/site/public/sitemap-*.xml
 apps/site/public/robots.txt
 apps/site/public/*.txt
 apps/site/public/_headers
+apps/site/public/search-index.json
+apps/site/AGENTS.md
+apps/site/CLAUDE.md
 
 # Fleet & temporary scratch
 .fleet/

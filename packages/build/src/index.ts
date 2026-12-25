@@ -4,6 +4,7 @@ export * from "./exporter/catalog-export.js";
 export * from "./exporter/image-pipeline.js";
 export * from "./exporter/llms-export.js";
 export * from "./exporter/open-data-export.js";
+export * from "./gate/gate-types.js";
 export * from "./gate/html-utils.js";
 export * from "./gate/verify-clean-tools.js";
 export * from "./gate/verify-media-coverage.js";

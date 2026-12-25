@@ -21,6 +21,7 @@ export interface VerifyCleanToolsResult {
   readonly ok: boolean;
   readonly outDir: string;
   readonly scannedPages: readonly string[];
+  readonly scannedJsChunks: readonly string[];
   readonly violations: readonly CleanToolViolation[];
 }
 
@@ -82,6 +83,91 @@ const AFFILIATE_AND_AD_PATTERNS: readonly PollutionPattern[] = [
     message: "Ad network 'doubleclick.net' is forbidden on clean community tool pages.",
   },
 ];
+
+const JS_CHUNK_COMMERCIAL_PATTERNS: readonly PollutionPattern[] = [
+  {
+    rule: "affiliate-url-leak",
+    regex:
+      /https?:\/\/[^"'\s]*(?:awin1\.com|goaffpro|anrdoezrs\.net|dpbolvw\.net|(?:kqzyfj|jdoqocy|tkqlhce)\.com|rakuten)/i,
+    message: "Affiliate network URL must not be bundled into clean tool page JS chunks.",
+  },
+  {
+    rule: "affiliate-param-tag",
+    regex: /[?&]tag=[^&\s"']+/i,
+    message: "Affiliate query parameter 'tag=' is forbidden on clean community tool pages.",
+  },
+  {
+    rule: "ad-network-leak",
+    regex: /(?:googlesyndication|adsbygoogle|doubleclick\.net)/i,
+    message: "Ad network code must not be bundled into clean tool page JS chunks.",
+  },
+  {
+    rule: "commercial-component-leak",
+    regex: /\b(?:DualTierBuyCard|DriveBuyCard|VsPurchasePanel)\b/,
+    message: "Commercial buy component must not be bundled into clean tool page JS chunks.",
+  },
+  {
+    rule: "commercial-retailer-id-leak",
+    regex:
+      /\b(?:ugreen-direct-awin|terramaster-direct-goaffpro|zimaspace-direct-awin|wd-official-cj|alternate-de|adorama-us)\b/i,
+    message: "Commercial retailer config ID must not be bundled into clean tool page JS chunks.",
+  },
+  {
+    rule: "commercial-retailer-domain-leak",
+    regex:
+      /(?:amazon\.(?:com|de|co\.uk|co\.jp)|adorama\.com|alternate\.de|shop\.terra-master\.com\/search|shop\.zimaspace\.com\/search)/i,
+    message: "Commercial retailer domain must not be bundled into clean tool page JS chunks.",
+  },
+  {
+    rule: "commercial-rel-sponsored-leak",
+    regex: /sponsored\s+nofollow/i,
+    message: "Affiliate rel='sponsored nofollow' marker must not be bundled into clean tool page JS chunks.",
+  },
+];
+
+function extractReferencedLocalJsPaths(html: string): string[] {
+  const paths = new Set<string>();
+  for (const script of extractScriptTags(html)) {
+    if (script.src !== undefined && script.src.startsWith("/") && /\.m?js(?:[?#]|$)/i.test(script.src)) {
+      paths.add(script.src.replace(/[?#].*$/, ""));
+    }
+  }
+  for (const attrs of extractTags(html, "link")) {
+    const href = attrs.get("href");
+    const asAttr = attrs.get("as")?.toLowerCase();
+    if (href !== undefined && href.startsWith("/") && (asAttr === "script" || /\.m?js(?:[?#]|$)/i.test(href))) {
+      paths.add(href.replace(/[?#].*$/, ""));
+    }
+  }
+  return [...paths].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Pure scanner inspecting a client JS chunk loaded by a clean tool page for any leaked
+ * commercial buy components, retailer domains/IDs, affiliate markers, or ad networks.
+ */
+export function scanToolJsChunkForCommercialPollution(jsSource: string, filePath: string): CleanToolViolation[] {
+  const violations: CleanToolViolation[] = [];
+  const dedupe = new Set<string>();
+
+  for (const pattern of JS_CHUNK_COMMERCIAL_PATTERNS) {
+    const hit = pattern.regex.exec(jsSource);
+    if (hit !== null) {
+      const key = `${pattern.rule}::${hit[0].toLowerCase()}`;
+      if (!dedupe.has(key)) {
+        dedupe.add(key);
+        violations.push({
+          filePath,
+          rule: pattern.rule,
+          match: hit[0],
+          message: pattern.message,
+        });
+      }
+    }
+  }
+
+  return violations;
+}
 
 function isCleanToolHtmlPath(relPath: string): boolean {
   const normalized = relPath.replace(/\\/g, "/").replace(/^\/+/, "");
@@ -218,6 +304,7 @@ export function verifyCleanTools(options: VerifyCleanToolsOptions): VerifyCleanT
       ok: false,
       outDir,
       scannedPages: [],
+      scannedJsChunks: [],
       violations: [
         {
           filePath: outDir,
@@ -242,15 +329,30 @@ export function verifyCleanTools(options: VerifyCleanToolsOptions): VerifyCleanT
     });
   }
 
+  const referencedChunks = new Set<string>();
   for (const file of toolHtmlFiles) {
     const html = readFileSync(file.absPath, "utf8");
     violations.push(...scanToolHtmlForCommercialPollution(html, file.relPath));
+    for (const jsRel of extractReferencedLocalJsPaths(html)) {
+      referencedChunks.add(jsRel.replace(/^\/+/, ""));
+    }
+  }
+
+  const scannedJsChunks = [...referencedChunks].sort((a, b) => a.localeCompare(b));
+  for (const chunkRel of scannedJsChunks) {
+    const chunkAbs = resolve(outDir, chunkRel);
+    if (!existsSync(chunkAbs) || !statSync(chunkAbs).isFile()) {
+      continue;
+    }
+    const jsSource = readFileSync(chunkAbs, "utf8");
+    violations.push(...scanToolJsChunkForCommercialPollution(jsSource, chunkRel));
   }
 
   return {
     ok: violations.length === 0,
     outDir,
     scannedPages: toolHtmlFiles.map((f) => f.relPath),
+    scannedJsChunks,
     violations,
   };
 }

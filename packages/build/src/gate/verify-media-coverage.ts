@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CatalogCoreBundleSchema, type CatalogCoreBundle } from "@homenas/catalog";
 import type { SiteBrandMarkMeta, SiteMediaManifest } from "../exporter/image-pipeline.js";
-import type { OutputGateIssue } from "./verify-output.js";
+import type { OutputGateIssue } from "./gate-types.js";
 
 export const CORE_MEDIA_BRANDS = ["synology", "qnap", "ugreen", "terramaster", "asustor", "ubiquiti"] as const;
 export const DEFAULT_MIN_TOTAL_NAS_COVERAGE = 0.85;

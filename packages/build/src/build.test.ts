@@ -90,6 +90,7 @@ function buildHtmlWithHreflang(
   bodyHtml: string,
   locales: readonly Locale[] = SUPPORTED_LOCALES,
   includeXDefault = true,
+  htmlLang: Locale = "en",
 ): string {
   const origin = siteUrl.replace(/\/+$/, "");
   const links = locales.map((loc) => {
@@ -104,7 +105,7 @@ function buildHtmlWithHreflang(
   }
   return [
     "<!DOCTYPE html>",
-    '<html lang="en">',
+    `<html lang="${htmlLang}">`,
     "<head>",
     '  <meta charset="utf-8" />',
     "  <title>HomeNASWiki Test Page</title>",
@@ -467,6 +468,24 @@ describe("@homenas/build verify-clean-tools community hard gate", () => {
     const res = verifyCleanTools({ outDir });
     expect(res.ok).toBe(false);
     expect(res.violations[0]?.filePath).toBe("ja/tco-calculator/index.html");
+
+    // Must also block commercial code leaked into client JS chunks loaded by clean tool pages (P0-5)
+    const jsLeakOut = createTempDir("homenas-clean-js-fail-");
+    mkdirSync(join(jsLeakOut, "screener"), { recursive: true });
+    mkdirSync(join(jsLeakOut, "_next", "static", "chunks"), { recursive: true });
+    writeFileSync(
+      join(jsLeakOut, "screener", "index.html"),
+      '<!DOCTYPE html><html lang="en"><head><script src="/_next/static/chunks/shared.js" defer></script></head><body>Clean UI</body></html>',
+    );
+    writeFileSync(
+      join(jsLeakOut, "_next", "static", "chunks", "shared.js"),
+      'export const retailers = [{ id: "ugreen-direct-awin", url: "https://www.amazon.de/s?k=nas" }]; export function DualTierBuyCard() {}',
+    );
+    const jsRes = verifyCleanTools({ outDir: jsLeakOut });
+    expect(jsRes.ok).toBe(false);
+    expect(jsRes.scannedJsChunks).toContain("_next/static/chunks/shared.js");
+    expect(jsRes.violations.some((v) => v.rule === "commercial-component-leak")).toBe(true);
+    expect(jsRes.violations.some((v) => v.rule === "commercial-retailer-domain-leak")).toBe(true);
   });
 });
 
@@ -482,7 +501,7 @@ describe("@homenas/build verify-output gate (dead links, _headers, catalog size,
       const href = loc === "en" ? "/de/" : "/";
       writeFileSync(
         join(subDir, "index.html"),
-        buildHtmlWithHreflang("/", siteUrl, `<a href="${href}">Switch</a>`),
+        buildHtmlWithHreflang("/", siteUrl, `<a href="${href}">Switch</a>`, SUPPORTED_LOCALES, true, loc),
         "utf8",
       );
     }
@@ -494,10 +513,20 @@ describe("@homenas/build verify-output gate (dead links, _headers, catalog size,
     expect(pass.errors).toEqual([]);
     expect(pass.ok).toBe(true);
 
-    // Inject broken link, corrupt _headers, and oversize catalog-core.json
+    // Inject broken link, local path leak, wrong html lang, corrupt _headers, and oversize catalog-core.json
     writeFileSync(
       join(outDir, "index.html"),
       buildHtmlWithHreflang("/", siteUrl, '<a href="/nas/missing-model/">Dead</a><a href="./nope.html">RelDead</a>'),
+      "utf8",
+    );
+    writeFileSync(
+      join(outDir, "de", "index.html"),
+      buildHtmlWithHreflang("/", siteUrl, '<a href="/">Switch</a>', SUPPORTED_LOCALES, true, "en"),
+      "utf8",
+    );
+    writeFileSync(
+      join(outDir, "leak.json"),
+      JSON.stringify({ sourcePath: "C:\\code\\HomeNASWiki\\workspace-data\\media\\a.png" }),
       "utf8",
     );
     writeFileSync(join(outDir, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n", "utf8");
@@ -511,6 +540,8 @@ describe("@homenas/build verify-output gate (dead links, _headers, catalog size,
     expect(fail.errors.some((e) => e.rule === "broken-internal-link" && e.message.includes("/nope.html"))).toBe(true);
     expect(fail.errors.some((e) => e.rule === "headers-workers-dev-noindex")).toBe(true);
     expect(fail.errors.some((e) => e.rule === "catalog-core-size")).toBe(true);
+    expect(fail.errors.some((e) => e.rule === "html-lang-mismatch")).toBe(true);
+    expect(fail.errors.some((e) => e.rule === "local-path-leak-win")).toBe(true);
   });
 });
 

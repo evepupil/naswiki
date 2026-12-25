@@ -26,10 +26,29 @@ export interface SiteContentBundle {
   readonly schema_version: 1;
   readonly generated_at: string;
   readonly site: SiteConfig;
-  readonly retailers: RetailersConfig;
   readonly curated_vs: unknown;
   readonly glossary: unknown;
   readonly guides: readonly unknown[];
+}
+
+export interface CompactSearchIndexItem {
+  readonly id: string;
+  readonly category: "nas" | "hdd" | "ram";
+  readonly title: string;
+  readonly subtitle: string;
+  readonly keywords: string;
+  readonly routePath: string;
+  readonly thumbSrc?: string;
+  readonly thumbWidth?: number;
+  readonly thumbHeight?: number;
+  readonly badge?: string;
+  readonly badgeTone?: "safe" | "caution" | "danger";
+}
+
+export interface SearchIndexExportResult {
+  readonly filePath: string;
+  readonly itemCount: number;
+  readonly bytes: number;
 }
 
 export interface CatalogExportOptions {
@@ -49,6 +68,8 @@ export interface CatalogExportResult {
   readonly catalogCorePath: string;
   readonly catalogCoreBytes: number;
   readonly siteContentPath: string;
+  readonly retailersConfigPath: string;
+  readonly nasNotesZhPath: string;
   readonly i18nAudits: readonly I18nLocaleAudit[];
   readonly warnings: readonly string[];
 }
@@ -149,10 +170,16 @@ export function exportCatalogData(options: CatalogExportOptions): CatalogExportR
   mkdirSync(outDataDir, { recursive: true });
 
   const catalogCorePath = join(outDataDir, "catalog-core.json");
-  // Keep full image_url in SQLite and returned bundle (for open-nas-specs),
-  // but null it out in frontend catalog-core.json (site reads media-manifest.json) to stay under the 500 KB redline.
+  // Keep full image_url, compat_api_url, and affiliate_program in SQLite and returned bundle,
+  // while sanitizing frontend catalog-core.json so clean tool pages never bundle internal
+  // scraper endpoints or affiliate network program labels and stay under the 500 KB redline.
   const siteBundle: CatalogCoreBundle = {
     ...bundle,
+    brands: bundle.brands.map((brand) => ({
+      ...brand,
+      compat_api_url: null,
+      affiliate_program: brand.affiliate_program === "retailer_only" ? "retailer_only" : "direct",
+    })),
     nas_models: bundle.nas_models.map((nas) => ({ ...nas, image_url: null })),
   };
   const catalogCoreJson = JSON.stringify(siteBundle);
@@ -253,7 +280,6 @@ export function exportCatalogData(options: CatalogExportOptions): CatalogExportR
     schema_version: 1,
     generated_at: generatedAt,
     site: siteConfig,
-    retailers: retailersConfig,
     curated_vs: curatedVs ?? [],
     glossary: glossary ?? [],
     guides,
@@ -261,6 +287,16 @@ export function exportCatalogData(options: CatalogExportOptions): CatalogExportR
 
   const siteContentPath = join(outDataDir, "site-content.json");
   writeFileSync(siteContentPath, JSON.stringify(siteContent), "utf8");
+
+  // Export commercial retailer configuration separately so clean tool pages never bundle affiliate domains
+  const retailersConfigPath = join(outDataDir, "retailers-config.json");
+  writeFileSync(retailersConfigPath, JSON.stringify(retailersConfig), "utf8");
+
+  // Export localized Chinese NAS notes map for zero-IO detail page rendering
+  const nasNotesZhSourcePath = join(i18nDir, "nas-notes-zh.json");
+  const nasNotesZhData = readJsonOrNull(nasNotesZhSourcePath) ?? {};
+  const nasNotesZhPath = join(outDataDir, "nas-notes-zh.json");
+  writeFileSync(nasNotesZhPath, JSON.stringify(nasNotesZhData), "utf8");
 
   return {
     bundle,
@@ -270,7 +306,181 @@ export function exportCatalogData(options: CatalogExportOptions): CatalogExportR
     catalogCorePath,
     catalogCoreBytes,
     siteContentPath,
+    retailersConfigPath,
+    nasNotesZhPath,
     i18nAudits,
     warnings,
+  };
+}
+
+const BRAND_SEARCH_ALIASES: Readonly<Record<string, string>> = {
+  synology: "群晖 群暉 シノロジー",
+  ugreen: "绿联 綠聯 ユーグリーン nasync",
+  qnap: "威联通 威聯通 キューナップ",
+  terramaster: "铁威马 鐵威馬 テラマスター",
+  zspace: "极空间 極空間",
+  asustor: "华芸 華芸 アサスター",
+  minisforum: "铭凡 銘凡 ミニスフォーラム",
+  aoostar: "天钡 天鋇",
+  beelink: "零刻 ビーリンク",
+  buffalo: "巴法络 巴法絡 バッファロー",
+  ubiquiti: "优倍快 優倍快 unifi",
+  truenas: "truenas ixsystems zfs",
+  zimaspace: "zima zimacube zimaboard",
+  wd: "西数 西部数据 红盘 ウエスタンデジタル western digital",
+  lincplus: "lincstation 零刻合作 unraid",
+};
+
+const HDD_BRAND_ALIASES: Readonly<Record<string, string>> = {
+  "western digital": "西数 西部数据 红盘 wd",
+  seagate: "希捷 酷狼 银河 barracuda ironwolf exos",
+  toshiba: "东芝 東芝 n300",
+  synology: "群晖 原厂盘 hat",
+};
+
+/**
+ * Exports a compact static `public/search-index.json` fetched on-demand by the header SearchPill
+ * instead of embedding ~115 KB of search payload into every statically exported HTML/RSC page.
+ * Includes Chinese & multilingual brand aliases and feature keywords (盘锁/万兆/全闪/叠瓦/转码/ECC).
+ */
+export function exportSearchIndexFile(options: {
+  readonly bundle: CatalogCoreBundle;
+  readonly publicDir: string;
+  readonly mediaManifest?: {
+    readonly nas?: Readonly<Record<string, { readonly src: string; readonly width: number; readonly height: number }>>;
+    readonly hdds?: Readonly<Record<string, { readonly src: string; readonly width: number; readonly height: number }>>;
+  };
+}): SearchIndexExportResult {
+  const { bundle, publicDir, mediaManifest } = options;
+  const brandById = new Map(bundle.brands.map((b) => [b.id, b]));
+  const cpuById = new Map(bundle.cpu_profiles.map((c) => [c.id, c]));
+  const m2CountByNas = new Map<string, number>();
+  for (const slot of bundle.nas_m2_slots) {
+    m2CountByNas.set(slot.nas_id, (m2CountByNas.get(slot.nas_id) ?? 0) + 1);
+  }
+
+  const items: CompactSearchIndexItem[] = [];
+
+  for (const nas of bundle.nas_models) {
+    const brand = brandById.get(nas.brand_id);
+    const cpu = cpuById.get(nas.cpu_id);
+    const m2Count = m2CountByNas.get(nas.id) ?? 0;
+    const isAllFlash = nas.bays_35_sata === 0 && nas.bays_25_dedicated === 0;
+    const bayText = isAllFlash
+      ? `${String(m2Count)}× M.2 NVMe`
+      : `${String(nas.bays_35_sata + nas.bays_25_dedicated)}-Bay`;
+
+    const featureTags: string[] = [];
+    if (nas.sata_drive_lock_policy !== "open" || nas.m2_drive_lock_policy !== "open") {
+      featureTags.push("drive lock 盘锁 硬盘锁 白名单 hcl");
+    } else {
+      featureTags.push("open bays 无盘锁 开放盘位");
+    }
+    if (nas.max_native_lan_gbps >= 10) {
+      featureTags.push("10gbe 10g 万兆 万兆网口");
+    } else if (nas.max_native_lan_gbps >= 2.5) {
+      featureTags.push("2.5gbe 2.5g");
+    }
+    if (isAllFlash) {
+      featureTags.push("all-flash nvme 全闪 全闪存 固态");
+    }
+    if (cpu?.has_igpu) {
+      featureTags.push("4k transcode igpu quicksync 转码 硬解 核显");
+    }
+    if (nas.ram_ecc_supported) {
+      featureTags.push("ecc 内存");
+    }
+
+    const brandAlias = BRAND_SEARCH_ALIASES[nas.brand_id] ?? "";
+    const thumb = mediaManifest?.nas?.[nas.id];
+    const hasLock = nas.sata_drive_lock_policy !== "open" || nas.m2_drive_lock_policy !== "open";
+
+    items.push({
+      id: nas.id,
+      category: "nas",
+      title: nas.full_name,
+      subtitle: `${bayText} · ${cpu?.name ?? nas.cpu_id} · ${String(nas.max_native_lan_gbps)}GbE`,
+      keywords: [
+        nas.id,
+        nas.model_name,
+        nas.full_name,
+        nas.series ?? "",
+        brand?.name ?? "",
+        brandAlias,
+        cpu?.name ?? "",
+        nas.os_name,
+        `${String(nas.bays_35_sata)}盘位`,
+        ...featureTags,
+      ]
+        .filter((s) => s.length > 0)
+        .join(" "),
+      routePath: `/nas/${nas.id}/`,
+      ...(thumb !== undefined ? { thumbSrc: thumb.src, thumbWidth: thumb.width, thumbHeight: thumb.height } : {}),
+      ...(hasLock
+        ? { badge: nas.sata_drive_lock_policy === "open" ? "M.2 HCL" : "Lock", badgeTone: "caution" as const }
+        : {}),
+    });
+  }
+
+  for (const hdd of bundle.ref_hdds) {
+    const hddBrandAlias = HDD_BRAND_ALIASES[hdd.brand.toLowerCase()] ?? "";
+    const techKeywords =
+      hdd.recording_tech === "SMR" ? "smr 叠瓦 叠瓦盘 避坑 raid 风险" : "cmr 垂直 垂直盘 raid 安全 机械硬盘 硬盘";
+    const thumb = mediaManifest?.hdds?.[hdd.id];
+
+    items.push({
+      id: hdd.id,
+      category: "hdd",
+      title: `${hdd.brand} ${hdd.series} ${String(hdd.capacity_tb)}TB`,
+      subtitle: `${hdd.model_code} · ${hdd.recording_tech} · ${String(hdd.rpm)} RPM`,
+      keywords: [
+        hdd.id,
+        hdd.brand,
+        hddBrandAlias,
+        hdd.series,
+        hdd.model_code,
+        `${String(hdd.capacity_tb)}TB`,
+        hdd.recording_tech,
+        techKeywords,
+      ]
+        .filter((s) => s.length > 0)
+        .join(" "),
+      routePath: `/drives/${hdd.id}/`,
+      ...(thumb !== undefined ? { thumbSrc: thumb.src, thumbWidth: thumb.width, thumbHeight: thumb.height } : {}),
+      badge: hdd.recording_tech,
+      badgeTone: hdd.recording_tech === "SMR" ? "danger" : "safe",
+    });
+  }
+
+  for (const ram of bundle.ref_ram_modules) {
+    items.push({
+      id: ram.id,
+      category: "ram",
+      title: `${ram.brand} ${String(ram.capacity_gb)}GB ${ram.ddr_gen}-${String(ram.speed_mts)}`,
+      subtitle: `${ram.part_number} · ${ram.form_factor}${ram.ecc ? " · ECC" : ""}`,
+      keywords: [
+        ram.id,
+        ram.brand,
+        ram.part_number,
+        ram.ddr_gen,
+        `${String(ram.capacity_gb)}GB`,
+        ram.form_factor,
+        ram.ecc ? "ecc 内存 内存条 扩容" : "内存 内存条 扩容",
+      ].join(" "),
+      routePath: `/memory/?q=${encodeURIComponent(ram.part_number)}`,
+      badge: ram.ecc ? "ECC" : ram.ddr_gen,
+      badgeTone: "safe",
+    });
+  }
+
+  mkdirSync(publicDir, { recursive: true });
+  const filePath = join(publicDir, "search-index.json");
+  const payload = JSON.stringify({ schema_version: 1, items });
+  writeFileSync(filePath, payload, "utf8");
+
+  return {
+    filePath,
+    itemCount: items.length,
+    bytes: Buffer.byteLength(payload, "utf8"),
   };
 }

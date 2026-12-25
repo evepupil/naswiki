@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   buildSeoFiles,
   exportCatalogData,
   exportLlmsFiles,
   exportOpenNasSpecs,
+  exportSearchIndexFile,
   exportSiteMediaFromDb,
   validateCuratedVsFile,
   verifyCleanTools,
@@ -125,8 +126,18 @@ export async function runExportCommand(options: ExportCommandOptions): Promise<n
     writeFileSync(mediaManifestPath, `${JSON.stringify(emptyManifest, null, 2)}\n`, "utf8");
   }
 
+  // 6b. Export compact on-demand public/search-index.json with Chinese/multilingual aliases
+  const loadedMediaManifest = existsSync(mediaManifestPath)
+    ? (JSON.parse(readFileSync(mediaManifestPath, "utf8")) as SiteMediaManifest)
+    : undefined;
+  const searchIndexResult = exportSearchIndexFile({
+    bundle: catalogResult.bundle,
+    publicDir: outPublicDir,
+    ...(loadedMediaManifest !== undefined ? { mediaManifest: loadedMediaManifest } : {}),
+  });
+
   console.log(
-    `[wiki export] OK — catalog-core.json (${(catalogResult.catalogCoreBytes / 1024).toFixed(1)} KB), ${String(catalogResult.i18nAudits.length)} i18n packs, site-content.json`,
+    `[wiki export] OK — catalog-core.json (${(catalogResult.catalogCoreBytes / 1024).toFixed(1)} KB), ${String(catalogResult.i18nAudits.length)} i18n packs, site-content.json, search-index.json (${(searchIndexResult.bytes / 1024).toFixed(1)} KB)`,
   );
   console.log(
     `  open-nas-specs : ${String(openDataResult.writtenFiles.length)} files in ${openDataResult.outDir} (commercial_tracking_free=true)`,
