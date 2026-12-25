@@ -46,12 +46,12 @@ const M2_SYM_LOW_SPEED_FALLBACKS: LocalizedFallbackMap = {
 };
 
 const PNG_FOOTER_FALLBACKS: LocalizedFallbackMap = {
-  en: "Data: HomeNASWiki · Calculated with regional power rates and verified hardware specs",
-  de: "Daten: HomeNASWiki · Berechnet mit regionalen Stromtarifen und geprüften Hardwaredaten",
-  ja: "データ提供: HomeNASWiki · 地域別電気代目安と実測ハードウェア仕様に基づく試算",
-  fr: "Données : HomeNASWiki · Calculé selon les tarifs électriques locaux et fiches vérifiées",
-  es: "Datos: HomeNASWiki · Calculado con tarifas eléctricas locales y especificaciones verificadas",
-  zh: "数据来源 HomeNASWiki · 按当地参考电价与实测硬件参数测算",
+  en: "Data: NASWiki · Calculated with regional power rates and verified hardware specs",
+  de: "Daten: NASWiki · Berechnet mit regionalen Stromtarifen und geprüften Hardwaredaten",
+  ja: "データ提供: NASWiki · 地域別電気代目安と実測ハードウェア仕様に基づく試算",
+  fr: "Données : NASWiki · Calculé selon les tarifs électriques locaux et fiches vérifiées",
+  es: "Datos: NASWiki · Calculado con tarifas eléctricas locales y especificaciones verificadas",
+  zh: "数据来源 NASWiki · 按当地参考电价与实测硬件参数测算",
 };
 
 const PNG_TRANSCODE_NO_IGPU_FALLBACKS: LocalizedFallbackMap = {

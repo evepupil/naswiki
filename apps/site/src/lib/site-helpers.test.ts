@@ -28,11 +28,11 @@ describe("@homenas/site core integration helpers (P0-4, P1-4, P1-7, P1-10, P1-13
     const meta = buildPageMetadata({
       locale: "zh",
       pathname: "/nas/synology-ds925-plus/",
-      title: "Synology DS925+ 参数 | HomeNASWiki",
+      title: "Synology DS925+ 参数 | NASWiki",
       description: "测试描述",
     });
     expect(meta.title).toBe("Synology DS925+ 参数");
-    expect(meta.openGraph?.title).toBe("Synology DS925+ 参数 | HomeNASWiki");
+    expect(meta.openGraph?.title).toBe("Synology DS925+ 参数 | NASWiki");
 
     const zhNote = getLocalizedNasNote({ id: "synology-ds925-plus", notes: "English note" }, "zh");
     expect(zhNote).toContain("V1500B");

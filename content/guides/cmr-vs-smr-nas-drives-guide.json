@@ -66,7 +66,7 @@
       },
       "key_facts": [
         "Always check TLER (WD) or ERC (Seagate/Toshiba) for multi-bay RAID",
-        "HomeNASWiki TCO Calculator blocks SMR arrays with a red alert and one-click CMR swap"
+        "NASWiki TCO Calculator blocks SMR arrays with a red alert and one-click CMR swap"
       ]
     }
   ]

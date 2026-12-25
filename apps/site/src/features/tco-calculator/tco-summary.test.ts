@@ -385,7 +385,7 @@ describe("tco-summary pure helpers", () => {
     expect(labels.lockB.text).toContain("全部开放");
     expect(labels.driveTechA.text).toContain("SMR");
     expect(labels.driveTechB.text).toContain("CMR");
-    expect(labels.footerLeft).toContain("HomeNASWiki");
+    expect(labels.footerLeft).toContain("NASWiki");
     expect(labels.footerLeft).not.toContain("Zero affiliate links");
     expect(labels.footerLeft).not.toContain("Pure client-side math");
     expect(labels.smrAlertBanner).toContain("方案 A");

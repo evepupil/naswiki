@@ -266,7 +266,7 @@ function sanitizeHddForOpenData(hdd: RefHdd): OpenDataHddRow {
 export function exportOpenNasSpecs(options: OpenDataExportOptions): OpenDataExportResult {
   const outDir = resolve(options.outDir);
   const generatedAt = options.generatedAt ?? options.bundle.generated_at;
-  const siteUrl = (options.siteConfig?.siteUrl ?? "https://homenaswiki.com").replace(/\/+$/, "");
+  const siteUrl = (options.siteConfig?.siteUrl ?? "https://naswiki.com").replace(/\/+$/, "");
   const licenseCode = options.siteConfig?.openDataLicenseCode ?? "MIT";
   const licenseData = options.siteConfig?.openDataLicenseData ?? "CC-BY-4.0";
 

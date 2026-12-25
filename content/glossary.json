@@ -526,12 +526,12 @@
         "zh": "open-nas-specs 开源事实包"
       },
       "short_defs": {
-        "en": "Clean MIT/CC-BY-4.0 JSON and CSV hardware dataset published by HomeNASWiki with zero affiliate or tracking fields.",
-        "de": "Freier Hardware-Datensatz (MIT/CC-BY-4.0) von HomeNASWiki als JSON/CSV ohne Affiliate- oder Tracking-Felder.",
+        "en": "Clean MIT/CC-BY-4.0 JSON and CSV hardware dataset published by NASWiki with zero affiliate or tracking fields.",
+        "de": "Freier Hardware-Datensatz (MIT/CC-BY-4.0) von NASWiki als JSON/CSV ohne Affiliate- oder Tracking-Felder.",
         "ja": "アフィリエイトや追跡情報を完全に除外したMIT/CC-BY-4.0公開のJSON/CSVハードウェアデータ。",
         "fr": "Jeu de données matériel libre (MIT/CC-BY-4.0) en JSON et CSV, sans lien affilié ni traceur.",
         "es": "Datos de hardware libres (MIT/CC-BY-4.0) en JSON y CSV sin parámetros de afiliación ni rastreo.",
-        "zh": "HomeNASWiki 开源发布的纯净 JSON/CSV 硬件参数包（MIT + CC-BY-4.0），零商业追踪字段。"
+        "zh": "NASWiki 开源发布的纯净 JSON/CSV 硬件参数包（MIT + CC-BY-4.0），零商业追踪字段。"
       },
       "plain_explanations": {
         "en": "Includes normalized NAS specs, CPU QuickSync tables, per-slot M.2 PCIe lanes, drive-lock history, and CMR/SMR drive registries for developers and AI agents.",

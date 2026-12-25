@@ -237,7 +237,7 @@ export async function exportTcoCardPng({ comparison, pitfalls, locale }: ExportT
   ctx.font = `700 28px ${palette.fontSans}`;
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
-  ctx.fillText(`HomeNASWiki · ${t("tco.stackedHeading")}`, innerX + 56, cursorY + 4);
+  ctx.fillText(`NASWiki · ${t("tco.stackedHeading")}`, innerX + 56, cursorY + 4);
 
   // Right-side electricity & region pill
   const rateText = `${pitfalls.electricityLabel} · ${comparison.currency}`;
@@ -573,7 +573,7 @@ export async function exportTcoCardPng({ comparison, pitfalls, locale }: ExportT
   ctx.font = `600 14px ${palette.fontMono}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText("homenaswiki.com/tco-calculator · Zero affiliate links · Pure client-side math", innerX, footerY);
+  ctx.fillText("naswiki.com/tco-calculator · Zero affiliate links · Pure client-side math", innerX, footerY);
 
   ctx.textAlign = "right";
   const today = new Date().toISOString().slice(0, 10);
@@ -590,7 +590,7 @@ export async function exportTcoCardPng({ comparison, pitfalls, locale }: ExportT
   const downloadUrl = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = downloadUrl;
-  link.download = `homenaswiki-tco-${planA.nasId}-vs-${planB.nasId}.png`;
+  link.download = `naswiki-tco-${planA.nasId}-vs-${planB.nasId}.png`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 
 export const QNAP_COMPAT_INDEX_URL = "https://www.qnap.com/api/v1/compatibility/index.json";
 export const QNAP_SPECS_URL_TEMPLATE = "https://www.qnap.com/en/product/{slug}/specs/hardware";
-const DEFAULT_USER_AGENT = "HomeNASWiki-ResearchBot/1.0 (+https://homenaswiki.com/about)";
+const DEFAULT_USER_AGENT = "NASWiki-ResearchBot/1.0 (+https://naswiki.com/about)";
 
 export interface QnapCompatModelSummary {
   readonly id: string;

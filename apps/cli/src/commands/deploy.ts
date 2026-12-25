@@ -73,6 +73,9 @@ export async function runDeployCommand(options: DeployCommandOptions): Promise<n
     return 1;
   }
   console.log(`[wiki deploy] ${deployResult.message}`);
+  if (deployResult.output !== undefined) {
+    console.log(deployResult.output);
+  }
 
   if (options.skipIndexNow !== true) {
     const statePath = join(repoRoot, "workspace-data", "indexnow-state.json");

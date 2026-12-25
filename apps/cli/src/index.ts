@@ -33,7 +33,7 @@ function isShopifyBrandChoice(value: string): value is ShopifyBrandKey | "all" {
 }
 
 function printUsage(): void {
-  console.log("HomeNASWiki Local CLI (pnpm wiki <command>)");
+  console.log("NASWiki Local CLI (pnpm wiki <command>)");
   console.log("");
   console.log("Storage & Validation Commands:");
   console.log(

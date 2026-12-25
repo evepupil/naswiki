@@ -28,7 +28,7 @@ export interface PreferencesContextValue extends UserPreferences {
   readonly toggleTheme: () => void;
 }
 
-const STORAGE_KEY = "homenaswiki:prefs:v1";
+const STORAGE_KEY = "naswiki:prefs:v1";
 
 const VALID_REGIONS = new Set<MarketRegion>(["US", "DE", "EU", "UK", "JP"]);
 const VALID_CURRENCIES = new Set<SiteCurrency>(["USD", "EUR", "GBP", "JPY"]);

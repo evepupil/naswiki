@@ -186,7 +186,7 @@ export function renderSitemapIndexXml(
 
 export function renderRobotsTxt(siteUrl: string): string {
   const origin = siteUrl.replace(/\/+$/, "");
-  const lines: string[] = ["# HomeNASWiki robots.txt — open to search engines and AI citation crawlers", ""];
+  const lines: string[] = ["# NASWiki robots.txt — open to search engines and AI citation crawlers", ""];
 
   lines.push("User-agent: *", "Allow: /", "");
 
@@ -309,7 +309,7 @@ export function validateSitemapHreflangSymmetry(
  */
 export function buildSeoFiles(options: SitemapBuildOptions): SeoBuildResult {
   const publicDir = resolve(options.publicDir);
-  const siteUrl = (options.siteConfig?.siteUrl ?? "https://homenaswiki.com").replace(/\/+$/, "");
+  const siteUrl = (options.siteConfig?.siteUrl ?? "https://naswiki.com").replace(/\/+$/, "");
   const locales: readonly Locale[] = options.siteConfig?.locales ?? SUPPORTED_LOCALES;
   const lastmod = (options.lastmod ?? options.bundle.generated_at).slice(0, 10);
 

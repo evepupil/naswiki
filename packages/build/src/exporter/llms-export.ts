@@ -139,8 +139,8 @@ function renderSingleNasMarkdown(
 export function exportLlmsFiles(options: LlmsExportOptions): LlmsExportResult {
   const publicDir = resolve(options.publicDir);
   const mdNasDir = join(publicDir, "md", "nas");
-  const siteName = options.siteConfig?.siteName ?? "HomeNASWiki";
-  const siteUrl = (options.siteConfig?.siteUrl ?? "https://homenaswiki.com").replace(/\/+$/, "");
+  const siteName = options.siteConfig?.siteName ?? "NASWiki";
+  const siteUrl = (options.siteConfig?.siteUrl ?? "https://naswiki.com").replace(/\/+$/, "");
 
   mkdirSync(publicDir, { recursive: true });
   mkdirSync(mdNasDir, { recursive: true });

@@ -270,7 +270,7 @@ export function OpenDataView({ locale }: OpenDataViewProps) {
             <div className="rounded-[var(--radius-md)] border border-border bg-background p-3.5">
               <div className="font-semibold text-foreground">{t("openData.licenseData")}</div>
               <p className="mt-1 text-xs text-muted-foreground">
-                CC-BY-4.0 — attribute HomeNASWiki with a link to {siteConfig.siteUrl}/data/.
+                CC-BY-4.0 — attribute NASWiki with a link to {siteConfig.siteUrl}/data/.
               </p>
             </div>
           </CardContent>

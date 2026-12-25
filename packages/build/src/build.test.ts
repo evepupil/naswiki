@@ -108,7 +108,7 @@ function buildHtmlWithHreflang(
     `<html lang="${htmlLang}">`,
     "<head>",
     '  <meta charset="utf-8" />',
-    "  <title>HomeNASWiki Test Page</title>",
+    "  <title>NASWiki Test Page</title>",
     ...links,
     "</head>",
     `<body>${bodyHtml}</body>`,
@@ -285,7 +285,7 @@ describe("@homenas/build catalog-export, image-pipeline, and llms-export", () =>
     const llmsTxt = readFileSync(res.llmsTxtPath, "utf8");
     const llmsFull = readFileSync(res.llmsFullTxtPath, "utf8");
 
-    expect(llmsTxt).toContain("https://homenaswiki.com/screener/");
+    expect(llmsTxt).toContain("https://naswiki.com/screener/");
     expect(llmsTxt).toContain("/md/nas/synology-ds925-plus.md");
     expect(llmsFull).toContain("DSM 7.3");
     expect(llmsFull).toContain("WD60EFAX");
@@ -317,7 +317,7 @@ describe("@homenas/build SEO sitemap bidirectional hreflang & curated-vs validat
     const robots = readFileSync(seo.robotsTxtPath, "utf8");
     expect(robots).toContain("User-agent: GPTBot");
     expect(robots).toContain("User-agent: ClaudeBot");
-    expect(robots).toContain("Sitemap: https://homenaswiki.com/sitemap.xml");
+    expect(robots).toContain("Sitemap: https://naswiki.com/sitemap.xml");
 
     const headers = readFileSync(seo.headersPath, "utf8");
     expect(verifyWorkersDevNoindexHeader(headers).ok).toBe(true);
@@ -327,13 +327,13 @@ describe("@homenas/build SEO sitemap bidirectional hreflang & curated-vs validat
     const brokenXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://homenaswiki.com/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://homenaswiki.com/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://homenaswiki.com/de/" />
+    <loc>https://naswiki.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://naswiki.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://naswiki.com/de/" />
   </url>
   <url>
-    <loc>https://homenaswiki.com/de/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://homenaswiki.com/de/" />
+    <loc>https://naswiki.com/de/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://naswiki.com/de/" />
   </url>
 </urlset>`;
 
@@ -492,7 +492,7 @@ describe("@homenas/build verify-clean-tools community hard gate", () => {
 describe("@homenas/build verify-output gate (dead links, _headers, catalog size, hreflang)", () => {
   it("passes a well-formed static export and catches broken links, missing _headers, and oversized catalog-core.json", () => {
     const outDir = createTempDir("homenas-out-");
-    const siteUrl = "https://homenaswiki.com";
+    const siteUrl = "https://naswiki.com";
 
     writeFileSync(join(outDir, "_headers"), renderCloudflareHeaders(), "utf8");
     for (const loc of SUPPORTED_LOCALES) {
@@ -526,7 +526,7 @@ describe("@homenas/build verify-output gate (dead links, _headers, catalog size,
     );
     writeFileSync(
       join(outDir, "leak.json"),
-      JSON.stringify({ sourcePath: "C:\\code\\HomeNASWiki\\workspace-data\\media\\a.png" }),
+      JSON.stringify({ sourcePath: "C:\\code\\NASWiki\\workspace-data\\media\\a.png" }),
       "utf8",
     );
     writeFileSync(join(outDir, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n", "utf8");
@@ -551,33 +551,29 @@ describe("@homenas/build deploy wrappers (workers-deploy & indexnow)", () => {
     writeFileSync(join(outDir, "_headers"), renderCloudflareHeaders(), "utf8");
     writeFileSync(join(outDir, "index.html"), "<html><body>Home</body></html>", "utf8");
 
-    const keyInfo = writeIndexNowKeyFile(outDir, "https://homenaswiki.com");
+    const keyInfo = writeIndexNowKeyFile(outDir, "https://naswiki.com");
     expect(existsSync(keyInfo.filePath)).toBe(true);
 
     const dryDeploy = deployToCloudflareWorkers({
       repoRoot: REPO_ROOT,
       outDir,
-      workerName: "homenaswiki",
+      workerName: "naswiki",
       dryRun: true,
     });
     expect(dryDeploy.ok).toBe(true);
     expect(dryDeploy.dryRun).toBe(true);
-    expect(dryDeploy.workerName).toBe("homenaswiki");
+    expect(dryDeploy.workerName).toBe("naswiki");
     expect(dryDeploy.commandLine).toContain("wrangler.jsonc");
     expect(dryDeploy.assetCount).toBe(3);
 
     const changed = diffChangedIndexNowUrls(
-      { "https://homenaswiki.com/": "h1", "https://homenaswiki.com/old/": "h2" },
-      { "https://homenaswiki.com/": "h1-updated", "https://homenaswiki.com/new/": "h3" },
+      { "https://naswiki.com/": "h1", "https://naswiki.com/old/": "h2" },
+      { "https://naswiki.com/": "h1-updated", "https://naswiki.com/new/": "h3" },
     );
-    expect(changed).toEqual([
-      "https://homenaswiki.com/",
-      "https://homenaswiki.com/new/",
-      "https://homenaswiki.com/old/",
-    ]);
+    expect(changed).toEqual(["https://naswiki.com/", "https://naswiki.com/new/", "https://naswiki.com/old/"]);
 
     const dryIndexNow = await submitIndexNowBatch({
-      siteUrl: "https://homenaswiki.com",
+      siteUrl: "https://naswiki.com",
       urls: changed,
       dryRun: true,
     });
@@ -586,7 +582,7 @@ describe("@homenas/build deploy wrappers (workers-deploy & indexnow)", () => {
 
     let attempts = 0;
     const liveIndexNow = await submitIndexNowBatch({
-      siteUrl: "https://homenaswiki.com",
+      siteUrl: "https://naswiki.com",
       urls: changed,
       maxAttempts: 3,
       waitFn: async () => Promise.resolve(),

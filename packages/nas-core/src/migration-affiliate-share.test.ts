@@ -261,7 +261,7 @@ describe("url-codec and markdown-export", () => {
       { nasModels: TEST_NAS_MODELS, cpuProfiles: TEST_CPUS, nasM2Slots: TEST_M2_SLOTS },
     );
     const screenerMd = exportScreenerMarkdown(screenerRes, {
-      shareUrl: "https://homenaswiki.com/screener?s4k=2&tag=strip-me",
+      shareUrl: "https://naswiki.com/screener?s4k=2&tag=strip-me",
     });
     expect(screenerMd).toContain("UGREEN NASync DXP4800 Plus");
     expect(screenerMd).toContain("Synology DiskStation DS925+");
@@ -298,7 +298,7 @@ describe("url-codec and markdown-export", () => {
       availableHdds: TEST_HDDS,
     });
     const tcoMd = exportTcoMarkdown(compareTcoPlans(planA, planB), {
-      shareUrl: "https://homenaswiki.com/tco-calculator?reg=DE",
+      shareUrl: "https://naswiki.com/tco-calculator?reg=DE",
     });
     expect(tcoMd).toContain("Total 3-Year TCO");
     expect(tcoMd).toContain("Usable Space (Binary TiB)");

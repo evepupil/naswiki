@@ -66,7 +66,7 @@ function fmtMoney(amount: number, currency: CurrencyCode, locale?: string): stri
  */
 export function exportScreenerMarkdown(result: ScreenerResult, options: MarkdownExportOptions = {}): string {
   const lines: string[] = [
-    "### HomeNASWiki Screener Matrix",
+    "### NASWiki Screener Matrix",
     "",
     `- **Constraints**: ${String(result.constraints.required4kStreams)}x 4K streams | Drive freedom: \`${result.constraints.driveFreedom}\` | Min LAN: \`${result.constraints.minNetwork}\` | Noise: \`${result.constraints.noisePreset ?? "unlimited"}\``,
     "",

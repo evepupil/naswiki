@@ -32,7 +32,7 @@ export const HTML_FETCH_SOURCES = {
 
 export type HtmlFetchSource = keyof typeof HTML_FETCH_SOURCES;
 
-const DEFAULT_USER_AGENT = "HomeNASWiki-ResearchBot/1.0 (+https://homenaswiki.com/about)";
+const DEFAULT_USER_AGENT = "NASWiki-ResearchBot/1.0 (+https://naswiki.com/about)";
 
 export interface ParsedHtmlSpecPage {
   readonly source: HtmlFetchSource;

@@ -344,7 +344,7 @@ export function verifyHtmlHreflangClosure(
  */
 export function verifySiteOutput(options: VerifyOutputOptions): VerifyOutputResult {
   const outDir = resolve(options.outDir);
-  const siteUrl = (options.siteUrl ?? "https://homenaswiki.com").replace(/\/+$/, "");
+  const siteUrl = (options.siteUrl ?? "https://naswiki.com").replace(/\/+$/, "");
   const maxFiles = options.maxFiles ?? CLOUDFLARE_WORKERS_MAX_FILES;
   const maxFileBytes = options.maxFileBytes ?? CLOUDFLARE_WORKERS_MAX_FILE_BYTES;
   const maxCatalogCoreBytes = options.maxCatalogCoreBytes ?? CATALOG_CORE_MAX_BYTES;

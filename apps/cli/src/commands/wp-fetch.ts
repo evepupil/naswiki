@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 export const TRUENAS_WP_PRODUCTS_URL = "https://www.truenas.com/wp-json/wp/v2/product?per_page=100";
-const DEFAULT_USER_AGENT = "HomeNASWiki-ResearchBot/1.0 (+https://homenaswiki.com/about)";
+const DEFAULT_USER_AGENT = "NASWiki-ResearchBot/1.0 (+https://naswiki.com/about)";
 
 export interface TrueNasParsedProduct {
   readonly wpId: number;

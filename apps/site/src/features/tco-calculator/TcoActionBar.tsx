@@ -57,7 +57,7 @@ export function TcoActionBar({ locale, state, evaluated }: TcoActionBarProps) {
     if (typeof window !== "undefined") {
       return `${window.location.origin}${path}?${query}`;
     }
-    return `https://homenaswiki.com${path}?${query}`;
+    return `https://naswiki.com${path}?${query}`;
   };
 
   const handleCopyLink = async (): Promise<void> => {

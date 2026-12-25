@@ -11,7 +11,7 @@ export default function NotFoundPage() {
       </CardHeader>
       <CardContent>
         <Link href="/" className={buttonVariants({ variant: "brand", size: "md" })}>
-          HomeNASWiki
+          NASWiki
         </Link>
       </CardContent>
     </Card>

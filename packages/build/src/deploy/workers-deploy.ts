@@ -34,6 +34,7 @@ export interface WorkersDeployResult {
   readonly assetCount: number;
   readonly commandLine: string;
   readonly message: string;
+  readonly output?: string;
 }
 
 function countFilesRecursive(dir: string): number {
@@ -69,8 +70,9 @@ function defaultExecutor(input: WranglerRunInput): WranglerRunOutput {
  */
 export function deployToCloudflareWorkers(options: WorkersDeployOptions): WorkersDeployResult {
   const repoRoot = resolve(options.repoRoot);
-  const outDir = resolve(options.outDir ?? join(repoRoot, "apps", "site", "out"));
-  const workerName = options.workerName ?? "homenaswiki";
+  const defaultOutDir = resolve(join(repoRoot, "apps", "site", "out"));
+  const outDir = resolve(options.outDir ?? defaultOutDir);
+  const workerName = options.workerName ?? "naswiki";
   const dryRun = options.dryRun === true;
   const defaultWranglerConfig = join(repoRoot, "wrangler.jsonc");
   const resolvedWranglerConfig =
@@ -80,9 +82,14 @@ export function deployToCloudflareWorkers(options: WorkersDeployOptions): Worker
         ? defaultWranglerConfig
         : undefined;
 
-  const args: string[] = ["exec", "wrangler", "deploy", "--assets", outDir, "--name", workerName];
+  const args: string[] = ["exec", "wrangler", "deploy"];
   if (resolvedWranglerConfig !== undefined) {
     args.push("--config", resolvedWranglerConfig);
+    if (outDir !== defaultOutDir) {
+      args.push("--assets", outDir);
+    }
+  } else {
+    args.push("--assets", outDir, "--name", workerName);
   }
   if (options.environment !== undefined) {
     args.push("--env", options.environment);
@@ -152,6 +159,7 @@ export function deployToCloudflareWorkers(options: WorkersDeployOptions): Worker
     };
   }
 
+  const trimmedOutput = [run.stdout.trim(), run.stderr.trim()].filter((part) => part.length > 0).join("\n");
   return {
     ok: true,
     dryRun: false,
@@ -160,5 +168,6 @@ export function deployToCloudflareWorkers(options: WorkersDeployOptions): Worker
     assetCount,
     commandLine,
     message: `Deployed ${String(assetCount)} static asset(s) to Cloudflare Worker '${workerName}'.`,
+    ...(trimmedOutput.length > 0 ? { output: trimmedOutput } : {}),
   };
 }

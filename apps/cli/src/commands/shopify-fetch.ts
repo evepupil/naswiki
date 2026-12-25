@@ -9,7 +9,7 @@ export const SHOPIFY_ENDPOINTS = {
 
 export type ShopifyBrandKey = keyof typeof SHOPIFY_ENDPOINTS;
 
-const DEFAULT_USER_AGENT = "HomeNASWiki-ResearchBot/1.0 (+https://homenaswiki.com/about)";
+const DEFAULT_USER_AGENT = "NASWiki-ResearchBot/1.0 (+https://naswiki.com/about)";
 
 export interface ShopifyParsedVariant {
   readonly id: number | string;

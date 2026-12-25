@@ -34,7 +34,7 @@ export interface IndexNowSubmitResult {
  */
 export function computeIndexNowKey(siteUrl: string): string {
   const origin = siteUrl.replace(/\/+$/, "");
-  return createHash("sha256").update(`homenaswiki-indexnow:${origin}`, "utf8").digest("hex").slice(0, 32);
+  return createHash("sha256").update(`naswiki-indexnow:${origin}`, "utf8").digest("hex").slice(0, 32);
 }
 
 /**

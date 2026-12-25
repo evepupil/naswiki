@@ -13,6 +13,9 @@ next-env.d.ts
 coverage/
 artifacts/
 
+# Wrangler local state & cache
+.wrangler/
+
 # Local env & OS
 .env
 .env.*

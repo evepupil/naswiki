@@ -441,13 +441,11 @@ describe("@homenas/catalog provenance, currency, and 6-locale ICU i18n", () => {
       path: "/nas/synology-ds925-plus",
     });
 
-    const hreflangs = buildHreflangLinks("/de/nas/synology-ds925-plus", "https://homenaswiki.com/");
+    const hreflangs = buildHreflangLinks("/de/nas/synology-ds925-plus", "https://naswiki.com/");
     expect(hreflangs).toHaveLength(7);
-    expect(hreflangs.find((h) => h.hreflang === "en")?.href).toBe("https://homenaswiki.com/nas/synology-ds925-plus");
-    expect(hreflangs.find((h) => h.hreflang === "de")?.href).toBe("https://homenaswiki.com/de/nas/synology-ds925-plus");
-    expect(hreflangs.find((h) => h.hreflang === "ja")?.href).toBe("https://homenaswiki.com/ja/nas/synology-ds925-plus");
-    expect(hreflangs.find((h) => h.hreflang === "x-default")?.href).toBe(
-      "https://homenaswiki.com/nas/synology-ds925-plus",
-    );
+    expect(hreflangs.find((h) => h.hreflang === "en")?.href).toBe("https://naswiki.com/nas/synology-ds925-plus");
+    expect(hreflangs.find((h) => h.hreflang === "de")?.href).toBe("https://naswiki.com/de/nas/synology-ds925-plus");
+    expect(hreflangs.find((h) => h.hreflang === "ja")?.href).toBe("https://naswiki.com/ja/nas/synology-ds925-plus");
+    expect(hreflangs.find((h) => h.hreflang === "x-default")?.href).toBe("https://naswiki.com/nas/synology-ds925-plus");
   });
 });

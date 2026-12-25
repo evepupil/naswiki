@@ -94,7 +94,7 @@ function NasBayLogoMark() {
 /**
  * Site header aligned with wiki-tpl:
  * - Page-background `#F5F5F5` (dark `#121212`) sticky bar with `border-b border-border` and 72px/80px height.
- * - Left: brand teal mark + `HomeNASWiki` wordmark (700 weight; brand color reserved for logo and search submit only).
+ * - Left: brand teal mark + `NASWiki` wordmark (700 weight; brand color reserved for logo and search submit only).
  * - Concise non-wrapping nav links: Screener / 3-Year TCO / Migration / NAS / Drives / Compare.
  * - Floating pure-white `SearchPill` with live thumbnail suggestions.
  * - Right: compact region/currency toggle, theme toggle, globe language menu, and circular main menu.
