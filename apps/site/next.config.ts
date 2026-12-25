@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   transpilePackages: ["@homenas/catalog", "@homenas/nas-core"],
   experimental: {
+    optimizePackageImports: ["@homenas/catalog", "@homenas/nas-core"],
     extensionAlias: {
       ".js": [".ts", ".tsx", ".js"],
       ".mjs": [".mts", ".mjs"],

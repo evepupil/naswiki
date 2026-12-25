@@ -5,13 +5,24 @@ import { classifyDriveRecordingRisk, resolveRegionalPrice } from "@homenas/nas-c
 import { ArrowRight, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ProductTile, formatCatalogPrice, formatHddFormFactor, getCatalogUiCopy } from "@/components/catalog";
+import { formatCatalogPrice, formatHddFormFactor, getCatalogUiCopy } from "@/components/catalog/format-helpers";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import { ConfidenceBadge, Input, PillGroup, Select, StatusBadge, Switch } from "@/components/ui";
 import { hddById, refHdds } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
 import { getHddImage } from "@/lib/media";
 import { usePreferences } from "@/lib/preferences-context";
+import { tWithFallback, type LocalizedFallbackMap } from "../shared/t-fallback";
+
+const DRIVES_SEARCH_FALLBACKS: LocalizedFallbackMap = {
+  en: "Filter by model, series, capacity, or CMR/SMR",
+  de: "Nach Modell, Serie, Kapazität oder CMR/SMR filtern",
+  ja: "型番・シリーズ・容量・CMR/SMR で絞り込み",
+  fr: "Filtrer par modèle, série, capacité ou CMR/SMR",
+  es: "Filtrar por modelo, serie, capacidad o CMR/SMR",
+  zh: "按型号、系列、容量或 CMR/SMR 筛选",
+};
 
 export interface DrivesDirectoryClientProps {
   readonly locale: Locale;
@@ -174,8 +185,8 @@ export function DrivesDirectoryClient({ locale }: DrivesDirectoryClientProps) {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("catalog.filterSearch")}
-              aria-label={t("catalog.filterSearch")}
+              placeholder={tWithFallback(t, locale, "drives.searchPlaceholder", DRIVES_SEARCH_FALLBACKS)}
+              aria-label={tWithFallback(t, locale, "drives.searchPlaceholder", DRIVES_SEARCH_FALLBACKS)}
               className="pl-9"
             />
           </div>

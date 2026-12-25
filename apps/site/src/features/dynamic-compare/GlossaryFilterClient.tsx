@@ -55,6 +55,19 @@ function formatCategoryLabel(category: string): string {
   }
 }
 
+function formatRelatedPathLabel(path: string, t: ReturnType<typeof createTranslator>): string {
+  if (path.startsWith("/screener")) return t("nav.screener");
+  if (path.startsWith("/tco-calculator")) return t("nav.tco");
+  if (path.startsWith("/migration")) return t("nav.migration");
+  if (path.startsWith("/drives")) return t("nav.drives");
+  if (path.startsWith("/memory")) return t("nav.memory");
+  if (path.startsWith("/nas")) return t("nav.catalog");
+  if (path.startsWith("/compare")) return t("nav.compare");
+  if (path.startsWith("/guides")) return t("nav.guides");
+  if (path.startsWith("/data")) return t("nav.openData");
+  return t("nav.catalog");
+}
+
 export function GlossaryFilterClient({ locale }: GlossaryFilterClientProps) {
   const t = useMemo(() => createTranslator(locale), [locale]);
   const [query, setQuery] = useState("");
@@ -153,7 +166,7 @@ export function GlossaryFilterClient({ locale }: GlossaryFilterClientProps) {
                       href={localeHref(locale, item.related_path)}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                     >
-                      <span>{item.related_path}</span>
+                      <span>{formatRelatedPathLabel(item.related_path, t)}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>

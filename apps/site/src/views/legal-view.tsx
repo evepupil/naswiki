@@ -81,6 +81,11 @@ function getSectionsForKind(kind: LegalPageKind, t: ReturnType<typeof createTran
     case "disclosure":
       return [
         {
+          heading: "Amazon Associates",
+          body: t("shell.footerAmazonDisclosure"),
+          tone: "safe",
+        },
+        {
           heading: t("legal.disclosure.programsTitle"),
           body: t("legal.disclosure.programsBody"),
         },

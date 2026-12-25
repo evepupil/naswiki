@@ -22,12 +22,22 @@ function absoluteLocalizedUrl(locale: Locale, pathname: string): string {
   return `${SITE_URL}${localeHref(locale, pathname)}`;
 }
 
+function stripDuplicateSiteName(rawTitle: string): string {
+  const escaped = SITE_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const suffixPattern = new RegExp(`(?:\\s*[|·—–-]\\s*${escaped})+$`, "i");
+  const cleaned = rawTitle.trim().replace(suffixPattern, "").trim();
+  return cleaned.length > 0 ? cleaned : SITE_NAME;
+}
+
 /**
  * Generates strict static-export page metadata with canonical URL,
  * bidirectional 6-locale hreflang alternates + x-default, and OpenGraph tags.
  */
 export function buildPageMetadata(input: BuildPageMetadataInput): Metadata {
-  const { locale, pathname, title, description, ogType = "website", noIndex = false } = input;
+  const { locale, pathname, description, ogType = "website", noIndex = false } = input;
+  const cleanTitle = stripDuplicateSiteName(input.title);
+  const isSitePrefixed = cleanTitle === SITE_NAME || cleanTitle.startsWith(`${SITE_NAME} `);
+  const fullTitle = isSitePrefixed ? cleanTitle : `${cleanTitle} | ${SITE_NAME}`;
   const canonicalUrl = absoluteLocalizedUrl(locale, pathname);
 
   const languages: Record<string, string> = {};
@@ -42,7 +52,7 @@ export function buildPageMetadata(input: BuildPageMetadataInput): Metadata {
   );
 
   return {
-    title,
+    title: isSitePrefixed ? { absolute: cleanTitle } : cleanTitle,
     description,
     alternates: {
       canonical: canonicalUrl,
@@ -59,7 +69,7 @@ export function buildPageMetadata(input: BuildPageMetadataInput): Metadata {
     openGraph: {
       type: ogType,
       siteName: SITE_NAME,
-      title,
+      title: fullTitle,
       description,
       url: canonicalUrl,
       locale: ogLocale,
@@ -67,7 +77,7 @@ export function buildPageMetadata(input: BuildPageMetadataInput): Metadata {
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: fullTitle,
       description,
     },
   };

@@ -1,30 +1,38 @@
 "use client";
 
-import type { CpuProfile, NasModel } from "@homenas/catalog";
+import type { CpuProfile, NasModel, RefHdd } from "@homenas/catalog";
 import {
   SYNOLOGY_ECOSYSTEM_DEPENDENCIES,
+  classifyDriveRecordingRisk,
   type MigrationShareState,
   type SynologyEcosystemDependency,
 } from "@homenas/nas-core";
-import { Check, Cpu, HardDrive, Plus, RotateCcw, Server, X } from "lucide-react";
-import { ProductTile, formatRamType } from "@/components/catalog";
+import { Check, Cpu, HardDrive, Plus, RotateCcw, Server, ShieldAlert, Sparkles, X } from "lucide-react";
+import { useMemo } from "react";
+import { formatRamType } from "@/components/catalog/format-helpers";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Select, Slider, Switch } from "@/components/ui";
+import { brands, refHdds } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, type Locale } from "@/lib/i18n";
 import { getNasImage } from "@/lib/media";
+import { tWithFallback } from "../shared/t-fallback";
 import { getDependencyLabel, getMigrationExtraCopy } from "./migration-copy";
 
 export interface MigrationControlsPanelProps {
   readonly locale: Locale;
   readonly state: MigrationShareState;
+  readonly existingHddId: string | null;
   readonly sourceNas: NasModel;
   readonly sourceCpu: CpuProfile;
-  readonly synologyModels: readonly NasModel[];
+  readonly allSourceModels: readonly NasModel[];
   readonly stayOptions: readonly NasModel[];
   readonly crossBrandOptions: readonly NasModel[];
   readonly activeStayId: string | null;
   readonly activeCrossBrandIds: readonly string[];
   readonly onChangeSource: (sourceNasId: string) => void;
+  readonly onChangeExistingHdd: (hddId: string | null) => void;
+  readonly onApplySynologyPreset: () => void;
   readonly onToggleDependency: (dep: SynologyEcosystemDependency) => void;
   readonly onChangeDataTb: (tb: number) => void;
   readonly onToggleSpareDrives: (hasSpare: boolean) => void;
@@ -35,17 +43,31 @@ export interface MigrationControlsPanelProps {
   readonly onReset: () => void;
 }
 
+function formatHddSelectLabel(hdd: RefHdd, isSmr: boolean): string {
+  const shortSeries = hdd.series
+    .replace(/\s*\(Non-Plus\)/i, "")
+    .replace(/\s*\(8TB\+ CMR\)/i, "")
+    .replace(/\s*Series HDD$/i, "");
+  const prefix = shortSeries.startsWith("WD ") ? shortSeries : `${hdd.brand} ${shortSeries}`;
+  return isSmr
+    ? `[SMR] ${prefix} ${String(hdd.capacity_tb)}TB (${hdd.model_code})`
+    : `${prefix} ${String(hdd.capacity_tb)}TB (${hdd.model_code}) · CMR`;
+}
+
 export function MigrationControlsPanel({
   locale,
   state,
+  existingHddId,
   sourceNas,
   sourceCpu,
-  synologyModels,
+  allSourceModels,
   stayOptions,
   crossBrandOptions,
   activeStayId,
   activeCrossBrandIds,
   onChangeSource,
+  onChangeExistingHdd,
+  onApplySynologyPreset,
   onToggleDependency,
   onChangeDataTb,
   onToggleSpareDrives,
@@ -63,11 +85,52 @@ export function MigrationControlsPanel({
   const availableCrossBrandToAdd = crossBrandOptions.filter((n) => !activeCrossBrandIds.includes(n.id));
   const sourceCommRam = sourceNas.ram_community_max_gb ?? sourceNas.ram_official_max_gb;
 
+  const groupedSources = useMemo(() => {
+    const brandNameById = new Map(brands.map((b) => [b.id, b.name]));
+    const map = new Map<
+      string,
+      { readonly brandId: string; readonly brandName: string; readonly models: NasModel[] }
+    >();
+    for (const nas of allSourceModels) {
+      const existing = map.get(nas.brand_id);
+      if (existing !== undefined) {
+        existing.models.push(nas);
+      } else {
+        map.set(nas.brand_id, {
+          brandId: nas.brand_id,
+          brandName: brandNameById.get(nas.brand_id) ?? nas.brand_id,
+          models: [nas],
+        });
+      }
+    }
+    return [...map.values()].sort((a, b) => {
+      if (a.brandId === "synology") return -1;
+      if (b.brandId === "synology") return 1;
+      return a.brandName.localeCompare(b.brandName);
+    });
+  }, [allSourceModels]);
+
+  const { cmrHdds, smrHdds } = useMemo(() => {
+    const cmr = refHdds
+      .filter((h) => h.recording_tech === "CMR" && h.raid_safe)
+      .slice()
+      .sort((a, b) => a.capacity_tb - b.capacity_tb || a.brand.localeCompare(b.brand));
+    const smr = refHdds
+      .filter((h) => h.recording_tech === "SMR" || !h.raid_safe)
+      .slice()
+      .sort((a, b) => a.capacity_tb - b.capacity_tb || a.brand.localeCompare(b.brand));
+    return { cmrHdds: cmr, smrHdds: smr };
+  }, []);
+
+  const selectedHdd = existingHddId !== null ? refHdds.find((h) => h.id === existingHddId) : undefined;
+  const isSelectedHddSmr = selectedHdd !== undefined && classifyDriveRecordingRisk(selectedHdd).isSmr;
+
+  const existingHddLabel = tWithFallback(t, locale, "migration.existingHddLabel", extra.existingHddLabel);
+  const existingHddNone = tWithFallback(t, locale, "migration.existingHddNone", extra.existingHddNone);
+  const smrRiskWarning = tWithFallback(t, locale, "migration.smrRiskWarning", extra.smrRiskWarning);
+
   return (
-    <Card
-      variant="panel"
-      className="lg:sticky lg:top-[calc(var(--header-height)+1.25rem)] lg:max-h-[calc(100vh-var(--header-height)-2.5rem)] lg:w-[340px] lg:shrink-0 lg:overflow-y-auto"
-    >
+    <Card variant="panel" className="w-full lg:w-[300px] lg:shrink-0">
       <CardHeader className="flex-row items-center justify-between border-b border-border pb-3.5">
         <div className="flex items-center gap-2">
           <Server className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -80,7 +143,13 @@ export function MigrationControlsPanel({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5 pt-4">
-        {/* 1. Current Synology Legacy Model */}
+        {/* Quick Synology Upgrade Preset */}
+        <Button variant="outline" size="xs" className="w-full justify-center" onClick={onApplySynologyPreset}>
+          <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+          <span>{extra.synologyPresetBtn}</span>
+        </Button>
+
+        {/* 1. Current NAS Model (Neutral: Synology legacy first, any brand supported) */}
         <section className="flex flex-col gap-2.5">
           <label
             htmlFor="migration-source-nas"
@@ -93,22 +162,27 @@ export function MigrationControlsPanel({
             value={state.sourceNasId}
             onChange={(event) => onChangeSource(event.target.value)}
           >
-            {synologyModels.map((nas) => (
-              <option key={nas.id} value={nas.id}>
-                {nas.model_name} ({nas.bays_35_sata}-Bay · {nas.release_year})
-              </option>
+            {groupedSources.map((group) => (
+              <optgroup key={group.brandId} label={group.brandName}>
+                {group.models.map((nas) => (
+                  <option key={nas.id} value={nas.id}>
+                    {nas.model_name} ({nas.bays_35_sata > 0 ? `${String(nas.bays_35_sata)}-Bay` : "All-Flash"} ·{" "}
+                    {nas.release_year})
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </Select>
 
-          {/* Baseline Spec Card with Real Legacy Chassis Thumbnail */}
+          {/* Baseline Spec Card with Real Chassis Thumbnail */}
           <div className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-border bg-background/80 p-2.5 text-xs">
             <ProductTile
               image={getNasImage(sourceNas.id)}
               alt={sourceNas.full_name}
               fit="contain"
-              sizes="48px"
+              sizes="44px"
               fallbackKind="nas"
-              className="size-12 shrink-0 rounded-lg border border-border/70"
+              className="size-11 shrink-0 rounded-lg border border-border/70"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-center justify-between gap-1 text-[11px] font-medium text-muted-foreground">
@@ -124,7 +198,7 @@ export function MigrationControlsPanel({
               <div className="spec-mono flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <HardDrive className="h-3 w-3" aria-hidden="true" />
-                  {sourceNas.bays_35_sata}-Bay
+                  {sourceNas.bays_35_sata > 0 ? `${String(sourceNas.bays_35_sata)}-Bay` : "All-Flash"}
                 </span>
                 <span>
                   {sourceNas.ram_official_max_gb}/{sourceCommRam}GB {formatRamType(sourceNas.ram_type)}
@@ -135,7 +209,48 @@ export function MigrationControlsPanel({
           </div>
         </section>
 
-        {/* 2. Ecosystem Dependencies (7 Multi-Select) */}
+        {/* 2. Existing HDD Model (Optional SMR Migration Risk Check [P2-5]) */}
+        <section className="flex flex-col gap-2 border-t border-border pt-4">
+          <label
+            htmlFor="migration-existing-hdd"
+            className="text-xs font-semibold tracking-wide text-foreground uppercase"
+          >
+            {existingHddLabel}
+          </label>
+          <Select
+            id="migration-existing-hdd"
+            value={existingHddId ?? ""}
+            onChange={(event) => onChangeExistingHdd(event.target.value.length > 0 ? event.target.value : null)}
+          >
+            <option value="">{existingHddNone}</option>
+            <optgroup label={extra.smrGroupLabel}>
+              {smrHdds.map((hdd) => (
+                <option key={hdd.id} value={hdd.id}>
+                  {formatHddSelectLabel(hdd, true)}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={extra.cmrGroupLabel}>
+              {cmrHdds.map((hdd) => (
+                <option key={hdd.id} value={hdd.id}>
+                  {formatHddSelectLabel(hdd, false)}
+                </option>
+              ))}
+            </optgroup>
+          </Select>
+
+          {isSelectedHddSmr ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-danger-accent bg-danger-bg px-2.5 py-2 text-[11px] leading-4 font-medium text-danger-fg"
+            >
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{smrRiskWarning}</span>
+            </div>
+          ) : null}
+        </section>
+
+        {/* 3. Ecosystem Dependencies (7 Multi-Select) */}
         <section className="flex flex-col gap-2 border-t border-border pt-4">
           <span className="text-xs font-semibold tracking-wide text-foreground uppercase">
             {t("migration.dependenciesHeading")}
@@ -176,7 +291,7 @@ export function MigrationControlsPanel({
           </div>
         </section>
 
-        {/* 3. Existing Data TB + Cold Backup + 007revad Script */}
+        {/* 4. Existing Data TB + Cold Backup + 007revad Script */}
         <section className="flex flex-col gap-3 border-t border-border pt-4">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between text-xs">
@@ -223,31 +338,33 @@ export function MigrationControlsPanel({
           </div>
         </section>
 
-        {/* 4. Target NAS Pickers (Stay vs Cross-Brand) */}
+        {/* 5. Target NAS Pickers (Stay vs Cross-Brand) */}
         <section className="flex flex-col gap-3 border-t border-border pt-4">
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="migration-stay-target"
-              className="text-xs font-semibold tracking-wide text-foreground uppercase"
-            >
-              {extra.stayTargetLabel}
-            </label>
-            <Select
-              id="migration-stay-target"
-              value={activeStayId ?? ""}
-              onChange={(event) => {
-                if (event.target.value.length > 0) {
-                  onChangeStayTarget(event.target.value);
-                }
-              }}
-            >
-              {stayOptions.map((nas) => (
-                <option key={nas.id} value={nas.id}>
-                  {nas.full_name} ({nas.bays_35_sata}-Bay)
-                </option>
-              ))}
-            </Select>
-          </div>
+          {stayOptions.length > 0 ? (
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="migration-stay-target"
+                className="text-xs font-semibold tracking-wide text-foreground uppercase"
+              >
+                {extra.stayTargetLabel}
+              </label>
+              <Select
+                id="migration-stay-target"
+                value={activeStayId ?? ""}
+                onChange={(event) => {
+                  if (event.target.value.length > 0) {
+                    onChangeStayTarget(event.target.value);
+                  }
+                }}
+              >
+                {stayOptions.map((nas) => (
+                  <option key={nas.id} value={nas.id}>
+                    {nas.full_name} ({nas.bays_35_sata > 0 ? `${String(nas.bays_35_sata)}-Bay` : "All-Flash"})
+                  </option>
+                ))}
+              </Select>
+            </div>
+          ) : null}
 
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold tracking-wide text-foreground uppercase">
@@ -295,7 +412,7 @@ export function MigrationControlsPanel({
                   <option value="">{extra.addTargetPlaceholder}</option>
                   {availableCrossBrandToAdd.map((nas) => (
                     <option key={nas.id} value={nas.id}>
-                      {nas.full_name} ({nas.bays_35_sata}-Bay)
+                      {nas.full_name} ({nas.bays_35_sata > 0 ? `${String(nas.bays_35_sata)}-Bay` : "All-Flash"})
                     </option>
                   ))}
                 </Select>

@@ -70,10 +70,10 @@ export function PitfallSummaryGrid({ nas, cpu, m2Slots, locale }: PitfallSummary
         {/* 1. 4K HDR Codec & Transcode */}
         <article className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4">
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <Cpu className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <h3 className="truncate text-sm font-semibold text-foreground">{t("detail.pitfallTranscode")}</h3>
+                <h3 className="text-sm leading-5 font-semibold text-foreground">{t("detail.pitfallTranscode")}</h3>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <StatusBadge
@@ -119,10 +119,10 @@ export function PitfallSummaryGrid({ nas, cpu, m2Slots, locale }: PitfallSummary
         {/* 2. Separated SATA & M.2 Drive Lock */}
         <article className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4">
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <HardDrive className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <h3 className="truncate text-sm font-semibold text-foreground">{t("detail.pitfallDriveLock")}</h3>
+                <h3 className="text-sm leading-5 font-semibold text-foreground">{t("detail.pitfallDriveLock")}</h3>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <StatusBadge
@@ -235,10 +235,10 @@ export function PitfallSummaryGrid({ nas, cpu, m2Slots, locale }: PitfallSummary
         {/* 4. Per-Slot M.2 PCIe Speed & Measured Idle Power */}
         <article className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4">
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <Zap className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <h3 className="truncate text-sm font-semibold text-foreground">{t("detail.pitfallM2Power")}</h3>
+                <h3 className="text-sm leading-5 font-semibold text-foreground">{t("detail.pitfallM2Power")}</h3>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <StatusBadge

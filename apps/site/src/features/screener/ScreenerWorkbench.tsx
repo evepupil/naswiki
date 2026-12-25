@@ -21,7 +21,6 @@ import { ScreenerControlsPanel } from "./ScreenerControlsPanel";
 import { ScreenerExcludedAccordion } from "./ScreenerExcludedAccordion";
 import { ScreenerMatrixTable } from "./ScreenerMatrixTable";
 import { ScreenerShortlistCards } from "./ScreenerShortlistCards";
-import { WorkbenchSwitcherBar } from "./WorkbenchSwitcherBar";
 
 interface ScreenerStoreSnapshot {
   readonly state: ScreenerConstraints;
@@ -274,8 +273,6 @@ export function ScreenerWorkbench({ locale }: ScreenerWorkbenchProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <WorkbenchSwitcherBar locale={locale} activeTool="screener" />
-
       {snapshot.recoveredFromInvalid && !bannerDismissed && (
         <div
           role="status"
@@ -296,8 +293,8 @@ export function ScreenerWorkbench({ locale }: ScreenerWorkbenchProps) {
         </div>
       )}
 
-      <div className="flex flex-col items-start gap-6 lg:flex-row">
-        {/* Left 340px Sticky Constraint Card */}
+      <div className="flex flex-col items-start gap-5 lg:flex-row">
+        {/* Left Constraint Card — natural flow, zero inner-scroll truncation */}
         <ScreenerControlsPanel
           locale={locale}
           constraints={effectiveConstraints}
@@ -398,6 +395,16 @@ export function ScreenerWorkbench({ locale }: ScreenerWorkbenchProps) {
                   {effectiveConstraints.required4kStreams >= 4 && (
                     <Button variant="outline" size="sm" onClick={() => handlePatch({ required4kStreams: 2 })}>
                       {extra.relaxStreamsBtn}
+                    </Button>
+                  )}
+
+                  {effectiveConstraints.storageType !== undefined && effectiveConstraints.storageType !== "any" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handlePatch({ storageType: "any", minBays: 0, maxBays: 24 })}
+                    >
+                      {extra.relaxStorageTypeBtn}
                     </Button>
                   )}
 

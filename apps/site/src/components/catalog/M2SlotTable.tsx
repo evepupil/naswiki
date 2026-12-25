@@ -86,16 +86,15 @@ export function M2SlotTable({ nas, m2Slots, locale }: M2SlotTableProps) {
             </div>
           )}
 
-          <Table stickyFirstCol>
+          <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("detail.m2Slot", { index: "#" })}</TableHead>
-                <TableHead>{t("detail.m2Interface")}</TableHead>
-                <TableHead>{t("detail.m2Lanes")}</TableHead>
-                <TableHead className="text-right">{t("detail.m2MaxSpeed")}</TableHead>
-                <TableHead>{t("detail.m2Usage")}</TableHead>
-                <TableHead className="text-right">{t("detail.m2Clearance")}</TableHead>
-                <TableHead className="text-right">{t("confidence.sourceUrl")}</TableHead>
+                <TableHead className="px-2.5">{t("detail.m2Slot", { index: "#" })}</TableHead>
+                <TableHead className="px-2.5">{t("detail.m2Lanes")}</TableHead>
+                <TableHead className="px-2.5 text-right">{t("detail.m2MaxSpeed")}</TableHead>
+                <TableHead className="px-2.5">{t("detail.m2Usage")}</TableHead>
+                <TableHead className="px-2.5 text-right">{t("detail.m2Clearance")}</TableHead>
+                <TableHead className="w-12 px-2 text-right">{t("confidence.sourceUrl")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -110,40 +109,44 @@ export function M2SlotTable({ nas, m2Slots, locale }: M2SlotTableProps) {
 
                 return (
                   <TableRow key={slot.id}>
-                    <TableCell className="spec-mono font-semibold whitespace-nowrap">
-                      {t("detail.m2Slot", { index: slot.slot_index })}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <span className="font-medium">
-                        {slot.interface_type === "nvme_pcie"
-                          ? "NVMe PCIe"
-                          : slot.interface_type === "sata_m2"
-                            ? "SATA M.2"
-                            : "NVMe / SATA"}
-                      </span>
-                      <span className="spec-mono ml-1.5 text-xs text-muted-foreground">
-                        {slot.form_factors.join(" / ")}
-                      </span>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <span className="spec-mono">{formatSlotLanes(slot)}</span>
-                        {bottlenecked && <StatusBadge status="caution" label={ui.pcie3x1Badge} />}
-                        {!bottlenecked && slowerInAsymmetric && (
-                          <StatusBadge status="caution" label={ui.asymmetricBadge} />
-                        )}
+                    <TableCell className="px-2.5 align-top">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="spec-mono font-semibold whitespace-nowrap">
+                          {t("detail.m2Slot", { index: slot.slot_index })}
+                        </span>
+                        <span className="spec-mono text-[11px] text-muted-foreground">
+                          {slot.form_factors.join("/")}
+                        </span>
                       </div>
                     </TableCell>
-                    <TableCell className="spec-mono text-right font-medium whitespace-nowrap">
+                    <TableCell className="px-2.5 align-top">
+                      <div className="flex flex-col gap-1">
+                        <span className="spec-mono text-xs font-medium text-foreground">{formatSlotLanes(slot)}</span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className="text-[11px] text-muted-foreground">
+                            {slot.interface_type === "nvme_pcie"
+                              ? "NVMe PCIe"
+                              : slot.interface_type === "sata_m2"
+                                ? "SATA M.2"
+                                : "NVMe / SATA"}
+                          </span>
+                          {bottlenecked && <StatusBadge status="caution" label={ui.pcie3x1Badge} />}
+                          {!bottlenecked && slowerInAsymmetric && (
+                            <StatusBadge status="caution" label={ui.asymmetricBadge} />
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="spec-mono px-2.5 text-right align-top text-xs font-medium whitespace-nowrap">
                       ~{slot.effective_max_mbps.toLocaleString("en-US")} MB/s
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell className="px-2.5 align-top">
                       <StatusBadge status={usageTone} label={formatM2Usage(slot.allowed_usage, t)} />
                     </TableCell>
-                    <TableCell className="spec-mono text-right whitespace-nowrap text-muted-foreground">
+                    <TableCell className="spec-mono px-2.5 text-right align-top text-xs whitespace-nowrap text-muted-foreground">
                       {slot.heatsink_clearance_mm !== null ? `${slot.heatsink_clearance_mm.toFixed(1)} mm` : "—"}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="px-2 text-right align-top">
                       <SourceCitationPopover
                         sourceUrl={slot.source_url}
                         verifiedDate={slot.verified_date}

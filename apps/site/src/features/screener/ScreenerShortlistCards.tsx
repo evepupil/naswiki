@@ -4,7 +4,7 @@ import { formatCurrency } from "@homenas/catalog";
 import type { ScreenerModelEvaluation } from "@homenas/nas-core";
 import { ArrowRight, Calculator } from "lucide-react";
 import Link from "next/link";
-import { ProductTile } from "@/components/catalog";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import {
   Badge,
   buttonVariants,
@@ -18,7 +18,7 @@ import {
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
 import { getNasImage } from "@/lib/media";
-import { getScreenerExtraCopy, getTrafficStatusLabel } from "./screener-copy";
+import { formatScreenerBaySummary, getScreenerExtraCopy, getTrafficStatusLabel } from "./screener-copy";
 
 export interface ScreenerShortlistCardsProps {
   readonly locale: Locale;
@@ -59,6 +59,7 @@ export function ScreenerShortlistCards({ locale, top3 }: ScreenerShortlistCardsP
                 })
               : "—";
           const ramComm = item.nas.ram_community_max_gb ?? item.nas.ram_official_max_gb;
+          const bayLabel = formatScreenerBaySummary(item.nas, item.driveLock.m2SlotAnalysis.slotCount, locale);
           const driveLockLabel =
             item.driveLock.overallStatus === "safe"
               ? t("status.open")
@@ -114,15 +115,20 @@ export function ScreenerShortlistCards({ locale, top3 }: ScreenerShortlistCardsP
                 <CardContent className="pt-0 pb-3.5 text-xs">
                   <dl className="divide-y divide-border/70 border-t border-border/70">
                     <div className="flex items-center justify-between gap-2 py-2">
+                      <dt className="text-muted-foreground">{t("catalog.colBays")}</dt>
+                      <dd className="spec-mono font-medium text-foreground">{bayLabel}</dd>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 py-2">
                       <dt className="text-muted-foreground">{t("screener.colTranscode")}</dt>
                       <dd className="spec-mono font-medium text-foreground">
-                        {item.transcode.hasIgpu ? `~${String(item.transcode.est4kStreams)}× 4K` : "Direct Play"}
+                        {item.transcode.hasIgpu ? `~${String(item.transcode.est4kStreams)}× 4K` : extra.noIgpuShort}
                       </dd>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 py-2">
                       <dt className="text-muted-foreground">{t("screener.colSataLock")}</dt>
-                      <dd className="font-medium text-foreground">
+                      <dd className="text-right font-medium text-foreground">
                         {driveLockLabel}
                         {item.driveLock.sata.versionBadge !== null ? ` (${item.driveLock.sata.versionBadge})` : ""}
                       </dd>

@@ -13,10 +13,9 @@ import {
 import { AlertTriangle, Check, FileText, Link2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
-import { cpuProfiles, getNasModelById, nasM2Slots, nasModels } from "@/lib/catalog-data";
+import { cpuProfiles, getHddById, getNasModelById, nasM2Slots, nasModels } from "@/lib/catalog-data";
 import { createTranslator, getLocaleMeta, type Locale } from "@/lib/i18n";
 import { usePreferences } from "@/lib/preferences-context";
-import { WorkbenchSwitcherBar } from "../screener/WorkbenchSwitcherBar";
 import { getMigrationExtraCopy } from "./migration-copy";
 import { MigrationChecklist } from "./MigrationChecklist";
 import { MigrationControlsPanel } from "./MigrationControlsPanel";
@@ -50,6 +49,7 @@ const POPULAR_LEGACY_ORDER: Readonly<Record<string, number>> = {
 
 interface MigrationStoreSnapshot {
   readonly state: MigrationShareState;
+  readonly existingHddId: string | null;
   readonly hasExplicitRegion: boolean;
   readonly recoveredFromInvalid: boolean;
   readonly invalidParams: readonly string[];
@@ -57,6 +57,7 @@ interface MigrationStoreSnapshot {
 
 const SERVER_SNAPSHOT: MigrationStoreSnapshot = {
   state: INITIAL_WORKBENCH_STATE,
+  existingHddId: null,
   hasExplicitRegion: false,
   recoveredFromInvalid: false,
   invalidParams: [],
@@ -80,6 +81,7 @@ function sanitizeMigrationState(
   baseInvalid: readonly string[],
 ): {
   readonly state: MigrationShareState;
+  readonly existingHddId: string | null;
   readonly recoveredFromInvalid: boolean;
   readonly invalidParams: readonly string[];
 } {
@@ -90,6 +92,8 @@ function sanitizeMigrationState(
     invalidParams.push("src");
     sourceNasId = INITIAL_WORKBENCH_STATE.sourceNasId;
   }
+
+  const sourceBrandId = getNasModelById(sourceNasId)?.brand_id ?? "synology";
 
   const hasExplicitTgt = rawParams.has("tgt");
   let candidateIds: string[] = hasExplicitTgt
@@ -107,17 +111,25 @@ function sanitizeMigrationState(
     if (targetModel === undefined) {
       invalidParams.push("to");
     } else if (targetModel.id !== sourceNasId) {
-      if (targetModel.brand_id === "synology") {
-        // Replace same-brand stay slot with requested Synology target while keeping cross-brand baselines
-        const crossOnly = candidateIds.filter((id) => getNasModelById(id)?.brand_id !== "synology");
+      if (targetModel.brand_id === sourceBrandId) {
+        const crossOnly = candidateIds.filter((id) => getNasModelById(id)?.brand_id !== sourceBrandId);
         candidateIds = [targetModel.id, ...crossOnly];
       } else {
-        // Put requested cross-brand target first alongside stay target
         const withoutTo = candidateIds.filter((id) => id !== targetModel.id);
-        const stayOnly = withoutTo.filter((id) => getNasModelById(id)?.brand_id === "synology");
-        const otherCross = withoutTo.filter((id) => getNasModelById(id)?.brand_id !== "synology").slice(0, 2);
+        const stayOnly = withoutTo.filter((id) => getNasModelById(id)?.brand_id === sourceBrandId);
+        const otherCross = withoutTo.filter((id) => getNasModelById(id)?.brand_id !== sourceBrandId).slice(0, 2);
         candidateIds = [...stayOnly, targetModel.id, ...otherCross];
       }
+    }
+  }
+
+  const rawHdd = rawParams.get("hdd")?.trim() ?? "";
+  let existingHddId: string | null = null;
+  if (rawHdd.length > 0) {
+    if (getHddById(rawHdd) !== undefined) {
+      existingHddId = rawHdd;
+    } else {
+      invalidParams.push("hdd");
     }
   }
 
@@ -131,6 +143,7 @@ function sanitizeMigrationState(
       sourceNasId,
       candidateNasIds: candidateIds,
     },
+    existingHddId,
     recoveredFromInvalid: invalidParams.length > 0,
     invalidParams,
   };
@@ -150,6 +163,7 @@ function readSnapshotFromUrl(): MigrationStoreSnapshot {
 
   return {
     state: sanitized.state,
+    existingHddId: sanitized.existingHddId,
     hasExplicitRegion: rawParams.has("reg"),
     recoveredFromInvalid: decoded.recoveredFromInvalid || sanitized.recoveredFromInvalid,
     invalidParams: sanitized.invalidParams,
@@ -183,7 +197,15 @@ function syncMigrationFromCurrentUrl(): void {
   notifyStoreListeners();
 }
 
-function scheduleUrlReplace(state: MigrationShareState): void {
+function buildEncodedQuery(state: MigrationShareState, existingHddId: string | null): string {
+  const params = new URLSearchParams(encodeMigrationState(state));
+  if (existingHddId !== null && existingHddId.length > 0) {
+    params.set("hdd", existingHddId);
+  }
+  return params.toString();
+}
+
+function scheduleUrlReplace(state: MigrationShareState, existingHddId: string | null): void {
   if (typeof window === "undefined") {
     return;
   }
@@ -193,7 +215,7 @@ function scheduleUrlReplace(state: MigrationShareState): void {
   urlSyncTimer = window.setTimeout(() => {
     urlSyncTimer = null;
     try {
-      const encoded = encodeMigrationState(state);
+      const encoded = buildEncodedQuery(state, existingHddId);
       const nextUrl = encoded.length > 0 ? `${window.location.pathname}?${encoded}` : window.location.pathname;
       window.history.replaceState(null, "", nextUrl);
       lastObservedSearch = window.location.search;
@@ -203,15 +225,20 @@ function scheduleUrlReplace(state: MigrationShareState): void {
   }, 120);
 }
 
-function updateMigrationStore(nextState: MigrationShareState, explicitRegion: boolean): void {
+function updateMigrationStore(
+  nextState: MigrationShareState,
+  existingHddId: string | null,
+  explicitRegion: boolean,
+): void {
   clientSnapshot = {
     state: nextState,
+    existingHddId,
     hasExplicitRegion: explicitRegion,
     recoveredFromInvalid: false,
     invalidParams: [],
   };
   isStoreInitialized = true;
-  scheduleUrlReplace(nextState);
+  scheduleUrlReplace(nextState, existingHddId);
   notifyStoreListeners();
 }
 
@@ -281,23 +308,23 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
     [snapshot.state, activeRegion],
   );
 
-  const synologyModels = useMemo<readonly NasModel[]>(() => {
-    return nasModels
-      .filter((n) => n.brand_id === "synology")
-      .slice()
-      .sort((a, b) => {
-        const priA = POPULAR_LEGACY_ORDER[a.id] ?? 999;
-        const priB = POPULAR_LEGACY_ORDER[b.id] ?? 999;
-        if (priA !== priB) {
-          return priA - priB;
-        }
-        return a.model_name.localeCompare(b.model_name);
-      });
+  const sourceNasObj = getNasModelById(effectiveState.sourceNasId);
+  const sourceBrandId = sourceNasObj?.brand_id ?? "synology";
+
+  const allSourceModels = useMemo<readonly NasModel[]>(() => {
+    return nasModels.slice().sort((a, b) => {
+      const priA = POPULAR_LEGACY_ORDER[a.id] ?? 999;
+      const priB = POPULAR_LEGACY_ORDER[b.id] ?? 999;
+      if (priA !== priB) {
+        return priA - priB;
+      }
+      return a.full_name.localeCompare(b.full_name);
+    });
   }, []);
 
   const stayOptions = useMemo<readonly NasModel[]>(() => {
     return nasModels
-      .filter((n) => n.brand_id === "synology" && n.status !== "discontinued" && n.id !== effectiveState.sourceNasId)
+      .filter((n) => n.brand_id === sourceBrandId && n.status !== "discontinued" && n.id !== effectiveState.sourceNasId)
       .slice()
       .sort((a, b) => {
         if (a.id === "synology-ds925-plus") {
@@ -308,23 +335,28 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
         }
         return b.release_year - a.release_year || a.model_name.localeCompare(b.model_name);
       });
-  }, [effectiveState.sourceNasId]);
+  }, [effectiveState.sourceNasId, sourceBrandId]);
 
   const crossBrandOptions = useMemo<readonly NasModel[]>(() => {
     return nasModels
-      .filter((n) => n.brand_id !== "synology" && n.status !== "discontinued")
+      .filter((n) => n.brand_id !== sourceBrandId && n.status !== "discontinued")
       .slice()
       .sort((a, b) => a.full_name.localeCompare(b.full_name));
-  }, []);
+  }, [sourceBrandId]);
 
   const activeStayId = useMemo<string | null>(() => {
-    const found = effectiveState.candidateNasIds.find((id) => getNasModelById(id)?.brand_id === "synology");
+    const found = effectiveState.candidateNasIds.find((id) => getNasModelById(id)?.brand_id === sourceBrandId);
     return found ?? stayOptions[0]?.id ?? null;
-  }, [effectiveState.candidateNasIds, stayOptions]);
+  }, [effectiveState.candidateNasIds, stayOptions, sourceBrandId]);
 
   const activeCrossBrandIds = useMemo<readonly string[]>(() => {
-    return effectiveState.candidateNasIds.filter((id) => getNasModelById(id)?.brand_id !== "synology");
-  }, [effectiveState.candidateNasIds]);
+    return effectiveState.candidateNasIds.filter((id) => getNasModelById(id)?.brand_id !== sourceBrandId);
+  }, [effectiveState.candidateNasIds, sourceBrandId]);
+
+  const existingHdd = useMemo(
+    () => (snapshot.existingHddId !== null ? (getHddById(snapshot.existingHddId) ?? null) : null),
+    [snapshot.existingHddId],
+  );
 
   const analysis = useMemo(
     () =>
@@ -334,6 +366,7 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
           candidateNasIds: effectiveState.candidateNasIds,
           dependencies: effectiveState.dependencies,
           existingDataTb: effectiveState.existingDataTb,
+          existingHdd,
           hasSpareBackupDrives: effectiveState.hasSpareBackupDrives,
           willingToRunScript: effectiveState.willingToRunScript,
           region: activeRegion,
@@ -345,7 +378,7 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
           nasM2Slots,
         },
       ),
-    [effectiveState, activeRegion, currency, snapshot.hasExplicitRegion],
+    [effectiveState, existingHdd, activeRegion, currency, snapshot.hasExplicitRegion],
   );
 
   const orderedCandidates = useMemo(
@@ -356,7 +389,14 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
   const updateState = useCallback(
     (updater: (prev: MigrationShareState) => MigrationShareState) => {
       const next = updater(effectiveState);
-      updateMigrationStore(next, snapshot.hasExplicitRegion);
+      updateMigrationStore(next, snapshot.existingHddId, snapshot.hasExplicitRegion);
+    },
+    [effectiveState, snapshot.existingHddId, snapshot.hasExplicitRegion],
+  );
+
+  const handleChangeExistingHdd = useCallback(
+    (hddId: string | null) => {
+      updateMigrationStore(effectiveState, hddId, snapshot.hasExplicitRegion);
     },
     [effectiveState, snapshot.hasExplicitRegion],
   );
@@ -364,10 +404,18 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
   const handleChangeSource = useCallback(
     (sourceNasId: string) => {
       updateState((prev) => {
+        const nextSource = getNasModelById(sourceNasId);
+        const nextBrand = nextSource?.brand_id ?? "synology";
         const filteredTargets = prev.candidateNasIds.filter((id) => id !== sourceNasId);
-        const hasStay = filteredTargets.some((id) => getNasModelById(id)?.brand_id === "synology");
-        const fallbackStay = sourceNasId === "synology-ds925-plus" ? "synology-ds1525-plus" : "synology-ds925-plus";
-        const nextTargets = hasStay ? filteredTargets : [fallbackStay, ...filteredTargets];
+        const hasStay = filteredTargets.some((id) => getNasModelById(id)?.brand_id === nextBrand);
+        const defaultStay =
+          nextBrand === "synology"
+            ? sourceNasId === "synology-ds925-plus"
+              ? "synology-ds1525-plus"
+              : "synology-ds925-plus"
+            : nasModels.find((n) => n.brand_id === nextBrand && n.status !== "discontinued" && n.id !== sourceNasId)
+                ?.id;
+        const nextTargets = hasStay || defaultStay === undefined ? filteredTargets : [defaultStay, ...filteredTargets];
         return {
           ...prev,
           sourceNasId,
@@ -377,6 +425,10 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
     },
     [updateState],
   );
+
+  const handleApplySynologyPreset = useCallback(() => {
+    updateMigrationStore({ ...INITIAL_WORKBENCH_STATE, region: activeRegion }, null, snapshot.hasExplicitRegion);
+  }, [activeRegion, snapshot.hasExplicitRegion]);
 
   const handleToggleDependency = useCallback(
     (dep: SynologyEcosystemDependency) => {
@@ -392,14 +444,14 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
   const handleChangeStayTarget = useCallback(
     (stayId: string) => {
       updateState((prev) => {
-        const crossOnly = prev.candidateNasIds.filter((id) => getNasModelById(id)?.brand_id !== "synology");
+        const crossOnly = prev.candidateNasIds.filter((id) => getNasModelById(id)?.brand_id !== sourceBrandId);
         return {
           ...prev,
           candidateNasIds: [stayId, ...crossOnly],
         };
       });
     },
-    [updateState],
+    [updateState, sourceBrandId],
   );
 
   const handleAddCrossBrandTarget = useCallback(
@@ -428,17 +480,17 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
   );
 
   const handleReset = useCallback(() => {
-    updateMigrationStore({ ...INITIAL_WORKBENCH_STATE, region }, false);
+    updateMigrationStore({ ...INITIAL_WORKBENCH_STATE, region }, null, false);
   }, [region]);
 
   const buildShareUrl = useCallback((): string => {
-    const encoded = encodeMigrationState(effectiveState);
+    const encoded = buildEncodedQuery(effectiveState, snapshot.existingHddId);
     if (typeof window === "undefined") {
       return encoded.length > 0 ? `/migration/?${encoded}` : "/migration/";
     }
     const base = `${window.location.origin}${window.location.pathname}`;
     return encoded.length > 0 ? `${base}?${encoded}` : base;
-  }, [effectiveState]);
+  }, [effectiveState, snapshot.existingHddId]);
 
   const handleCopyShareLink = useCallback(async () => {
     const ok = await copyToClipboard(buildShareUrl());
@@ -459,8 +511,6 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <WorkbenchSwitcherBar locale={locale} activeTool="migration" />
-
       {snapshot.recoveredFromInvalid && !bannerDismissed && (
         <div
           role="status"
@@ -481,19 +531,22 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
         </div>
       )}
 
-      <div className="flex flex-col items-start gap-6 lg:flex-row">
-        {/* Left 340px Sticky Baseline Card */}
+      <div className="flex flex-col items-start gap-5 lg:flex-row">
+        {/* Left Baseline Card — natural flow, zero inner-scroll truncation */}
         <MigrationControlsPanel
           locale={locale}
           state={effectiveState}
+          existingHddId={snapshot.existingHddId}
           sourceNas={analysis.sourceNas}
           sourceCpu={analysis.sourceCpu}
-          synologyModels={synologyModels}
+          allSourceModels={allSourceModels}
           stayOptions={stayOptions}
           crossBrandOptions={crossBrandOptions}
           activeStayId={activeStayId}
           activeCrossBrandIds={activeCrossBrandIds}
           onChangeSource={handleChangeSource}
+          onChangeExistingHdd={handleChangeExistingHdd}
+          onApplySynologyPreset={handleApplySynologyPreset}
           onToggleDependency={handleToggleDependency}
           onChangeDataTb={(tb) => updateState((prev) => ({ ...prev, existingDataTb: tb }))}
           onToggleSpareDrives={(hasSpare) => updateState((prev) => ({ ...prev, hasSpareBackupDrives: hasSpare }))}
@@ -540,7 +593,7 @@ export function MigrationWorkbench({ locale }: MigrationWorkbenchProps) {
             </CardContent>
           </Card>
 
-          {/* 1. Stay vs Switch Scorecard + Reverse Downgrade Alerts */}
+          {/* 1. Stay vs Switch Scorecard + Reverse Downgrade & SMR Alerts */}
           <MigrationScorecard locale={locale} analysis={analysis} />
 
           {/* 2. Official vs Unofficial RAM Ceilings, Physical Slots & M.2 007revad Script Table */}

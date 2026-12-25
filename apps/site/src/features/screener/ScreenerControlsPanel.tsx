@@ -1,11 +1,18 @@
 "use client";
 
 import { formatCurrency, type CurrencyCode } from "@homenas/catalog";
-import type { DriveFreedomPolicy, NetworkRequirement, NoisePreset, ScreenerConstraints } from "@homenas/nas-core";
+import type {
+  DriveFreedomPolicy,
+  NetworkRequirement,
+  NoisePreset,
+  ScreenerConstraints,
+  StorageTypeFilter,
+} from "@homenas/nas-core";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { Button, Card, CardContent, CardHeader, CardTitle, PillGroup, Slider, Switch } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, type Locale } from "@/lib/i18n";
+import { tWithFallback } from "../shared/t-fallback";
 import { getScreenerExtraCopy } from "./screener-copy";
 
 export interface ScreenerControlsPanelProps {
@@ -51,8 +58,8 @@ function toRamBucket(minRamGb: number | undefined): RamBucket {
 }
 
 function toBayPreset(minBays: number | undefined, maxBays: number | undefined): BayPreset {
-  const min = minBays ?? 2;
-  const max = maxBays ?? 8;
+  const min = minBays ?? 0;
+  const max = maxBays ?? 24;
   if (min === 2 && max === 2) {
     return "2";
   }
@@ -100,6 +107,7 @@ export function ScreenerControlsPanel({
   const streamBucket = toStreamBucket(constraints.required4kStreams);
   const ramBucket = toRamBucket(constraints.minRamGb);
   const bayPreset = toBayPreset(constraints.minBays, constraints.maxBays);
+  const storageType: StorageTypeFilter = constraints.storageType ?? "any";
   const budgetCfg = getBudgetSliderConfig(currency);
   const hasBudgetCap = constraints.maxBudget !== undefined && constraints.maxBudget !== null;
   const activeBudgetVal =
@@ -119,7 +127,7 @@ export function ScreenerControlsPanel({
   const handleBayPresetChange = (preset: BayPreset): void => {
     switch (preset) {
       case "all":
-        onChange({ minBays: 2, maxBays: 24 });
+        onChange({ minBays: 0, maxBays: 24 });
         return;
       case "2":
         onChange({ minBays: 2, maxBays: 2 });
@@ -136,11 +144,22 @@ export function ScreenerControlsPanel({
     }
   };
 
+  const handleStorageTypeChange = (nextType: StorageTypeFilter): void => {
+    if (nextType === "all_flash") {
+      onChange({ storageType: nextType, minBays: 0, maxBays: 24 });
+      return;
+    }
+    onChange({ storageType: nextType });
+  };
+
+  const storageTypeLabel = tWithFallback(t, locale, "screener.storageTypeLabel", extra.storageTypeLabel);
+  const storageAllLabel = tWithFallback(t, locale, "screener.storageAll", extra.storageAll);
+  const storageHddHybridLabel = tWithFallback(t, locale, "screener.storageHddHybrid", extra.storageHddHybrid);
+  const storageAllFlashLabel = tWithFallback(t, locale, "screener.storageAllFlash", extra.storageAllFlash);
+  const baysAnyLabel = tWithFallback(t, locale, "screener.baysAny", extra.baysAny);
+
   return (
-    <Card
-      variant="panel"
-      className="lg:sticky lg:top-[calc(var(--header-height)+1.25rem)] lg:max-h-[calc(100vh-var(--header-height)-2.5rem)] lg:w-[340px] lg:shrink-0 lg:overflow-y-auto"
-    >
+    <Card variant="panel" className="w-full lg:w-[300px] lg:shrink-0">
       <CardHeader className="flex-row items-center justify-between border-b border-border pb-3.5">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-brand" aria-hidden="true" />
@@ -153,8 +172,45 @@ export function ScreenerControlsPanel({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5 pt-4">
-        {/* 1. 4K Transcoding */}
-        <section className="flex flex-col gap-2.5">
+        {/* 1. Storage Form & Bays */}
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-semibold tracking-wide text-foreground uppercase">{storageTypeLabel}</label>
+            <PillGroup<StorageTypeFilter>
+              ariaLabel={storageTypeLabel}
+              value={storageType}
+              onValueChange={handleStorageTypeChange}
+              size="sm"
+              options={[
+                { value: "any", label: storageAllLabel },
+                { value: "hdd", label: storageHddHybridLabel },
+                { value: "all_flash", label: storageAllFlashLabel },
+              ]}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-semibold tracking-wide text-foreground uppercase">
+              {t("screener.baysLabel")}
+            </label>
+            <PillGroup<BayPreset>
+              ariaLabel={t("screener.baysLabel")}
+              value={bayPreset}
+              onValueChange={handleBayPresetChange}
+              size="sm"
+              options={[
+                { value: "all", label: baysAnyLabel },
+                { value: "2", label: extra.bayPreset2 },
+                { value: "4", label: extra.bayPreset4 },
+                { value: "6", label: extra.bayPreset6 },
+                { value: "8plus", label: extra.bayPreset8Plus },
+              ]}
+            />
+          </div>
+        </section>
+
+        {/* 2. 4K Transcoding */}
+        <section className="flex flex-col gap-2.5 border-t border-border pt-4">
           <label className="text-xs font-semibold tracking-wide text-foreground uppercase">
             {t("screener.transcodeLabel")}
           </label>
@@ -199,7 +255,7 @@ export function ScreenerControlsPanel({
           <p className="text-[11px] leading-4 text-muted-foreground">{t("screener.plexNote")}</p>
         </section>
 
-        {/* 2. RAM, Immich AI, Docker/VM & ECC */}
+        {/* 3. RAM, Immich AI, Docker/VM & ECC */}
         <section className="flex flex-col gap-2.5 border-t border-border pt-4">
           <label className="text-xs font-semibold tracking-wide text-foreground uppercase">
             {t("screener.ramWorkloadLabel")}
@@ -268,7 +324,7 @@ export function ScreenerControlsPanel({
           </div>
         </section>
 
-        {/* 3. Drive Freedom Redline */}
+        {/* 4. Drive Freedom Redline */}
         <section className="flex flex-col gap-2.5 border-t border-border pt-4">
           <label className="text-xs font-semibold tracking-wide text-foreground uppercase">
             {t("screener.driveLockLabel")}
@@ -319,7 +375,7 @@ export function ScreenerControlsPanel({
           )}
         </section>
 
-        {/* 4. Minimum Networking */}
+        {/* 5. Minimum Networking */}
         <section className="flex flex-col gap-2 border-t border-border pt-4">
           <label className="text-xs font-semibold tracking-wide text-foreground uppercase">
             {t("screener.minLanLabel")}
@@ -338,7 +394,7 @@ export function ScreenerControlsPanel({
           />
         </section>
 
-        {/* 5. Idle Noise Limit */}
+        {/* 6. Idle Noise Limit */}
         <section className="flex flex-col gap-2 border-t border-border pt-4">
           <label className="text-xs font-semibold tracking-wide text-foreground uppercase">
             {t("screener.noiseLabel")}
@@ -356,27 +412,8 @@ export function ScreenerControlsPanel({
           />
         </section>
 
-        {/* 6. Bay Range & Chassis Budget */}
+        {/* 7. Chassis Budget */}
         <section className="flex flex-col gap-3 border-t border-border pt-4">
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold tracking-wide text-foreground uppercase">
-              {t("screener.baysLabel")}
-            </label>
-            <PillGroup<BayPreset>
-              ariaLabel={t("screener.baysLabel")}
-              value={bayPreset}
-              onValueChange={handleBayPresetChange}
-              size="sm"
-              options={[
-                { value: "all", label: extra.bayPresetAll },
-                { value: "2", label: extra.bayPreset2 },
-                { value: "4", label: extra.bayPreset4 },
-                { value: "6", label: extra.bayPreset6 },
-                { value: "8plus", label: extra.bayPreset8Plus },
-              ]}
-            />
-          </div>
-
           <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-border bg-background/70 p-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-foreground">{t("screener.budgetLabel")}</span>

@@ -1,4 +1,4 @@
-import type { ConfidenceTier } from "@homenas/catalog";
+import type { ConfidenceTier, NasModel } from "@homenas/catalog";
 import type { ScreenerDimension, TrafficLightStatus } from "@homenas/nas-core";
 import { createTranslator, type Locale } from "@/lib/i18n";
 
@@ -13,7 +13,11 @@ export interface ScreenerExtraCopy {
   readonly allowScriptHint: string;
   readonly lan10gNative: string;
   readonly lan10gOrPcie: string;
-  readonly bayPresetAll: string;
+  readonly storageTypeLabel: string;
+  readonly storageAll: string;
+  readonly storageHddHybrid: string;
+  readonly storageAllFlash: string;
+  readonly baysAny: string;
   readonly bayPreset2: string;
   readonly bayPreset4: string;
   readonly bayPreset6: string;
@@ -30,6 +34,7 @@ export interface ScreenerExtraCopy {
   readonly dismiss: string;
   readonly relaxEccBtn: string;
   readonly relaxStreamsBtn: string;
+  readonly relaxStorageTypeBtn: string;
   readonly tightestRedlinePrefix: string;
   readonly m2AsymmetricTag: string;
   readonly m2Gen3x1Tag: string;
@@ -37,6 +42,8 @@ export interface ScreenerExtraCopy {
   readonly slotsShort: string;
   readonly scriptUnlockTag: string;
   readonly eccTag: string;
+  readonly noIgpuShort: string;
+  readonly bayUnitShort: string;
   readonly dimLabels: Readonly<Record<ScreenerDimension, string>>;
 }
 
@@ -52,7 +59,11 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     allowScriptHint: "Treats script-unlockable M.2 bays as Caution instead of Fail.",
     lan10gNative: "10GbE native",
     lan10gOrPcie: "10GbE / PCIe",
-    bayPresetAll: "All (2–8+)",
+    storageTypeLabel: "Storage form",
+    storageAll: "All",
+    storageHddHybrid: "HDD & Hybrid",
+    storageAllFlash: "All-Flash NVMe",
+    baysAny: "Any (incl. All-Flash)",
     bayPreset2: "2-Bay",
     bayPreset4: "4-Bay",
     bayPreset6: "6-Bay",
@@ -69,13 +80,16 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     dismiss: "Dismiss",
     relaxEccBtn: "Disable mandatory ECC",
     relaxStreamsBtn: "Lower to 2x 4K streams",
+    relaxStorageTypeBtn: "Include all storage forms",
     tightestRedlinePrefix: "Tightest blocker:",
     m2AsymmetricTag: "Asymmetric lanes",
     m2Gen3x1Tag: "PCIe 3.0 x1 cap",
-    m2NoSlots: "No M.2 slots",
+    m2NoSlots: "No M.2",
     slotsShort: "slots",
     scriptUnlockTag: "007revad script",
     eccTag: "ECC",
+    noIgpuShort: "No iGPU",
+    bayUnitShort: "{n}-Bay",
     dimLabels: {
       transcode: "4K Transcode",
       drive_lock: "Drive Lock",
@@ -96,7 +110,11 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     allowScriptHint: "Bewertet skriptfähige M.2-Pools als Achtung statt Ausschluss.",
     lan10gNative: "10GbE nativ",
     lan10gOrPcie: "10GbE / PCIe",
-    bayPresetAll: "Alle (2–8+)",
+    storageTypeLabel: "Speicherbauform",
+    storageAll: "Alle",
+    storageHddHybrid: "HDD & Hybrid",
+    storageAllFlash: "All-Flash NVMe",
+    baysAny: "Alle (inkl. All-Flash)",
     bayPreset2: "2-Bay",
     bayPreset4: "4-Bay",
     bayPreset6: "6-Bay",
@@ -113,13 +131,16 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     dismiss: "Schließen",
     relaxEccBtn: "ECC-Pflicht aufheben",
     relaxStreamsBtn: "Auf 2x 4K senken",
+    relaxStorageTypeBtn: "Alle Speicherbauformen anzeigen",
     tightestRedlinePrefix: "Strengster Blocker:",
     m2AsymmetricTag: "Asymmetrische Lanes",
     m2Gen3x1Tag: "PCIe 3.0 x1 Limit",
-    m2NoSlots: "Keine M.2-Slots",
+    m2NoSlots: "Kein M.2",
     slotsShort: "Slots",
     scriptUnlockTag: "007revad-Skript",
     eccTag: "ECC",
+    noIgpuShort: "Keine iGPU",
+    bayUnitShort: "{n}-Bay",
     dimLabels: {
       transcode: "4K-Transcoding",
       drive_lock: "HDD-Sperre",
@@ -137,10 +158,14 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     requireEccLabel: "ECC メモリ必須",
     requireEccHint: "非 ECC モデルを除外します。",
     allowScriptLabel: "007revad M.2 解除スクリプトを許容",
-    allowScriptHint: "スクリプト解除可能な M.2 制限を黄灯（注意）として扱います。",
+    allowScriptHint: "スクリプト解除可能な M.2 制限を注意扱いにします。",
     lan10gNative: "10GbE 標準",
     lan10gOrPcie: "10GbE / PCIe",
-    bayPresetAll: "すべて (2–8+)",
+    storageTypeLabel: "ストレージ構成",
+    storageAll: "すべて",
+    storageHddHybrid: "HDD・ハイブリッド",
+    storageAllFlash: "オールフラッシュ NVMe",
+    baysAny: "指定なし（全フラッシュ含む）",
     bayPreset2: "2ベイ",
     bayPreset4: "4ベイ",
     bayPreset6: "6ベイ",
@@ -157,6 +182,7 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     dismiss: "閉じる",
     relaxEccBtn: "ECC 必須を解除",
     relaxStreamsBtn: "4K 変換を 2 本へ緩和",
+    relaxStorageTypeBtn: "すべてのストレージ構成を表示",
     tightestRedlinePrefix: "最大の除外要因:",
     m2AsymmetricTag: "レーン非対称",
     m2Gen3x1Tag: "PCIe 3.0 x1 上限",
@@ -164,6 +190,8 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     slotsShort: "スロット",
     scriptUnlockTag: "007revad 対応",
     eccTag: "ECC",
+    noIgpuShort: "iGPU なし",
+    bayUnitShort: "{n}ベイ",
     dimLabels: {
       transcode: "4K 変換",
       drive_lock: "HDD ロック",
@@ -184,7 +212,11 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     allowScriptHint: "Classe les baies M.2 déblocables en Attention au lieu d'Exclu.",
     lan10gNative: "10GbE natif",
     lan10gOrPcie: "10GbE / PCIe",
-    bayPresetAll: "Tous (2–8+)",
+    storageTypeLabel: "Format de stockage",
+    storageAll: "Tous",
+    storageHddHybrid: "HDD & Hybride",
+    storageAllFlash: "Tout-Flash NVMe",
+    baysAny: "Tous (Tout-Flash inclus)",
     bayPreset2: "2 baies",
     bayPreset4: "4 baies",
     bayPreset6: "6 baies",
@@ -201,6 +233,7 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     dismiss: "Fermer",
     relaxEccBtn: "Désactiver ECC obligatoire",
     relaxStreamsBtn: "Passer à 2 flux 4K",
+    relaxStorageTypeBtn: "Inclure tous les formats",
     tightestRedlinePrefix: "Blocage principal :",
     m2AsymmetricTag: "Lignes asymétriques",
     m2Gen3x1Tag: "Limite PCIe 3.0 x1",
@@ -208,6 +241,8 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     slotsShort: "slots",
     scriptUnlockTag: "Script 007revad",
     eccTag: "ECC",
+    noIgpuShort: "Sans iGPU",
+    bayUnitShort: "{n} baies",
     dimLabels: {
       transcode: "Transcodage 4K",
       drive_lock: "Verrouillage",
@@ -228,7 +263,11 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     allowScriptHint: "Marca las bahías M.2 desbloqueables como Precaución.",
     lan10gNative: "10GbE nativo",
     lan10gOrPcie: "10GbE / PCIe",
-    bayPresetAll: "Todos (2–8+)",
+    storageTypeLabel: "Formato de almacenamiento",
+    storageAll: "Todos",
+    storageHddHybrid: "HDD e Híbrido",
+    storageAllFlash: "All-Flash NVMe",
+    baysAny: "Cualquiera (incl. All-Flash)",
     bayPreset2: "2 bahías",
     bayPreset4: "4 bahías",
     bayPreset6: "6 bahías",
@@ -245,6 +284,7 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     dismiss: "Cerrar",
     relaxEccBtn: "Quitar ECC obligatorio",
     relaxStreamsBtn: "Bajar a 2 flujos 4K",
+    relaxStorageTypeBtn: "Mostrar todos los formatos",
     tightestRedlinePrefix: "Filtro más estricto:",
     m2AsymmetricTag: "Carriles asimétricos",
     m2Gen3x1Tag: "Límite PCIe 3.0 x1",
@@ -252,6 +292,8 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     slotsShort: "ranuras",
     scriptUnlockTag: "Script 007revad",
     eccTag: "ECC",
+    noIgpuShort: "Sin iGPU",
+    bayUnitShort: "{n} bahías",
     dimLabels: {
       transcode: "Transcodificación 4K",
       drive_lock: "Bloqueo",
@@ -267,35 +309,42 @@ const EXTRA_COPY: Readonly<Record<Locale, ScreenerExtraCopy>> = {
     heavyVmLabel: "重度 Docker / 虚拟机",
     heavyVmHint: "自动将最低可用内存基线提升至 16GB。",
     requireEccLabel: "强制要求 ECC 内存",
-    requireEccHint: "淘汰不支持 ECC 纠错内存的消费级主板。",
+    requireEccHint: "过滤不支持 ECC 纠错内存的消费级主板。",
     allowScriptLabel: "允许运行 007revad M.2 解锁脚本",
-    allowScriptHint: "允许脚本解锁的 M.2 盘位降级为黄灯提示，不再红灯淘汰。",
+    allowScriptHint: "允许脚本解锁的 M.2 盘位显示为注意提示，不再直接淘汰。",
     lan10gNative: "原生 10GbE",
     lan10gOrPcie: "10GbE / 预留 PCIe",
-    bayPresetAll: "不限 (2–8+)",
+    storageTypeLabel: "存储形态",
+    storageAll: "全部",
+    storageHddHybrid: "机械盘与混合",
+    storageAllFlash: "全闪 NVMe",
+    baysAny: "不限（含全闪）",
     bayPreset2: "2 盘位",
     bayPreset4: "4 盘位",
     bayPreset6: "6 盘位",
     bayPreset8Plus: "8 盘位+",
     budgetEnable: "限定裸机预算",
     budgetMaxHint: "上限",
-    scoreBadge: "匹配分",
+    scoreBadge: "匹配度",
     rankLabel: "推荐",
     showMatchingOnly: "仅看命中",
     showAllModels: "包含已淘汰机型",
     showMoreExcluded: "展开全部已淘汰机型",
     showFewerExcluded: "仅看热门淘汰机型",
-    invalidUrlNotice: "检测到无效或损坏的分享参数，已安全回退至默认选型约束。",
+    invalidUrlNotice: "检测到无效或损坏的分享参数，已安全恢复默认筛选条件。",
     dismiss: "关闭",
     relaxEccBtn: "取消强制 ECC",
     relaxStreamsBtn: "放宽至 2 路 4K 转码",
-    tightestRedlinePrefix: "最紧阻断红线：",
+    relaxStorageTypeBtn: "不限存储形态",
+    tightestRedlinePrefix: "主要淘汰条件：",
     m2AsymmetricTag: "通道不对称",
     m2Gen3x1Tag: "PCIe 3.0 x1 限速",
-    m2NoSlots: "无 M.2 槽位",
+    m2NoSlots: "无 M.2",
     slotsShort: "槽",
     scriptUnlockTag: "支持 007revad 脚本",
     eccTag: "ECC",
+    noIgpuShort: "无核显",
+    bayUnitShort: "{n} 盘",
     dimLabels: {
       transcode: "4K 转码",
       drive_lock: "硬盘锁",
@@ -326,4 +375,20 @@ export function getTrafficStatusLabel(locale: Locale, status: TrafficLightStatus
     case "danger":
       return t("status.blocked");
   }
+}
+
+/**
+ * Formats chassis bay count cleanly, showing M.2 NVMe slot count for all-flash chassis
+ * instead of a misleading "0-Bay" label.
+ */
+export function formatScreenerBaySummary(
+  nas: Pick<NasModel, "bays_35_sata" | "bays_25_dedicated" | "form_factor">,
+  m2SlotCount: number,
+  locale: Locale,
+): string {
+  const sataBays = nas.bays_35_sata + nas.bays_25_dedicated;
+  if (sataBays === 0 && (nas.form_factor === "all_flash" || m2SlotCount > 0)) {
+    return `${String(m2SlotCount)}× M.2 NVMe`;
+  }
+  return EXTRA_COPY[locale].bayUnitShort.replace("{n}", String(sataBays));
 }

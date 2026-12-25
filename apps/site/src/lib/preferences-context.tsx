@@ -1,6 +1,6 @@
 "use client";
 
-import type { MarketRegion } from "@homenas/catalog";
+import type { Locale, MarketRegion } from "@homenas/catalog";
 import {
   createContext,
   useCallback,
@@ -30,14 +30,23 @@ export interface PreferencesContextValue extends UserPreferences {
 
 const STORAGE_KEY = "homenaswiki:prefs:v1";
 
-const DEFAULT_PREFERENCES: UserPreferences = {
-  region: "US",
-  currency: "USD",
-  theme: "light",
-};
-
 const VALID_REGIONS = new Set<MarketRegion>(["US", "DE", "EU", "UK", "JP"]);
 const VALID_CURRENCIES = new Set<SiteCurrency>(["USD", "EUR", "GBP", "JPY"]);
+
+export function defaultRegionForLocale(locale: Locale = "en"): MarketRegion {
+  switch (locale) {
+    case "de":
+      return "DE";
+    case "fr":
+    case "es":
+      return "EU";
+    case "ja":
+      return "JP";
+    case "en":
+    case "zh":
+      return "US";
+  }
+}
 
 export function defaultCurrencyForRegion(region: MarketRegion): SiteCurrency {
   switch (region) {
@@ -51,6 +60,15 @@ export function defaultCurrencyForRegion(region: MarketRegion): SiteCurrency {
     case "JP":
       return "JPY";
   }
+}
+
+export function defaultPreferencesForLocale(locale: Locale = "en"): UserPreferences {
+  const region = defaultRegionForLocale(locale);
+  return {
+    region,
+    currency: defaultCurrencyForRegion(region),
+    theme: "light",
+  };
 }
 
 /**
@@ -70,14 +88,20 @@ function applyThemeToDocument(theme: ThemeMode): void {
   root.style.colorScheme = theme;
 }
 
-function readStoredPreferences(): UserPreferences {
+interface StoredUserOverrides {
+  readonly region?: MarketRegion;
+  readonly currency?: SiteCurrency;
+  readonly theme?: ThemeMode;
+}
+
+function readStoredOverrides(): StoredUserOverrides {
   if (typeof window === "undefined") {
-    return DEFAULT_PREFERENCES;
+    return {};
   }
 
-  let region: MarketRegion = DEFAULT_PREFERENCES.region;
-  let currency: SiteCurrency = DEFAULT_PREFERENCES.currency;
-  let theme: ThemeMode = DEFAULT_PREFERENCES.theme;
+  let region: MarketRegion | undefined;
+  let currency: SiteCurrency | undefined;
+  let theme: ThemeMode | undefined;
 
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -88,7 +112,7 @@ function readStoredPreferences(): UserPreferences {
       }
       if (typeof parsed.currency === "string" && VALID_CURRENCIES.has(parsed.currency as SiteCurrency)) {
         currency = parsed.currency as SiteCurrency;
-      } else {
+      } else if (region !== undefined) {
         currency = defaultCurrencyForRegion(region);
       }
       if (parsed.theme === "light" || parsed.theme === "dark") {
@@ -103,21 +127,25 @@ function readStoredPreferences(): UserPreferences {
     }
   }
 
-  return { region, currency, theme };
+  return {
+    ...(region !== undefined ? { region } : {}),
+    ...(currency !== undefined ? { currency } : {}),
+    ...(theme !== undefined ? { theme } : {}),
+  };
 }
 
-function persistPreferences(prefs: UserPreferences): void {
+function persistOverrides(overrides: StoredUserOverrides): void {
   if (typeof window === "undefined") {
     return;
   }
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
   } catch {
     // Ignore storage quota or private-mode exceptions
   }
 }
 
-let currentSnapshot: UserPreferences = DEFAULT_PREFERENCES;
+let currentOverrides: StoredUserOverrides = {};
 let isClientInitialized = false;
 const listeners = new Set<() => void>();
 
@@ -127,23 +155,25 @@ function notifyListeners(): void {
   }
 }
 
-function ensureClientSnapshot(): UserPreferences {
+function ensureClientOverrides(): StoredUserOverrides {
   if (!isClientInitialized && typeof window !== "undefined") {
     isClientInitialized = true;
-    currentSnapshot = readStoredPreferences();
+    currentOverrides = readStoredOverrides();
   }
-  return currentSnapshot;
+  return currentOverrides;
 }
 
-function updatePreferences(updater: (prev: UserPreferences) => UserPreferences): void {
-  const prev = ensureClientSnapshot();
+function updateOverrides(updater: (prev: StoredUserOverrides) => StoredUserOverrides): void {
+  const prev = ensureClientOverrides();
   const next = updater(prev);
   if (next.region === prev.region && next.currency === prev.currency && next.theme === prev.theme) {
     return;
   }
-  currentSnapshot = next;
-  persistPreferences(next);
-  applyThemeToDocument(next.theme);
+  currentOverrides = next;
+  persistOverrides(next);
+  if (next.theme !== undefined) {
+    applyThemeToDocument(next.theme);
+  }
   notifyListeners();
 }
 
@@ -152,8 +182,10 @@ function subscribePreferences(listener: () => void): () => void {
   if (typeof window !== "undefined") {
     const handleStorage = (event: StorageEvent): void => {
       if (event.key === STORAGE_KEY) {
-        currentSnapshot = readStoredPreferences();
-        applyThemeToDocument(currentSnapshot.theme);
+        currentOverrides = readStoredOverrides();
+        if (currentOverrides.theme !== undefined) {
+          applyThemeToDocument(currentOverrides.theme);
+        }
         notifyListeners();
       }
     };
@@ -168,72 +200,88 @@ function subscribePreferences(listener: () => void): () => void {
   };
 }
 
-function getClientSnapshot(): UserPreferences {
-  return ensureClientSnapshot();
+const EMPTY_SERVER_OVERRIDES: StoredUserOverrides = {};
+
+function getClientOverridesSnapshot(): StoredUserOverrides {
+  return ensureClientOverrides();
 }
 
-function getServerSnapshot(): UserPreferences {
-  return DEFAULT_PREFERENCES;
+function getServerOverridesSnapshot(): StoredUserOverrides {
+  return EMPTY_SERVER_OVERRIDES;
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
-export function PreferencesProvider({ children }: { readonly children: ReactNode }) {
-  const prefs = useSyncExternalStore(subscribePreferences, getClientSnapshot, getServerSnapshot);
+export function PreferencesProvider({
+  initialLocale = "en",
+  children,
+}: {
+  readonly initialLocale?: Locale;
+  readonly children: ReactNode;
+}) {
+  const overrides = useSyncExternalStore(subscribePreferences, getClientOverridesSnapshot, getServerOverridesSnapshot);
+  const localeDefaults = useMemo(() => defaultPreferencesForLocale(initialLocale), [initialLocale]);
+
+  const region = overrides.region ?? localeDefaults.region;
+  const currency = overrides.currency ?? defaultCurrencyForRegion(region);
+  const theme = overrides.theme ?? localeDefaults.theme;
 
   useEffect(() => {
-    applyThemeToDocument(prefs.theme);
-  }, [prefs.theme]);
+    applyThemeToDocument(theme);
+  }, [theme]);
 
-  const setRegion = useCallback((region: MarketRegion) => {
-    updatePreferences((prev) => ({
+  const setRegion = useCallback((nextRegion: MarketRegion) => {
+    updateOverrides((prev) => ({
       ...prev,
-      region,
-      currency: defaultCurrencyForRegion(region),
+      region: nextRegion,
+      currency: defaultCurrencyForRegion(nextRegion),
     }));
   }, []);
 
-  const setCurrency = useCallback((currency: SiteCurrency) => {
-    updatePreferences((prev) => ({
+  const setCurrency = useCallback((nextCurrency: SiteCurrency) => {
+    updateOverrides((prev) => ({
       ...prev,
-      currency,
+      currency: nextCurrency,
     }));
   }, []);
 
-  const setRegionAndCurrency = useCallback((region: MarketRegion, currency: SiteCurrency) => {
-    updatePreferences((prev) => ({
+  const setRegionAndCurrency = useCallback((nextRegion: MarketRegion, nextCurrency: SiteCurrency) => {
+    updateOverrides((prev) => ({
       ...prev,
-      region,
-      currency,
+      region: nextRegion,
+      currency: nextCurrency,
     }));
   }, []);
 
-  const setTheme = useCallback((theme: ThemeMode) => {
-    updatePreferences((prev) => ({
+  const setTheme = useCallback((nextTheme: ThemeMode) => {
+    updateOverrides((prev) => ({
       ...prev,
-      theme,
+      theme: nextTheme,
     }));
   }, []);
 
   const toggleTheme = useCallback(() => {
-    updatePreferences((prev) => ({
-      ...prev,
-      theme: prev.theme === "dark" ? "light" : "dark",
-    }));
-  }, []);
+    updateOverrides((prev) => {
+      const currentTheme = prev.theme ?? localeDefaults.theme;
+      return {
+        ...prev,
+        theme: currentTheme === "dark" ? "light" : "dark",
+      };
+    });
+  }, [localeDefaults.theme]);
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
-      region: prefs.region,
-      currency: prefs.currency,
-      theme: prefs.theme,
+      region,
+      currency,
+      theme,
       setRegion,
       setCurrency,
       setRegionAndCurrency,
       setTheme,
       toggleTheme,
     }),
-    [prefs.region, prefs.currency, prefs.theme, setRegion, setCurrency, setRegionAndCurrency, setTheme, toggleTheme],
+    [region, currency, theme, setRegion, setCurrency, setRegionAndCurrency, setTheme, toggleTheme],
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

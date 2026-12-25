@@ -5,7 +5,6 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { QuickSearchItem } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import {
   LOCALE_METADATA,
@@ -17,8 +16,7 @@ import {
 } from "@/lib/i18n";
 import { usePreferences } from "@/lib/preferences-context";
 import { LanguageMenu } from "./LanguageMenu";
-import type { QuickSearchLabels } from "./QuickSearchModal";
-import { SearchPill } from "./SearchPill";
+import { SearchPill, type QuickSearchLabels } from "./SearchPill";
 
 export interface SiteHeaderLabels {
   readonly siteName: string;
@@ -49,11 +47,10 @@ export interface SiteHeaderLabels {
 
 export interface SiteHeaderProps {
   readonly locale: Locale;
-  readonly searchItems: readonly QuickSearchItem[];
   readonly labels: SiteHeaderLabels;
 }
 
-type HeaderRegionSegment = "US" | "EU" | "JP";
+type HeaderRegionSegment = "US" | "EU" | "UK" | "JP";
 
 const REGION_SEGMENTS: readonly {
   readonly id: HeaderRegionSegment;
@@ -62,6 +59,7 @@ const REGION_SEGMENTS: readonly {
 }[] = [
   { id: "US", label: "US $", targetRegion: "US" },
   { id: "EU", label: "EU €", targetRegion: "DE" },
+  { id: "UK", label: "UK £", targetRegion: "UK" },
   { id: "JP", label: "JP ¥", targetRegion: "JP" },
 ];
 
@@ -69,7 +67,10 @@ function resolveActiveRegionSegment(region: MarketRegion, currency: string): Hea
   if (region === "JP" || currency === "JPY") {
     return "JP";
   }
-  if (region === "DE" || region === "EU" || region === "UK" || currency === "EUR" || currency === "GBP") {
+  if (region === "UK" || currency === "GBP") {
+    return "UK";
+  }
+  if (region === "DE" || region === "EU" || currency === "EUR") {
     return "EU";
   }
   return "US";
@@ -99,7 +100,7 @@ function NasBayLogoMark() {
  * - Right: compact region/currency toggle, theme toggle, globe language menu, and circular main menu.
  * - Mobile (`<768px`): full-width `SearchPill` + circular menu trigger only.
  */
-export function SiteHeader({ locale, searchItems, labels }: SiteHeaderProps) {
+export function SiteHeader({ locale, labels }: SiteHeaderProps) {
   const pathname = usePathname() ?? "/";
   const { region, currency, theme, setRegion, setTheme, toggleTheme } = usePreferences();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -109,16 +110,18 @@ export function SiteHeader({ locale, searchItems, labels }: SiteHeaderProps) {
   const activeRegionSegment = resolveActiveRegionSegment(region, currency);
   const activeRegionLabel = REGION_SEGMENTS.find((seg) => seg.id === activeRegionSegment)?.label ?? "US $";
 
+  // 5 plain-language primary navigation items: Catalog first + plain tools (P1-16)
   const primaryNav = [
-    { href: "/screener/", label: labels.navScreener, matchPrefix: "/screener", showOnLg: true },
-    { href: "/tco-calculator/", label: labels.navTco, matchPrefix: "/tco-calculator", showOnLg: true },
-    { href: "/migration/", label: labels.navMigration, matchPrefix: "/migration", showOnLg: false },
-    { href: "/nas/", label: labels.navCatalog, matchPrefix: "/nas", showOnLg: true },
-    { href: "/drives/", label: labels.navDrives, matchPrefix: "/drives", showOnLg: false },
-    { href: "/compare/", label: labels.navCompare, matchPrefix: "/compare", showOnLg: true },
+    { href: "/nas/", label: labels.navCatalog, matchPrefix: "/nas" },
+    { href: "/drives/", label: labels.navDrives, matchPrefix: "/drives" },
+    { href: "/screener/", label: labels.navScreener, matchPrefix: "/screener" },
+    { href: "/tco-calculator/", label: labels.navTco, matchPrefix: "/tco-calculator" },
+    { href: "/compare/", label: labels.navCompare, matchPrefix: "/compare" },
   ] as const;
 
+  // Upgrade & Switch (/migration/) moves to dropdown menu, tool workbench tabs, footer, and homepage
   const secondaryLinks = [
+    { href: "/migration/", label: labels.navMigration },
     { href: "/memory/", label: labels.navMemory },
     { href: "/brands/", label: labels.navBrands },
     ...(labels.navCountries ? [{ href: "/countries/", label: labels.navCountries }] : []),
@@ -172,7 +175,7 @@ export function SiteHeader({ locale, searchItems, labels }: SiteHeaderProps) {
           <span className="text-[20px] leading-none font-bold tracking-[-0.03em]">{labels.siteName}</span>
         </Link>
 
-        {/* Primary concise navigation (>= lg shows core 4; >= xl shows all 6) */}
+        {/* Primary 5-item plain-language navigation */}
         <nav aria-label="Primary" className="hidden shrink-0 items-center gap-4 lg:flex">
           {primaryNav.map((item) => {
             const isActive = canonicalPath === item.matchPrefix || canonicalPath.startsWith(`${item.matchPrefix}/`);
@@ -181,8 +184,7 @@ export function SiteHeader({ locale, searchItems, labels }: SiteHeaderProps) {
                 key={item.href}
                 href={localeHref(locale, item.href)}
                 className={cn(
-                  "relative py-2 text-sm leading-5 whitespace-nowrap transition-colors duration-150",
-                  item.showOnLg ? "inline-flex items-center" : "hidden items-center xl:inline-flex",
+                  "relative inline-flex items-center py-2 text-sm leading-5 whitespace-nowrap transition-colors duration-150",
                   isActive
                     ? "font-semibold text-foreground"
                     : "font-medium text-muted-foreground hover:text-foreground",
@@ -197,11 +199,10 @@ export function SiteHeader({ locale, searchItems, labels }: SiteHeaderProps) {
           })}
         </nav>
 
-        {/* Center / Center-Right: Floating Pure-White Pill Search */}
+        {/* Center / Center-Right: Floating Pure-White Pill Search (on-demand JSON index) */}
         <div className="min-w-0 flex-1 md:max-w-[340px] lg:max-w-[310px] xl:max-w-[330px]">
           <SearchPill
             locale={locale}
-            items={searchItems}
             placeholder={labels.searchPlaceholder}
             submitLabel={labels.searchShortcut}
             noResultsTemplate={labels.quickSearch.noResultsTemplate}

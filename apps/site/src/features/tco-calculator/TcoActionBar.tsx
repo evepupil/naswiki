@@ -4,7 +4,7 @@ import { ELECTRICITY_PRESETS } from "@homenas/catalog";
 import { encodeTcoState, exportTcoMarkdown, type TcoShareState } from "@homenas/nas-core";
 import { Check, Download, FileCode2, Link2 } from "lucide-react";
 import { useState } from "react";
-import { exportTcoCardPng } from "@/components/charts";
+import { exportTcoCardPng } from "./tco-export-png";
 import { Button, Card } from "@/components/ui";
 import { createTranslator, getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
 import type { EvaluatedTcoWorkbench } from "./tco-workbench-helpers";

@@ -30,6 +30,3 @@ export type { SwitchProps } from "./switch";
 
 export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "./table";
 export type { TableProps } from "./table";
-
-export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
-export type { TabsContentProps, TabsListProps, TabsProps, TabsTriggerProps } from "./tabs";

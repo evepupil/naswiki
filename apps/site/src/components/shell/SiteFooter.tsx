@@ -25,6 +25,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
   ] as const;
 
   const secondaryLinks = [
+    { href: "/migration/", label: t("nav.migration") },
     { href: "/brands/", label: t("nav.brands") },
     { href: "/countries/", label: t("nav.countries") },
     { href: "/memory/", label: t("nav.memory") },
@@ -54,10 +55,13 @@ export function SiteFooter({ locale }: SiteFooterProps) {
           <FooterLanguage locale={locale} ariaLabel={t("shell.localeLabel")} />
         </div>
 
-        <div className="flex flex-col gap-1.5 border-t border-border/70 pt-3 text-xs leading-5 text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>
-            {t("shell.footerFtcNotice")} {t("shell.footerSafetyNotice")}
-          </p>
+        <div className="flex flex-col gap-1.5 border-t border-border/70 pt-3 text-xs leading-5 text-muted-foreground md:flex-row md:items-start md:justify-between">
+          <div className="flex flex-col gap-1">
+            <p>
+              {t("shell.footerFtcNotice")} {t("shell.footerSafetyNotice")}
+            </p>
+            <p className="font-medium text-foreground/80">{t("shell.footerAmazonDisclosure")}</p>
+          </div>
           <p className="shrink-0">
             {secondaryLinks.map((item, idx) => (
               <span key={item.href}>

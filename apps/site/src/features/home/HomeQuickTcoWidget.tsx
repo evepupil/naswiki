@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCurrency, type MarketRegion, type NasModel } from "@homenas/catalog";
+import { ELECTRICITY_PRESETS, formatCurrency, type MarketRegion, type NasModel } from "@homenas/catalog";
 import {
   calculateTcoPlan,
   compareTcoPlans,
@@ -11,7 +11,7 @@ import {
 import { AlertTriangle, ArrowRight, CheckCircle2, Film, Lock, ShieldAlert, Zap } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ProductTile, formatDriveLockStatus } from "@/components/catalog";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import { Select } from "@/components/ui";
 import {
   brands,
@@ -23,24 +23,30 @@ import {
   refHdds,
 } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
-import { getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
+import { createTranslator, getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
 import { getNasImage } from "@/lib/media";
+import { usePreferences } from "@/lib/preferences-context";
+import { tWithFallback } from "../shared/t-fallback";
+import {
+  HOME_REGION_PILLS,
+  buildHomeToTcoQuery,
+  formatHomeDriveLockSummary,
+  formatHomeDrivesLabel,
+} from "./home-helpers";
 
 export interface HomeQuickTcoWidgetProps {
   readonly locale: Locale;
 }
 
-type QuickRegion = "US" | "DE" | "JP";
-
 interface QuickPreset {
   readonly id: string;
-  readonly label: string;
+  readonly labelKey?: string;
+  readonly labelFallback: string;
   readonly nasAId: string;
   readonly nasBId: string;
   readonly hddAId: string;
   readonly hddBId: string;
   readonly driveCount: 2 | 4 | 6 | 8;
-  readonly region: QuickRegion;
   readonly isSmrDemo?: boolean;
 }
 
@@ -50,64 +56,55 @@ const SMR_DEMO_HDD_ID = "wd-red-6tb-wd60efax";
 const QUICK_PRESETS: readonly QuickPreset[] = [
   {
     id: "ds925-vs-dxp4800",
-    label: "DS925+ vs DXP4800+",
+    labelFallback: "DS925+ vs DXP4800+",
     nasAId: "synology-ds925-plus",
     nasBId: "ugreen-dxp4800-plus",
     hddAId: DEFAULT_CMR_HDD_ID,
     hddBId: DEFAULT_CMR_HDD_ID,
     driveCount: 4,
-    region: "DE",
   },
   {
     id: "ds923-vs-f4-424-pro",
-    label: "DS923+ vs F4-424 Pro",
+    labelFallback: "DS923+ vs F4-424 Pro",
     nasAId: "synology-ds923-plus",
     nasBId: "terramaster-f4-424-pro",
     hddAId: DEFAULT_CMR_HDD_ID,
     hddBId: DEFAULT_CMR_HDD_ID,
     driveCount: 4,
-    region: "US",
   },
   {
     id: "ds423-vs-ts-464",
-    label: "DS423+ vs TS-464",
+    labelFallback: "DS423+ vs TS-464",
     nasAId: "synology-ds423-plus",
     nasBId: "qnap-ts-464",
     hddAId: DEFAULT_CMR_HDD_ID,
     hddBId: DEFAULT_CMR_HDD_ID,
     driveCount: 4,
-    region: "JP",
   },
   {
     id: "smr-trap-demo",
-    label: "SMR Trap Demo",
+    labelKey: "tco.presetSmrTrap",
+    labelFallback: "SMR Trap Demo",
     nasAId: "synology-ds925-plus",
     nasBId: "synology-ds925-plus",
     hddAId: SMR_DEMO_HDD_ID,
     hddBId: DEFAULT_CMR_HDD_ID,
     driveCount: 4,
-    region: "US",
     isSmrDemo: true,
   },
 ];
 
 const DRIVE_COUNTS = [2, 4, 6, 8] as const;
 
-const REGION_OPTIONS: readonly { readonly id: QuickRegion; readonly label: string }[] = [
-  { id: "US", label: "US $0.17" },
-  { id: "DE", label: "DE €0.38" },
-  { id: "JP", label: "JP ¥31" },
-];
-
 interface WidgetCopy {
   readonly title: string;
   readonly planA: string;
   readonly planB: string;
-  readonly drivesLabel: string;
   readonly regionLabel: string;
   readonly total3yr: string;
   readonly perTib: string;
   readonly savesLabel: string;
+  readonly smrCheaperLabel: string;
   readonly tieLabel: string;
   readonly pitfall4k: string;
   readonly pitfallLock: string;
@@ -115,6 +112,8 @@ interface WidgetCopy {
   readonly pitfallPower: string;
   readonly openTcoCta: string;
   readonly runScreenerCta: string;
+  readonly migrationCta: string;
+  readonly smrPresetLabel: string;
   readonly noIgpu: string;
   readonly smrAlert: string;
   readonly samePower: string;
@@ -122,123 +121,135 @@ interface WidgetCopy {
 
 const WIDGET_COPY: Readonly<Record<Locale, WidgetCopy>> = {
   en: {
-    title: "Quick 3-Year NAS TCO & Pitfall Check",
+    title: "Quick 3-Year NAS Cost & Pitfall Check",
     planA: "Plan A",
     planB: "Plan B",
-    drivesLabel: "Drives (8TB CMR)",
     regionLabel: "Electricity",
     total3yr: "3-Yr Total",
     perTib: "/ usable TiB",
-    savesLabel: "{winner} saves {amount} over 3 yr",
+    savesLabel: "{plan} ({winner}) saves {amount} over 3 yr",
+    smrCheaperLabel: "{plan} is {amount} cheaper only because it uses high-risk SMR drives",
     tieLabel: "Roughly equal 3-year cost",
     pitfall4k: "4K Transcode",
     pitfallLock: "SATA / M.2 Lock",
     pitfallSmr: "SMR RAID Risk",
     pitfallPower: "3-Yr Power Delta",
-    openTcoCta: "Open Full TCO Calculator",
-    runScreenerCta: "Run Workload Screener",
+    openTcoCta: "Open Cost Calculator",
+    runScreenerCta: "NAS Finder",
+    migrationCta: "Upgrade & Switch",
+    smrPresetLabel: "SMR Trap Demo",
     noIgpu: "No iGPU",
     smrAlert: "Plan A uses SMR — RAID rebuild risk",
     samePower: "Same 3-yr power cost",
   },
   de: {
-    title: "3-Jahres-NAS-TCO & Fallstrick-Check",
+    title: "3-Jahres-NAS-Kosten & Fallstrick-Check",
     planA: "Plan A",
     planB: "Plan B",
-    drivesLabel: "Laufwerke (8TB CMR)",
     regionLabel: "Stromtarif",
     total3yr: "3-J. Gesamt",
     perTib: "/ nutzbare TiB",
-    savesLabel: "{winner} spart {amount} in 3 J.",
+    savesLabel: "{plan} ({winner}) spart {amount} in 3 J.",
+    smrCheaperLabel: "{plan} ist nur {amount} günstiger wegen riskanter SMR-Platten",
     tieLabel: "Ähnliche 3-Jahres-Kosten",
     pitfall4k: "4K-Transcoding",
     pitfallLock: "SATA / M.2 Sperre",
     pitfallSmr: "SMR-RAID-Risiko",
     pitfallPower: "3-J. Stromdifferenz",
-    openTcoCta: "Zum vollen TCO-Rechner",
-    runScreenerCta: "NAS-Auswahl starten",
+    openTcoCta: "Kostenrechner öffnen",
+    runScreenerCta: "NAS-Finder",
+    migrationCta: "Wechsel-Check",
+    smrPresetLabel: "SMR-Falle testen",
     noIgpu: "Keine iGPU",
-    smrAlert: "Plan A nutzt SMR — RAID-Risiko",
+    smrAlert: "Plan A nutzt SMR — hohes RAID-Risiko",
     samePower: "Gleiche Stromkosten",
   },
   ja: {
-    title: "3年間 NAS TCO・注意点クイック診断",
+    title: "3年間 NAS 費用・注意点クイック診断",
     planA: "プラン A",
     planB: "プラン B",
-    drivesLabel: "HDD本数 (8TB CMR)",
     regionLabel: "電気代エリア",
     total3yr: "3年間総額",
     perTib: "/ 実効TiB",
-    savesLabel: "{winner} が3年間で {amount} お得",
+    savesLabel: "{plan}（{winner}）が3年間で {amount} お得",
+    smrCheaperLabel: "{plan} が {amount} 安い理由は高リスクな SMR HDD 使用のためです",
     tieLabel: "3年間コストはほぼ同等",
     pitfall4k: "4K変換 (iGPU)",
     pitfallLock: "SATA / M.2 制限",
     pitfallSmr: "SMR RAIDリスク",
     pitfallPower: "3年間電気代差",
-    openTcoCta: "詳細TCO計算機を開く",
-    runScreenerCta: "NAS選別ツールを使う",
+    openTcoCta: "詳細費用計算を開く",
+    runScreenerCta: "選び方診断",
+    migrationCta: "買い替え比較",
+    smrPresetLabel: "SMR 注意デモ",
     noIgpu: "iGPUなし",
-    smrAlert: "プランAはSMR採用（RAID非推奨）",
+    smrAlert: "プランAはSMR採用 — RAID再構築リスクあり",
     samePower: "電気代はほぼ同等",
   },
   fr: {
-    title: "Vérification rapide TCO 3 ans & pièges NAS",
+    title: "Vérification rapide coût 3 ans & pièges NAS",
     planA: "Plan A",
     planB: "Plan B",
-    drivesLabel: "Disques (8 To CMR)",
     regionLabel: "Électricité",
     total3yr: "Total 3 ans",
     perTib: "/ Tio utile",
-    savesLabel: "{winner} économise {amount} sur 3 ans",
+    savesLabel: "{plan} ({winner}) économise {amount} sur 3 ans",
+    smrCheaperLabel: "{plan} coûte {amount} de moins uniquement à cause de disques SMR risqués",
     tieLabel: "Coût sur 3 ans équivalent",
     pitfall4k: "Transcodage 4K",
     pitfallLock: "Verrou SATA / M.2",
     pitfallSmr: "Risque RAID SMR",
     pitfallPower: "Écart électricité 3 ans",
-    openTcoCta: "Ouvrir le calculateur TCO",
-    runScreenerCta: "Lancer le sélecteur NAS",
+    openTcoCta: "Ouvrir le calculateur",
+    runScreenerCta: "Sélecteur NAS",
+    migrationCta: "Migration",
+    smrPresetLabel: "Démo piège SMR",
     noIgpu: "Sans iGPU",
-    smrAlert: "Plan A en SMR — risque RAID",
+    smrAlert: "Plan A en SMR — risque de reconstruction RAID",
     samePower: "Coût électrique identique",
   },
   es: {
-    title: "Comprobación rápida de TCO a 3 años y riesgos NAS",
+    title: "Comprobación rápida de coste a 3 años y riesgos NAS",
     planA: "Plan A",
     planB: "Plan B",
-    drivesLabel: "Discos (8 TB CMR)",
     regionLabel: "Electricidad",
     total3yr: "Total 3 años",
     perTib: "/ TiB útil",
-    savesLabel: "{winner} ahorra {amount} en 3 años",
+    savesLabel: "{plan} ({winner}) ahorra {amount} en 3 años",
+    smrCheaperLabel: "{plan} cuesta {amount} menos solo porque usa discos SMR de alto riesgo",
     tieLabel: "Coste a 3 años similar",
     pitfall4k: "Transcodificación 4K",
     pitfallLock: "Bloqueo SATA / M.2",
     pitfallSmr: "Riesgo RAID SMR",
     pitfallPower: "Diferencia luz 3 años",
-    openTcoCta: "Abrir calculadora TCO",
-    runScreenerCta: "Abrir selector NAS",
+    openTcoCta: "Abrir calculadora",
+    runScreenerCta: "Selector NAS",
+    migrationCta: "Cambio de NAS",
+    smrPresetLabel: "Demo trampa SMR",
     noIgpu: "Sin iGPU",
-    smrAlert: "Plan A usa SMR — riesgo RAID",
+    smrAlert: "Plan A usa SMR — riesgo al reconstruir RAID",
     samePower: "Mismo coste eléctrico",
   },
   zh: {
-    title: "3 年 NAS 持有成本与避坑快查",
+    title: "3 年 NAS 总费用与避坑快算",
     planA: "方案 A",
     planB: "方案 B",
-    drivesLabel: "硬盘数（8TB CMR）",
-    regionLabel: "电价区",
+    regionLabel: "地区与电价",
     total3yr: "3 年总花费",
     perTib: "/ 可用 TiB",
-    savesLabel: "{winner} 3 年省 {amount}",
+    savesLabel: "{plan}（{winner}）3 年省 {amount}",
+    smrCheaperLabel: "{plan} 便宜 {amount} 但使用了高风险 SMR 叠瓦盘，不建议入阵列",
     tieLabel: "两套方案 3 年总价相近",
     pitfall4k: "4K 核显转码",
     pitfallLock: "SATA / M.2 盘锁",
     pitfallSmr: "SMR 叠瓦盘警报",
     pitfallPower: "3 年电费差",
-    openTcoCta: "打开完整 TCO 计算器",
-    runScreenerCta: "运行 NAS 选型器",
+    openTcoCta: "打开完整费用计算",
+    runScreenerCta: "按需选机",
+    migrationCta: "换机对比",
+    smrPresetLabel: "叠瓦盘陷阱演示",
     noIgpu: "无核显",
-    smrAlert: "方案 A 含 SMR 叠瓦盘，禁入 RAID",
+    smrAlert: "方案 A 含 SMR 叠瓦盘，多盘 RAID 重建易掉盘",
     samePower: "3 年电费基本持平",
   },
 };
@@ -248,8 +259,10 @@ function shortModelLabel(nas: NasModel): string {
 }
 
 export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
+  const t = createTranslator(locale);
   const copy = WIDGET_COPY[locale];
   const bcp47 = getLocaleMeta(locale).bcp47;
+  const { region: prefRegion, currency: prefCurrency, setRegion } = usePreferences();
 
   const [activePresetId, setActivePresetId] = useState<string | null>(QUICK_PRESETS[0]?.id ?? null);
   const [nasAId, setNasAId] = useState<string>("synology-ds925-plus");
@@ -257,7 +270,9 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
   const [hddAId, setHddAId] = useState<string>(DEFAULT_CMR_HDD_ID);
   const [hddBId, setHddBId] = useState<string>(DEFAULT_CMR_HDD_ID);
   const [driveCount, setDriveCount] = useState<2 | 4 | 6 | 8>(4);
-  const [region, setRegion] = useState<QuickRegion>("DE");
+
+  const activeRegion: MarketRegion = prefRegion;
+  const activeCurrency = prefCurrency ?? ELECTRICITY_PRESETS[activeRegion].currency;
 
   const groupedNasOptions = useMemo(() => {
     const byBrand = new Map<string, NasModel[]>();
@@ -289,9 +304,9 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
   const comparison = useMemo(() => {
     const dutyCycle = { activeHours: 4, idleHours: 14, sleepHours: 6 } as const;
     const tariff = {
-      region: region as MarketRegion,
+      region: activeRegion,
       mode: "flat" as const,
-      flatRatePerKwhOverride: region === "JP" ? 31 : null,
+      currency: activeCurrency,
     };
 
     const raidA =
@@ -324,7 +339,7 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
     });
 
     return compareTcoPlans(planA, planB);
-  }, [nasA, nasB, hddA, hddB, driveCount, region]);
+  }, [nasA, nasB, hddA, hddB, driveCount, activeRegion, activeCurrency]);
 
   const pitfalls = useMemo(() => {
     const cpuA = getCpuProfileById(nasA.cpu_id);
@@ -351,7 +366,6 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
     setHddAId(preset.hddAId);
     setHddBId(preset.hddBId);
     setDriveCount(preset.driveCount);
-    setRegion(preset.region);
   }
 
   const fmt = (amount: number): string =>
@@ -362,7 +376,12 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
     });
 
   const isSmrActive = comparison.planA.capacity.recordingRisk.isSmr || comparison.planB.capacity.recordingRisk.isSmr;
+  const cheaperPlanIsSmr =
+    (comparison.winnerByTotalTco === "A" && comparison.planA.capacity.smrDanger !== null) ||
+    (comparison.winnerByTotalTco === "B" && comparison.planB.capacity.smrDanger !== null);
 
+  const winnerPlanTag =
+    comparison.winnerByTotalTco === "A" ? copy.planA : comparison.winnerByTotalTco === "B" ? copy.planB : null;
   const winnerName =
     comparison.winnerByTotalTco === "A"
       ? shortModelLabel(nasA)
@@ -371,16 +390,21 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
         : null;
 
   const savingsLine =
-    winnerName !== null
-      ? copy.savesLabel.replace("{winner}", winnerName).replace("{amount}", fmt(comparison.totalSavingsAmount))
+    winnerName !== null && winnerPlanTag !== null
+      ? cheaperPlanIsSmr
+        ? copy.smrCheaperLabel.replace("{plan}", winnerPlanTag).replace("{amount}", fmt(comparison.totalSavingsAmount))
+        : copy.savesLabel
+            .replace("{plan}", winnerPlanTag)
+            .replace("{winner}", winnerName)
+            .replace("{amount}", fmt(comparison.totalSavingsAmount))
       : copy.tieLabel;
 
   const tcALabel = pitfalls.tcA?.hasIgpu ? `${String(pitfalls.tcA.est4kStreams)}× 4K` : copy.noIgpu;
   const tcBLabel = pitfalls.tcB?.hasIgpu ? `${String(pitfalls.tcB.est4kStreams)}× 4K` : copy.noIgpu;
   const tcHasDanger = pitfalls.tcA?.status === "danger" || pitfalls.tcB?.status === "danger";
 
-  const lockALabel = formatDriveLockStatus(nasA.sata_drive_lock_policy);
-  const lockBLabel = formatDriveLockStatus(nasB.sata_drive_lock_policy);
+  const lockALabel = formatHomeDriveLockSummary(pitfalls.lockA, locale);
+  const lockBLabel = formatHomeDriveLockSummary(pitfalls.lockB, locale);
   const lockHasDanger =
     isSmrActive || pitfalls.lockA.overallStatus === "danger" || pitfalls.lockB.overallStatus === "danger";
   const lockHasCaution =
@@ -393,13 +417,23 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
         ? shortModelLabel(nasB)
         : null;
 
-  const fullTcoHref =
-    activePresetId === "smr-trap-demo"
-      ? localeHref(
-          locale,
-          `/tco-calculator/?preset=smr-trap-wd60efax-vs-wd80efpx-us&a=${encodeURIComponent(nasA.id)}&b=${encodeURIComponent(nasB.id)}`,
-        )
-      : localeHref(locale, `/tco-calculator/?a=${encodeURIComponent(nasA.id)}&b=${encodeURIComponent(nasB.id)}`);
+  const dynamicDrivesLabel = formatHomeDrivesLabel(hddA, hddB, locale);
+
+  const fullTcoHref = localeHref(
+    locale,
+    `/tco-calculator/?${buildHomeToTcoQuery({
+      nasA,
+      nasB,
+      hddAId: hddA.id,
+      hddBId: hddB.id,
+      driveCount,
+      region: activeRegion,
+      currency: activeCurrency,
+    })}`,
+  );
+
+  const screenerCtaLabel = tWithFallback(t, locale, "nav.screener", copy.runScreenerCta);
+  const migrationCtaLabel = tWithFallback(t, locale, "nav.migration", copy.migrationCta);
 
   return (
     <section aria-labelledby="home-quick-tco-heading" className="rounded-xl border border-border bg-card p-5 md:p-6">
@@ -417,6 +451,10 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
           <div className="grid grid-cols-2 gap-2">
             {QUICK_PRESETS.map((preset) => {
               const isActive = activePresetId === preset.id;
+              const label =
+                preset.labelKey !== undefined
+                  ? tWithFallback(t, locale, preset.labelKey, copy.smrPresetLabel)
+                  : preset.labelFallback;
               return (
                 <button
                   key={preset.id}
@@ -431,7 +469,7 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
                       : "border-input bg-card text-foreground hover:border-foreground",
                   )}
                 >
-                  {preset.label}
+                  {label}
                 </button>
               );
             })}
@@ -444,8 +482,10 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
                 <label htmlFor="home-tco-nas-a" className="font-medium text-muted-foreground">
                   {copy.planA}
                 </label>
-                {activePresetId === "smr-trap-demo" ? (
-                  <span className="font-medium text-danger-fg">{hddA.model_code} (SMR)</span>
+                {hddA.recording_tech === "SMR" ? (
+                  <span className="font-medium text-danger-fg">
+                    {hddA.capacity_tb}TB SMR · {hddA.model_code}
+                  </span>
                 ) : null}
               </div>
               <div className="flex items-center gap-2.5">
@@ -484,8 +524,10 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
                 <label htmlFor="home-tco-nas-b" className="font-medium text-muted-foreground">
                   {copy.planB}
                 </label>
-                {activePresetId === "smr-trap-demo" ? (
-                  <span className="font-medium text-safe-fg">{hddB.model_code} (CMR)</span>
+                {hddA.id !== hddB.id ? (
+                  <span className="font-medium text-safe-fg">
+                    {hddB.capacity_tb}TB {hddB.recording_tech} · {hddB.model_code}
+                  </span>
                 ) : null}
               </div>
               <div className="flex items-center gap-2.5">
@@ -520,13 +562,13 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
             </div>
           </div>
 
-          {/* Drive Count Segmented Control + Electricity Region Switch */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Drive Count Segmented Control + Electricity Region Switch (synced with SiteHeader) */}
+          <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-muted-foreground">{copy.drivesLabel}</span>
+              <span className="text-xs font-medium text-muted-foreground">{dynamicDrivesLabel}</span>
               <div
                 role="radiogroup"
-                aria-label={copy.drivesLabel}
+                aria-label={dynamicDrivesLabel}
                 className="grid grid-cols-4 gap-1 rounded-lg bg-secondary p-1"
               >
                 {DRIVE_COUNTS.map((cnt) => {
@@ -557,10 +599,10 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
               <div
                 role="radiogroup"
                 aria-label={copy.regionLabel}
-                className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-1"
+                className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-1 sm:grid-cols-5"
               >
-                {REGION_OPTIONS.map((opt) => {
-                  const selected = region === opt.id;
+                {HOME_REGION_PILLS.map((opt) => {
+                  const selected = activeRegion === opt.id;
                   return (
                     <button
                       key={opt.id}
@@ -569,7 +611,7 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
                       aria-checked={selected}
                       onClick={() => setRegion(opt.id)}
                       className={cn(
-                        "h-8 rounded-md px-1 text-xs font-medium whitespace-nowrap tabular-nums transition-colors",
+                        "h-8 rounded-md px-1 text-[11px] font-medium whitespace-nowrap tabular-nums transition-colors",
                         selected
                           ? "bg-card font-semibold text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground",
@@ -584,19 +626,35 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Live 3-Year TCO Summary + 3 Compact Pitfall Takeaways + 2 Main CTAs */}
+        {/* RIGHT COLUMN: Live 3-Year TCO Summary + 3 Compact Pitfall Takeaways + 3 Tool CTAs */}
         <div className="flex flex-col justify-between gap-4 lg:col-span-7">
           {/* Plan A vs Plan B 3-Year Total Readout */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
-              { slot: "A" as const, nas: nasA, plan: comparison.planA, isWinner: comparison.winnerByTotalTco === "A" },
-              { slot: "B" as const, nas: nasB, plan: comparison.planB, isWinner: comparison.winnerByTotalTco === "B" },
-            ].map(({ slot, nas, plan, isWinner }) => (
+              {
+                slot: "A" as const,
+                nas: nasA,
+                plan: comparison.planA,
+                isWinner: comparison.winnerByTotalTco === "A" && !cheaperPlanIsSmr,
+                hasSmr: comparison.planA.capacity.smrDanger !== null,
+              },
+              {
+                slot: "B" as const,
+                nas: nasB,
+                plan: comparison.planB,
+                isWinner: comparison.winnerByTotalTco === "B" && !cheaperPlanIsSmr,
+                hasSmr: comparison.planB.capacity.smrDanger !== null,
+              },
+            ].map(({ slot, nas, plan, isWinner, hasSmr }) => (
               <div
                 key={slot}
                 className={cn(
                   "flex flex-col justify-between gap-2 rounded-xl border p-4",
-                  isWinner ? "border-foreground bg-background" : "border-border bg-background/60",
+                  hasSmr
+                    ? "border-danger-accent/70 bg-danger-bg/25"
+                    : isWinner
+                      ? "border-foreground bg-background"
+                      : "border-border bg-background/60",
                 )}
               >
                 <div className="flex items-center gap-2.5">
@@ -637,18 +695,29 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
             ))}
           </div>
 
-          {/* Winner Savings Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/60 px-3.5 py-2 text-xs font-medium text-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 shrink-0 text-safe-fg" aria-hidden="true" />
-              <span className="tabular-nums">{savingsLine}</span>
+          {/* Winner Savings / SMR Risk Strip (never green when cheaper plan uses SMR; wraps cleanly on mobile) */}
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium",
+              cheaperPlanIsSmr
+                ? "border-danger-accent/70 bg-danger-bg/60 text-danger-fg"
+                : "border-border bg-secondary/60 text-foreground",
+            )}
+          >
+            <span className="flex items-start gap-1.5 leading-4">
+              {cheaperPlanIsSmr ? (
+                <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-danger-fg" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-safe-fg" aria-hidden="true" />
+              )}
+              <span className="break-words tabular-nums">{savingsLine}</span>
             </span>
             <span className="text-muted-foreground tabular-nums">
               {comparison.planA.power.averageWatts.toFixed(1)} W vs {comparison.planB.power.averageWatts.toFixed(1)} W
             </span>
           </div>
 
-          {/* 3 Compact Core Pitfall Cards */}
+          {/* 3 Compact Core Pitfall Cards (natural wrapping, zero mid-word truncation) */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {/* 1. 4K Transcode */}
             <div
@@ -661,12 +730,12 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
                 <Film className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{copy.pitfall4k}</span>
               </div>
-              <p className="mt-1 truncate text-xs font-semibold text-foreground tabular-nums">
+              <p className="mt-1 text-xs leading-4 font-semibold break-words text-foreground tabular-nums">
                 {tcALabel} vs {tcBLabel}
               </p>
             </div>
 
-            {/* 2. SATA/M.2 Drive Lock or SMR Alert */}
+            {/* 2. Separated SATA / M.2 Drive Lock or SMR Alert */}
             <div
               className={cn(
                 "rounded-xl border px-3.5 py-2.5",
@@ -689,7 +758,7 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
               </div>
               <p
                 className={cn(
-                  "mt-1 truncate text-xs font-semibold",
+                  "mt-1 text-xs leading-4 font-semibold break-words",
                   isSmrActive ? "text-danger-fg" : "text-foreground",
                 )}
               >
@@ -703,17 +772,17 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
                 <Zap className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{copy.pitfallPower}</span>
               </div>
-              <p className="mt-1 truncate text-xs font-semibold text-foreground tabular-nums">
+              <p className="mt-1 text-xs leading-4 font-semibold break-words text-foreground tabular-nums">
                 {powerWinner !== null ? `${powerWinner} -${fmt(comparison.powerSavingsAmount)}` : copy.samePower}
               </p>
             </div>
           </div>
 
-          {/* Bottom 2 Primary Action Buttons (Teal Solid Primary CTA + Monochrome Outlined Secondary) */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Bottom 3 Direct Tool Action Buttons: Cost Calculator + Finder + Upgrade & Switch */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <Link
               href={fullTcoHref}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground shadow-[var(--shadow-pill)] transition-[filter] duration-150 hover:brightness-92"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-brand px-3.5 text-sm font-semibold text-brand-foreground shadow-[var(--shadow-pill)] transition-[filter] duration-150 hover:brightness-92"
             >
               <span>{copy.openTcoCta}</span>
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
@@ -721,9 +790,17 @@ export function HomeQuickTcoWidget({ locale }: HomeQuickTcoWidgetProps) {
 
             <Link
               href={localeHref(locale, "/screener/")}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-input bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-foreground"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-3.5 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-foreground"
             >
-              <span>{copy.runScreenerCta}</span>
+              <span>{screenerCtaLabel}</span>
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+            </Link>
+
+            <Link
+              href={localeHref(locale, "/migration/")}
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-3.5 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-foreground"
+            >
+              <span>{migrationCtaLabel}</span>
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>

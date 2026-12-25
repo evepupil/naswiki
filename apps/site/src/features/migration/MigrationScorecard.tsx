@@ -4,7 +4,8 @@ import { formatCurrency, type CurrencyCode } from "@homenas/catalog";
 import type { MigrationAnalysisResult, MigrationCandidateCard } from "@homenas/nas-core";
 import { AlertTriangle, ArrowRight, Calculator, Clock, ExternalLink, HardDrive, XCircle } from "lucide-react";
 import Link from "next/link";
-import { ProductTile, formatDriveLockStatus, formatRamType } from "@/components/catalog";
+import { formatDriveLockStatus, formatRamType } from "@/components/catalog/format-helpers";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import {
   Badge,
   buttonVariants,

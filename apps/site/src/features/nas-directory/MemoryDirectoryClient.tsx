@@ -5,11 +5,21 @@ import { resolveRegionalPrice } from "@homenas/nas-core";
 import { ArrowUpRight, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { formatCatalogPrice, formatRamFormFactor, getCatalogUiCopy } from "@/components/catalog";
+import { formatCatalogPrice, formatRamFormFactor, getCatalogUiCopy } from "@/components/catalog/format-helpers";
 import { ConfidenceBadge, Input, PillGroup, Select, Switch } from "@/components/ui";
 import { nasModels, refRamModules } from "@/lib/catalog-data";
 import { createTranslator, localeHref } from "@/lib/i18n";
 import { usePreferences } from "@/lib/preferences-context";
+import { tWithFallback, type LocalizedFallbackMap } from "../shared/t-fallback";
+
+const MEMORY_SEARCH_FALLBACKS: LocalizedFallbackMap = {
+  en: "Filter by part number, DDR gen, capacity, or ECC",
+  de: "Nach Teilenummer, DDR-Generation, Kapazität oder ECC filtern",
+  ja: "型番・DDR 世代・容量・ECC で絞り込み",
+  fr: "Filtrer par référence, DDR, capacité ou ECC",
+  es: "Filtrar por referencia, DDR, capacidad o ECC",
+  zh: "按型号、DDR 代数、容量或 ECC 筛选",
+};
 
 export interface MemoryDirectoryClientProps {
   readonly locale: Locale;
@@ -152,8 +162,8 @@ export function MemoryDirectoryClient({ locale }: MemoryDirectoryClientProps) {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("catalog.filterSearch")}
-              aria-label={t("catalog.filterSearch")}
+              placeholder={tWithFallback(t, locale, "memory.searchPlaceholder", MEMORY_SEARCH_FALLBACKS)}
+              aria-label={tWithFallback(t, locale, "memory.searchPlaceholder", MEMORY_SEARCH_FALLBACKS)}
               className="pl-9"
             />
           </div>

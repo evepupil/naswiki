@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  DriveBuyCard,
   LightboxImageStage,
   ProductTile,
   SectionHeading,
@@ -13,8 +12,9 @@ import {
   getCatalogUiCopy,
   interpolateTemplate,
 } from "@/components/catalog";
-import { ConfidenceBadge, SourceCitationPopover, StatusBadge } from "@/components/ui";
-import { getHddById, refHdds } from "@/lib/catalog-data";
+import { DriveBuyCard } from "@/components/catalog/DriveBuyCard";
+import { Badge, ConfidenceBadge, SourceCitationPopover, StatusBadge } from "@/components/ui";
+import { getHddById, isSharedHddSeriesPhoto, refHdds } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
 import { getHddImage } from "@/lib/media";
@@ -25,14 +25,13 @@ export function buildDriveDetailMetadata(locale: Locale, slug: string): Metadata
   if (hdd === undefined) {
     notFound();
   }
-  const t = createTranslator(locale);
   const risk = classifyDriveRecordingRisk(hdd);
   const techTag = risk.isSmr ? "SMR (RAID Warning)" : "CMR (RAID-Safe)";
 
   return buildPageMetadata({
     locale,
     pathname: `/drives/${hdd.id}/`,
-    title: `${hdd.brand} ${hdd.series} ${String(hdd.capacity_tb)}TB (${hdd.model_code}) — ${techTag} | ${t("site.name")}`,
+    title: `${hdd.brand} ${hdd.series} ${String(hdd.capacity_tb)}TB (${hdd.model_code}) — ${techTag}`,
     description: `${hdd.model_code}: ${hdd.recording_tech}, ${String(hdd.capacity_tb)}TB, ${String(hdd.rpm)} RPM, TLER/ERC ${hdd.has_tler_erc ? "Yes" : "No"}, ${hdd.power_idle_w.toFixed(1)}W idle / ${hdd.power_load_w.toFixed(1)}W load.`,
   });
 }
@@ -208,13 +207,22 @@ export function DriveDetailView({ locale, slug }: { readonly locale: Locale; rea
       </div>
 
       {/* Full-Width Centered High-Res Product Stage with Lightbox */}
-      <LightboxImageStage
-        image={hddImage}
-        name={fullName}
-        fallbackKind="hdd"
-        viewPhotoLabel="View photo"
-        closeLabel={t("shell.close")}
-      />
+      <div className="relative">
+        <LightboxImageStage
+          image={hddImage}
+          name={fullName}
+          fallbackKind="hdd"
+          viewPhotoLabel="View photo"
+          closeLabel={t("shell.close")}
+        />
+        {isSharedHddSeriesPhoto(hdd.id) && (
+          <div className="mt-2 flex justify-end">
+            <Badge variant="neutral" className="text-[11px]">
+              {t("drives.seriesPhotoBadge")}
+            </Badge>
+          </div>
+        )}
+      </div>
 
       {/* Main 2-Column Layout */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">

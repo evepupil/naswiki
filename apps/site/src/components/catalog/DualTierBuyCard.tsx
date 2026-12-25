@@ -14,6 +14,9 @@ import {
 import {
   calculateUpsRuntime,
   classifyDriveRecordingRisk,
+  evaluateDriveLock,
+  filterCompatibleRamModules,
+  getMemoryUpgradeConstraints,
   gradeTranscode,
   routeAccessoryOffers,
   routeHddOffers,
@@ -45,14 +48,9 @@ import {
   StatusBadge,
   buttonVariants,
 } from "@/components/ui";
-import {
-  brandById,
-  getCompatibleRamForNas,
-  nasModels,
-  refHdds,
-  refUpsTiers,
-  retailersConfig,
-} from "@/lib/catalog-data";
+import { getAffiliateEnvTags, isEuOrUkRegion } from "@/lib/affiliate-config";
+import { brandById, nasModels, refHdds, refRamModules, refUpsTiers } from "@/lib/catalog-data";
+import { retailersConfig } from "@/lib/commercial-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
 import { getHddImage, getNasImage } from "@/lib/media";
@@ -230,9 +228,24 @@ function OfferAnchorButton({
  * - Compact 2x2 hairline-divided spec grid (CPU / RAM / 4K / Drive Lock)
  * - Primary teal CTA ("Compare 3-Year TCO") + outlined secondary actions ("Check Migration", "Compare")
  */
-export function NasStickyOverviewCard({ nas, cpu, locale }: NasStickyOverviewCardProps) {
+export function NasStickyOverviewCard({ nas, cpu, m2Slots, locale }: NasStickyOverviewCardProps) {
   const { currency } = usePreferences();
   const t = createTranslator(locale);
+
+  const driveLock = useMemo(
+    () =>
+      evaluateDriveLock(nas, m2Slots, {
+        freedomPolicy: "require_open_sata",
+        allowCommunityScript: true,
+      }),
+    [nas, m2Slots],
+  );
+  const driveLockOverviewLabel =
+    driveLock.sata.policy === "open" && driveLock.m2.policy !== "open" && driveLock.m2.policy !== "not_applicable"
+      ? t("nasDetail.lockSataOpenM2Hcl")
+      : driveLock.sata.policy === "open"
+        ? t("tco.png.lockOpen")
+        : formatDriveLockStatus(nas.sata_drive_lock_policy);
 
   const formattedMsrp = formatCatalogPrice(nas, currency, locale);
   const baysLabel = formatBaysBadge(nas, locale);
@@ -304,8 +317,8 @@ export function NasStickyOverviewCard({ nas, cpu, locale }: NasStickyOverviewCar
             <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
               {t("catalog.colDriveLock")}
             </dt>
-            <dd className="mt-0.5 truncate text-xs font-medium text-foreground">
-              {formatDriveLockStatus(nas.sata_drive_lock_policy)}
+            <dd className="mt-0.5 text-xs leading-4 font-medium text-foreground" title={driveLockOverviewLabel}>
+              {driveLockOverviewLabel}
             </dd>
           </div>
         </dl>
@@ -355,14 +368,17 @@ export function DualTierBuyCard({ nas, brand, locale }: DualTierBuyCardProps) {
   const t = createTranslator(locale);
   const ui = getCatalogUiCopy(locale);
 
+  const envTags = useMemo(() => getAffiliateEnvTags(), []);
+
   const nasRoute = useMemo(
     () =>
       routeNasOffers(nas, brand, retailersConfig, region, {
+        envTags,
         catalogModels: nasModels,
         brandsById: brandById,
         maxAlternatives: 2,
       }),
-    [nas, brand, region],
+    [nas, brand, region, envTags],
   );
 
   const companionHdds = useMemo(() => selectCompanionCmrHdds(nas), [nas]);
@@ -370,15 +386,16 @@ export function DualTierBuyCard({ nas, brand, locale }: DualTierBuyCardProps) {
     () =>
       companionHdds.map((hdd) => ({
         hdd,
-        route: routeHddOffers(hdd, retailersConfig, region),
+        route: routeHddOffers(hdd, retailersConfig, region, envTags),
       })),
-    [companionHdds, region],
+    [companionHdds, region, envTags],
   );
 
+  const ramConstraints = useMemo(() => getMemoryUpgradeConstraints(nas), [nas]);
   const recommendedRam = useMemo(() => {
-    const compat = getCompatibleRamForNas(nas.id);
+    const compat = filterCompatibleRamModules(nas, refRamModules, { forUpgradeRecommendation: true });
     return compat.find((m) => !m.is_vendor_original) ?? compat[0] ?? null;
-  }, [nas.id]);
+  }, [nas]);
 
   const ramOffers = useMemo(() => {
     if (recommendedRam === null) {
@@ -393,8 +410,9 @@ export function DualTierBuyCard({ nas, brand, locale }: DualTierBuyCardProps) {
       },
       retailersConfig,
       region,
+      envTags,
     ).offers;
-  }, [recommendedRam, region]);
+  }, [recommendedRam, region, envTags]);
 
   const matchedUps = useMemo(() => selectMatchedUps(nas), [nas]);
   const upsOffers = useMemo(() => {
@@ -410,8 +428,9 @@ export function DualTierBuyCard({ nas, brand, locale }: DualTierBuyCardProps) {
       },
       retailersConfig,
       region,
+      envTags,
     ).offers;
-  }, [matchedUps, region]);
+  }, [matchedUps, region, envTags]);
 
   const formattedMsrp = formatCatalogPrice(nas, currency, locale);
   const checkPriceLabel = getShortCheckPriceLabel(locale);
@@ -455,6 +474,12 @@ export function DualTierBuyCard({ nas, brand, locale }: DualTierBuyCardProps) {
             ))}
           </div>
 
+          {isEuOrUkRegion(region) && (
+            <p className="rounded-lg bg-secondary/50 px-2.5 py-2 text-[11px] leading-4 text-muted-foreground">
+              {t("buy.euUkVatNotice")}
+            </p>
+          )}
+
           {/* Restrained Open-Policy Same-Bay Alternative on retailer-only brands */}
           {nasRoute.openAlternatives.length > 0 && (
             <div className="mt-1 flex flex-col gap-2.5 border-t border-border pt-3.5">
@@ -496,7 +521,7 @@ export function DualTierBuyCard({ nas, brand, locale }: DualTierBuyCardProps) {
                         </Link>
                       </div>
                       <p className="break-long-word mt-0.5 line-clamp-2 text-[11px] leading-4 text-muted-foreground">
-                        {alt.reason}
+                        {t(alt.reasonKey, alt.reasonParams)}
                       </p>
                     </div>
                   </div>
@@ -596,7 +621,9 @@ export function DualTierBuyCard({ nas, brand, locale }: DualTierBuyCardProps) {
 
             {recommendedRam === null ? (
               <p className="rounded-xl border border-border bg-background p-2.5 text-xs text-muted-foreground">
-                {ui.solderedOnlyNote}
+                {nas.ram_form_factor === "soldered_only" || ramConstraints.slotsTotal === 0
+                  ? ui.solderedOnlyNote
+                  : t("buy.ramMaxedNote")}
               </p>
             ) : (
               <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-background p-3">

@@ -8,67 +8,108 @@ import { Badge, StatusBadge } from "@/components/ui/badge";
 import type { QuickSearchItem } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { localeHref, type Locale } from "@/lib/i18n";
+import type { SiteImageMeta } from "@/lib/media";
+import { filterSearchSuggestions } from "@/lib/search-filter";
+
+export { filterSearchSuggestions } from "@/lib/search-filter";
+
+export interface QuickSearchLabels {
+  readonly placeholder: string;
+  readonly noResultsTemplate: string;
+  readonly close: string;
+  readonly clear: string;
+  readonly categoryAll: string;
+  readonly categoryNas: string;
+  readonly categoryHdd: string;
+  readonly categoryRam: string;
+}
 
 export interface SearchPillProps {
   readonly locale: Locale;
-  readonly items: readonly QuickSearchItem[];
+  readonly items?: readonly QuickSearchItem[];
   readonly placeholder: string;
   readonly submitLabel: string;
   readonly noResultsTemplate?: string;
   readonly className?: string;
 }
 
-const MAX_SUGGESTIONS = 8;
+let cachedSearchIndexPromise: Promise<readonly QuickSearchItem[]> | null = null;
+let cachedSearchIndexItems: readonly QuickSearchItem[] | null = null;
 
-function filterSuggestions(items: readonly QuickSearchItem[], query: string): readonly QuickSearchItem[] {
-  const trimmed = query.trim().toLowerCase();
-  if (trimmed.length === 0) {
-    // Show top featured NAS models when focused with empty query
-    return items.filter((item) => item.category === "nas").slice(0, 6);
+function loadSearchIndex(): Promise<readonly QuickSearchItem[]> {
+  if (cachedSearchIndexItems !== null) {
+    return Promise.resolve(cachedSearchIndexItems);
   }
-
-  const terms = trimmed.split(/\s+/).filter((t) => t.length > 0);
-  const exactPrefix: QuickSearchItem[] = [];
-  const otherMatches: QuickSearchItem[] = [];
-
-  for (const item of items) {
-    if (!terms.every((term) => item.keywords.includes(term))) {
-      continue;
-    }
-    if (item.title.toLowerCase().includes(trimmed)) {
-      exactPrefix.push(item);
-    } else {
-      otherMatches.push(item);
-    }
-    if (exactPrefix.length + otherMatches.length >= MAX_SUGGESTIONS * 2) {
-      break;
-    }
+  if (cachedSearchIndexPromise === null) {
+    cachedSearchIndexPromise = fetch("/search-index.json")
+      .then((res) =>
+        res.ok ? (res.json() as Promise<{ readonly items?: readonly QuickSearchItem[] }>) : { items: [] },
+      )
+      .then((payload) => {
+        const loaded = Array.isArray(payload.items) ? payload.items : [];
+        cachedSearchIndexItems = loaded;
+        return loaded;
+      })
+      .catch(() => {
+        cachedSearchIndexPromise = null;
+        return [];
+      });
   }
+  return cachedSearchIndexPromise;
+}
 
-  return [...exactPrefix, ...otherMatches].slice(0, MAX_SUGGESTIONS);
+function resolveSearchThumb(item: QuickSearchItem): SiteImageMeta | null {
+  if (item.image !== undefined && item.image !== null) {
+    return item.image;
+  }
+  if (item.thumbSrc !== undefined && item.thumbSrc.length > 0) {
+    return {
+      src: item.thumbSrc,
+      width: item.thumbWidth ?? 300,
+      height: item.thumbHeight ?? 300,
+      alt: item.title,
+      opaque: false,
+      background: "#ffffff",
+    };
+  }
+  return null;
 }
 
 /**
- * Centered floating pill quick-search bar aligned with wiki-tpl:
- * - Pure white rounded pill with subtle elevation (`shadow-pill`) and brand-teal circular submit button.
- * - Global `/` shortcut focuses the input.
- * - Live dropdown suggestions with real product thumbnails (`ProductTile`); click/Enter navigates directly,
- *   or Enter with raw query routes to `/nas/?q=...`.
+ * Centered floating pill quick-search bar:
+ * - On-demand fetch of `/search-index.json` (with Chinese/multilingual aliases and feature tags),
+ *   preventing ~115 KB from being duplicated into every static HTML/RSC payload.
  */
 export function SearchPill({ locale, items, placeholder, submitLabel, noResultsTemplate, className }: SearchPillProps) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [fetchedItems, setFetchedItems] = useState<readonly QuickSearchItem[]>(() => cachedSearchIndexItems ?? []);
+  const [loading, setLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const listId = useId();
 
-  const suggestions = useMemo(() => filterSuggestions(items, text), [items, text]);
-  const showDropdown = open && (suggestions.length > 0 || text.trim().length > 0);
+  const sourceItems = items ?? fetchedItems;
+  const suggestions = useMemo(() => filterSearchSuggestions(sourceItems, text), [sourceItems, text]);
+  const showDropdown = open && (loading || suggestions.length > 0 || text.trim().length > 0);
 
-  // Bind "/" shortcut to focus search pill unless typing in a form field
+  const ensureIndexLoaded = (): void => {
+    if (items !== undefined || cachedSearchIndexItems !== null) {
+      if (cachedSearchIndexItems !== null && fetchedItems.length === 0) {
+        setFetchedItems(cachedSearchIndexItems);
+      }
+      return;
+    }
+    setLoading(true);
+    void loadSearchIndex().then((loaded) => {
+      setFetchedItems(loaded);
+      setLoading(false);
+    });
+  };
+
   useEffect(() => {
     const onGlobalKey = (event: globalThis.KeyboardEvent): void => {
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
@@ -83,13 +124,13 @@ export function SearchPill({ locale, items, placeholder, submitLabel, noResultsT
       }
       event.preventDefault();
       inputRef.current?.focus();
+      ensureIndexLoaded();
       setOpen(true);
     };
     window.addEventListener("keydown", onGlobalKey);
     return () => window.removeEventListener("keydown", onGlobalKey);
-  }, []);
+  });
 
-  // Close dropdown on outside click
   useEffect(() => {
     if (!open) {
       return;
@@ -177,11 +218,15 @@ export function SearchPill({ locale, items, placeholder, submitLabel, noResultsT
           value={text}
           placeholder={placeholder}
           onChange={(event) => {
+            ensureIndexLoaded();
             setText(event.target.value);
             setOpen(true);
             setActive(-1);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            ensureIndexLoaded();
+            setOpen(true);
+          }}
           onKeyDown={onKeyDown}
           className="h-full min-w-0 flex-1 rounded-full bg-transparent pr-2 pl-2.5 text-sm font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none md:pl-5 [&::-webkit-search-cancel-button]:hidden"
         />
@@ -196,7 +241,9 @@ export function SearchPill({ locale, items, placeholder, submitLabel, noResultsT
 
       {showDropdown ? (
         <div className="absolute top-full left-0 z-50 mt-2.5 w-[min(92vw,420px)] overflow-hidden rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-float md:right-0 md:left-auto">
-          {suggestions.length === 0 ? (
+          {loading && sourceItems.length === 0 ? (
+            <div className="px-3 py-5 text-center text-sm text-muted-foreground">...</div>
+          ) : suggestions.length === 0 ? (
             <div className="px-3 py-5 text-center text-sm text-muted-foreground">
               {noResultsTemplate
                 ? noResultsTemplate.replace("{query}", text.trim())
@@ -221,7 +268,7 @@ export function SearchPill({ locale, items, placeholder, submitLabel, noResultsT
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <ProductTile
-                          image={item.image ?? null}
+                          image={resolveSearchThumb(item)}
                           alt=""
                           fit="contain"
                           sizes="48px"

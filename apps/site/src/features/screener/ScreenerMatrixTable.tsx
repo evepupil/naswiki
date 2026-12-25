@@ -5,7 +5,7 @@ import type { ScreenerModelEvaluation } from "@homenas/nas-core";
 import { Calculator, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { ProductTile } from "@/components/catalog";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import {
   Badge,
   buttonVariants,
@@ -22,7 +22,12 @@ import {
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, localeHref, type Locale } from "@/lib/i18n";
 import { getNasImage } from "@/lib/media";
-import { getConfidenceLabel, getScreenerExtraCopy, getTrafficStatusLabel } from "./screener-copy";
+import {
+  formatScreenerBaySummary,
+  getConfidenceLabel,
+  getScreenerExtraCopy,
+  getTrafficStatusLabel,
+} from "./screener-copy";
 
 export interface ScreenerMatrixTableProps {
   readonly locale: Locale;
@@ -73,20 +78,23 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
         )}
       </div>
 
-      <Table stickyFirstCol>
+      {/* Zero horizontal overflow at 1440px desktop via compact columns & 2-line wrapping; horizontal scroll kept on mobile */}
+      <Table stickyFirstCol className="min-w-[780px] xl:min-w-0 xl:table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="min-w-[230px]">{t("screener.colModel")}</TableHead>
-            <TableHead className="min-w-[170px]">{t("screener.colTranscode")}</TableHead>
-            <TableHead className="min-w-[210px]">
+            <TableHead className="w-[23%] px-2.5 py-2.5 whitespace-normal">{t("screener.colModel")}</TableHead>
+            <TableHead className="w-[13%] px-2 py-2.5 whitespace-normal">{t("screener.colTranscode")}</TableHead>
+            <TableHead className="w-[18%] px-2 py-2.5 whitespace-normal">
               {t("screener.colSataLock")} / {t("screener.colM2Lock")}
             </TableHead>
-            <TableHead className="min-w-[175px]">{t("screener.colRam")}</TableHead>
-            <TableHead className="min-w-[170px]">{t("screener.colM2Speed")}</TableHead>
-            <TableHead className="min-w-[140px]">
+            <TableHead className="w-[13%] px-2 py-2.5 whitespace-normal">{t("screener.colRam")}</TableHead>
+            <TableHead className="w-[12%] px-2 py-2.5 whitespace-normal">{t("screener.colM2Speed")}</TableHead>
+            <TableHead className="w-[11%] px-2 py-2.5 whitespace-normal">
               {t("screener.colLan")} · {t("screener.colNoise")}
             </TableHead>
-            <TableHead className="min-w-[120px] text-right">{t("catalog.colPrice")}</TableHead>
+            <TableHead className="w-[10%] px-2.5 py-2.5 text-right whitespace-normal">
+              {t("catalog.colPrice")}
+            </TableHead>
           </TableRow>
         </TableHeader>
 
@@ -102,6 +110,7 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
             const tcoHref = localeHref(locale, `/tco-calculator/?a=${nas.id}&b=${comparePartner}`);
 
             const ramComm = nas.ram_community_max_gb ?? nas.ram_official_max_gb;
+            const baySummary = formatScreenerBaySummary(nas, driveLock.m2SlotAnalysis.slotCount, locale);
             const priceLabel =
               item.priceInBudgetCurrency > 0
                 ? formatCurrency(item.priceInBudgetCurrency, item.budgetCurrency, {
@@ -113,40 +122,46 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
             const m2SlotSummary =
               driveLock.m2SlotAnalysis.slotCount === 0
                 ? extra.m2NoSlots
-                : driveLock.m2SlotAnalysis.slots
-                    .map((slot) =>
-                      slot.interfaceType === "sata_m2"
+                : driveLock.m2SlotAnalysis.isAsymmetric
+                  ? driveLock.m2SlotAnalysis.slots
+                      .map((slot) =>
+                        slot.interfaceType === "sata_m2"
+                          ? "SATA"
+                          : `G${String(slot.pcieGen ?? 3)}×${String(slot.pcieLanes ?? 2)}`,
+                      )
+                      .join(" / ")
+                  : `${String(driveLock.m2SlotAnalysis.slotCount)}× ${
+                      driveLock.m2SlotAnalysis.slots[0]?.interfaceType === "sata_m2"
                         ? "SATA"
-                        : `Gen${String(slot.pcieGen ?? 3)}×${String(slot.pcieLanes ?? 2)}`,
-                    )
-                    .join(" / ");
+                        : `Gen${String(driveLock.m2SlotAnalysis.slots[0]?.pcieGen ?? 3)}×${String(driveLock.m2SlotAnalysis.slots[0]?.pcieLanes ?? 2)}`
+                    }`;
 
             return (
               <TableRow key={nas.id}>
-                {/* Sticky Model Column with 44px real product thumbnail */}
-                <TableCell className="align-top">
-                  <div className="flex items-start gap-2.5">
+                {/* Sticky Model Column with 36px real product thumbnail */}
+                <TableCell className="px-2.5 py-2.5 align-top">
+                  <div className="flex items-start gap-2">
                     <Link href={detailHref} className="shrink-0">
                       <ProductTile
                         image={getNasImage(nas.id)}
                         alt={nas.full_name}
                         fit="contain"
-                        sizes="44px"
+                        sizes="36px"
                         fallbackKind="nas"
-                        className="size-11 rounded-lg border border-border/70"
+                        className="size-9 rounded-lg border border-border/70"
                       />
                     </Link>
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <Link
                         href={detailHref}
-                        className="break-long-word font-semibold text-foreground hover:text-brand hover:underline"
+                        className="line-clamp-2 text-xs leading-4 font-semibold text-foreground hover:text-brand hover:underline"
                       >
                         {nas.full_name}
                       </Link>
-                      <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
-                        <span className="truncate">{cpu.name}</span>
+                      <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] leading-3.5 text-muted-foreground">
+                        <span className="max-w-full truncate">{cpu.name}</span>
                         <span className="spec-mono">
-                          · {nas.bays_35_sata + nas.bays_25_dedicated}B · {extra.scoreBadge} {item.score.toFixed(0)}
+                          · {baySummary} · {item.score.toFixed(0)}
                         </span>
                       </div>
                     </div>
@@ -154,13 +169,14 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                 </TableCell>
 
                 {/* 4K Transcode */}
-                <TableCell className="align-top">
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center gap-1.5">
+                <TableCell className="px-2 py-2.5 align-top">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       <StatusBadge
                         status={cells.transcode.status}
                         striped={cells.transcode.status === "danger"}
                         label={transcode.hasIgpu ? `~${String(transcode.est4kStreams)}× 4K` : t("status.blocked")}
+                        className="px-1.5 py-0 text-[11px]"
                       />
                       <SourceCitationPopover
                         sourceUrl={cells.transcode.sourceUrl}
@@ -174,23 +190,24 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                         align="start"
                       />
                     </div>
-                    <span className="text-[11px] leading-4 text-muted-foreground">
-                      {transcode.hasIgpu ? (transcode.igpuName ?? "iGPU") : "No iGPU"}
+                    <span className="line-clamp-2 text-[11px] leading-3.5 text-muted-foreground">
+                      {transcode.hasIgpu ? (transcode.igpuName ?? "iGPU") : extra.noIgpuShort}
                     </span>
                   </div>
                 </TableCell>
 
                 {/* Separated SATA / M.2 Drive Lock */}
-                <TableCell className="align-top">
-                  <div className="flex flex-col gap-1.5">
+                <TableCell className="px-2 py-2.5 align-top">
+                  <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-1">
                       <StatusBadge
                         status={driveLock.sata.status}
                         striped={driveLock.sata.status === "danger"}
                         label={`SATA: ${getTrafficStatusLabel(locale, driveLock.sata.status)}`}
+                        className="px-1.5 py-0 text-[11px]"
                       />
                       {driveLock.sata.versionBadge !== null && (
-                        <Badge variant="caution" className="px-1.5 py-0 text-[10px]">
+                        <Badge variant="caution" className="px-1 py-0 text-[10px]">
                           {driveLock.sata.versionBadge}
                         </Badge>
                       )}
@@ -215,15 +232,16 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                         status={driveLock.m2.status}
                         striped={driveLock.m2.status === "danger"}
                         label={`M.2: ${getTrafficStatusLabel(locale, driveLock.m2.status)}`}
+                        className="px-1.5 py-0 text-[11px]"
                       />
                       {driveLock.m2.scriptWorkaroundAvailable && driveLock.m2.scriptUrl !== null && (
                         <a
                           href={driveLock.m2.scriptUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-foreground underline decoration-border underline-offset-2 hover:text-brand"
+                          className="inline-flex items-center gap-0.5 text-[10px] font-medium text-foreground underline decoration-border underline-offset-2 hover:text-brand"
                         >
-                          <span>{extra.scriptUnlockTag}</span>
+                          <span>007revad</span>
                           <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                         </a>
                       )}
@@ -232,13 +250,14 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                 </TableCell>
 
                 {/* RAM Official / Community + Slots */}
-                <TableCell className="align-top">
+                <TableCell className="px-2 py-2.5 align-top">
                   <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1">
                       <StatusBadge
                         status={cells.memory.status}
                         striped={cells.memory.status === "danger"}
-                        label={`${String(nas.ram_official_max_gb)}GB / ${String(ramComm)}GB`}
+                        label={`${String(nas.ram_official_max_gb)}/${String(ramComm)}G`}
+                        className="px-1.5 py-0 text-[11px]"
                       />
                       <SourceCitationPopover
                         sourceUrl={cells.memory.sourceUrl}
@@ -251,20 +270,20 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                         openSourceLabel={openSourceLabel}
                       />
                     </div>
-                    <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
-                      <span className="spec-mono">
-                        {nas.ram_slots_total} {extra.slotsShort} · {nas.ram_stock_gb}GB stock
-                        {nas.ram_ecc_supported ? ` · ${extra.eccTag}` : ""}
-                      </span>
+                    <div className="spec-mono text-[11px] leading-3.5 text-muted-foreground">
+                      {nas.ram_slots_total} {extra.slotsShort} · {nas.ram_stock_gb}G
+                      {nas.ram_ecc_supported ? ` · ${extra.eccTag}` : ""}
                     </div>
                   </div>
                 </TableCell>
 
                 {/* M.2 Lanes */}
-                <TableCell className="align-top">
+                <TableCell className="px-2 py-2.5 align-top">
                   <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="spec-mono text-xs font-medium text-foreground">{m2SlotSummary}</span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="spec-mono text-[11px] leading-4 font-medium break-words text-foreground">
+                        {m2SlotSummary}
+                      </span>
                       {driveLock.m2SlotAnalysis.slotCount > 0 && (
                         <SourceCitationPopover
                           sourceUrl={driveLock.sourceUrl}
@@ -285,12 +304,12 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                       )}
                     </div>
                     {driveLock.m2SlotAnalysis.isAsymmetric && (
-                      <Badge variant="caution" className="w-fit px-1.5 py-0 text-[10px]">
+                      <Badge variant="caution" className="w-fit px-1 py-0 text-[10px]">
                         {extra.m2AsymmetricTag}
                       </Badge>
                     )}
                     {driveLock.m2SlotAnalysis.hasPcie3x1Bottleneck && (
-                      <Badge variant="caution" className="w-fit px-1.5 py-0 text-[10px]">
+                      <Badge variant="caution" className="w-fit px-1 py-0 text-[10px]">
                         {extra.m2Gen3x1Tag}
                       </Badge>
                     )}
@@ -298,10 +317,15 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                 </TableCell>
 
                 {/* LAN & Noise */}
-                <TableCell className="align-top">
+                <TableCell className="px-2 py-2.5 align-top">
                   <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5">
-                      <StatusBadge status={cells.network.status} label={cells.network.summary} showIcon={false} />
+                    <div className="flex flex-wrap items-center gap-1">
+                      <StatusBadge
+                        status={cells.network.status}
+                        label={`${String(nas.max_native_lan_gbps)}GbE`}
+                        showIcon={false}
+                        className="px-1.5 py-0 text-[11px]"
+                      />
                       <SourceCitationPopover
                         sourceUrl={cells.network.sourceUrl}
                         verifiedDate={cells.network.verifiedDate}
@@ -313,22 +337,19 @@ export function ScreenerMatrixTable({ locale, recommended, allEvaluations }: Scr
                         openSourceLabel={openSourceLabel}
                       />
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                      <span className="spec-mono">
-                        {nas.noise_idle_dba !== null ? `${String(nas.noise_idle_dba)} dBA` : "—"}
-                      </span>
-                      <span>·</span>
-                      <span className="spec-mono">
-                        {nas.power_idle_w !== null ? `${String(nas.power_idle_w)}W` : "—"}
-                      </span>
+                    <div className="spec-mono text-[11px] leading-3.5 text-muted-foreground">
+                      {nas.noise_idle_dba !== null ? `${String(nas.noise_idle_dba)} dBA` : "—"} ·{" "}
+                      {nas.power_idle_w !== null ? `${String(nas.power_idle_w)}W` : "—"}
                     </div>
                   </div>
                 </TableCell>
 
                 {/* MSRP & TCO Action */}
-                <TableCell className="align-top text-right">
-                  <div className="flex flex-col items-end gap-1.5">
-                    <span className="spec-mono text-sm font-semibold text-foreground">{priceLabel}</span>
+                <TableCell className="px-2.5 py-2.5 text-right align-top">
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="spec-mono text-xs font-semibold whitespace-nowrap text-foreground">
+                      {priceLabel}
+                    </span>
                     <Link
                       href={tcoHref}
                       className={cn(buttonVariants({ variant: "outline", size: "xs" }), "h-6 px-2 text-[11px]")}

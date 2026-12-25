@@ -1,7 +1,9 @@
 import {
+  CURRENCY_CODES,
   ELECTRICITY_PRESETS,
   type CalcPreset,
   type CpuProfile,
+  type CurrencyCode,
   type MarketRegion,
   type NasModel,
   type RefHdd,
@@ -9,9 +11,11 @@ import {
 import {
   DEFAULT_TCO_STATE,
   calculateTcoPlan,
+  clampRamQuantityToSlots,
   compareTcoPlans,
   decodeTcoState,
   evaluateDriveLock,
+  getMemoryUpgradeConstraints,
   gradeTranscode,
   resolveFilesystemProfile,
   type DriveLockEvalResult,
@@ -37,6 +41,8 @@ export interface ParsedTcoQueryResult {
   readonly activePresetId: string | null;
   readonly recoveredFromInvalid: boolean;
   readonly hadQueryParams: boolean;
+  readonly hasExplicitRegion: boolean;
+  readonly explicitCurrency: CurrencyCode | null;
 }
 
 export interface EvaluatedTcoWorkbench {
@@ -57,6 +63,25 @@ export interface EvaluatedTcoWorkbench {
   readonly ramLimitSummaryB: string;
 }
 
+function clampScenarioRam(scenario: TcoScenarioShareState): TcoScenarioShareState {
+  const nas = getNasModelById(scenario.nasId);
+  if (nas === undefined) {
+    return scenario;
+  }
+  const constraints = getMemoryUpgradeConstraints(nas);
+  if (constraints.isStockMaxedOut || scenario.ramId === null) {
+    return {
+      ...scenario,
+      ramId: constraints.isStockMaxedOut ? null : scenario.ramId,
+      ramQty: 0,
+    };
+  }
+  return {
+    ...scenario,
+    ramQty: clampRamQuantityToSlots(nas, scenario.ramQty),
+  };
+}
+
 export function presetToTcoShareState(preset: CalcPreset): TcoShareState {
   return {
     region: preset.region,
@@ -67,7 +92,7 @@ export function presetToTcoShareState(preset: CalcPreset): TcoShareState {
     activeHours: preset.daily_active_hours,
     idleHours: preset.daily_idle_hours,
     sleepHours: preset.daily_sleep_hours,
-    scenarioA: {
+    scenarioA: clampScenarioRam({
       nasId: preset.scenario_a.nas_id,
       hddId: preset.scenario_a.hdd_id,
       driveCount: preset.scenario_a.drive_count,
@@ -78,8 +103,8 @@ export function presetToTcoShareState(preset: CalcPreset): TcoShareState {
       nvmeCount: preset.scenario_a.nvme_count,
       nvmeUnitUsd: preset.scenario_a.nvme_unit_usd,
       upsId: preset.scenario_a.ups_id,
-    },
-    scenarioB: {
+    }),
+    scenarioB: clampScenarioRam({
       nasId: preset.scenario_b.nas_id,
       hddId: preset.scenario_b.hdd_id,
       driveCount: preset.scenario_b.drive_count,
@@ -90,7 +115,7 @@ export function presetToTcoShareState(preset: CalcPreset): TcoShareState {
       nvmeCount: preset.scenario_b.nvme_count,
       nvmeUnitUsd: preset.scenario_b.nvme_unit_usd,
       upsId: preset.scenario_b.ups_id,
-    },
+    }),
   };
 }
 
@@ -127,14 +152,14 @@ function validateScenarioEntities(
   }
 
   return {
-    scenario: {
+    scenario: clampScenarioRam({
       ...scenario,
       nasId,
       hddId,
       ramId,
       ramQty,
       upsId,
-    },
+    }),
     invalid,
   };
 }
@@ -143,29 +168,40 @@ function validateScenarioEntities(
  * Decodes either shorthand (?a=<nasA>&b=<nasB>), ?preset=<id>, or full encodeTcoState
  * URL query strings, validating all entity slugs against catalog data with safe fallback.
  */
-export function parseTcoQueryString(search: string): ParsedTcoQueryResult {
+export function parseTcoQueryString(search: string, defaultRegion?: MarketRegion): ParsedTcoQueryResult {
+  const baseState: TcoShareState =
+    defaultRegion !== undefined ? { ...DEFAULT_TCO_STATE, region: defaultRegion } : DEFAULT_TCO_STATE;
+
   const trimmed = search.trim();
   const queryPart = trimmed.startsWith("?") ? trimmed.slice(1) : trimmed;
   if (queryPart.length === 0) {
     return {
-      state: DEFAULT_TCO_STATE,
-      activePresetId: "ds925-plus-vs-dxp4800-plus-de",
+      state: baseState,
+      activePresetId: defaultRegion === undefined || defaultRegion === "DE" ? "ds925-plus-vs-dxp4800-plus-de" : null,
       recoveredFromInvalid: false,
       hadQueryParams: false,
+      hasExplicitRegion: false,
+      explicitCurrency: null,
     };
   }
 
   // Detect malformed percent encoding early
   if (/%(?![0-9a-fA-F]{2})/.test(queryPart)) {
     return {
-      state: DEFAULT_TCO_STATE,
-      activePresetId: "ds925-plus-vs-dxp4800-plus-de",
+      state: baseState,
+      activePresetId: null,
       recoveredFromInvalid: true,
       hadQueryParams: true,
+      hasExplicitRegion: false,
+      explicitCurrency: null,
     };
   }
 
   const rawParams = new URLSearchParams(queryPart);
+  const rawCur = rawParams.get("cur");
+  const explicitCurrency =
+    rawCur !== null && (CURRENCY_CODES as readonly string[]).includes(rawCur) ? (rawCur as CurrencyCode) : null;
+
   const presetParam = rawParams.get("preset");
   if (presetParam !== null && presetParam.length > 0) {
     const preset = getCalcPresetById(presetParam);
@@ -175,15 +211,21 @@ export function parseTcoQueryString(search: string): ParsedTcoQueryResult {
         activePresetId: preset.id,
         recoveredFromInvalid: false,
         hadQueryParams: true,
+        hasExplicitRegion: true,
+        explicitCurrency,
       };
     }
     return {
-      state: DEFAULT_TCO_STATE,
-      activePresetId: "ds925-plus-vs-dxp4800-plus-de",
+      state: baseState,
+      activePresetId: null,
       recoveredFromInvalid: true,
       hadQueryParams: true,
+      hasExplicitRegion: false,
+      explicitCurrency: null,
     };
   }
+
+  const hasExplicitRegion = rawParams.has("reg");
 
   // Normalize shorthand ?a=<nasA>&b=<nasB> to a_nas / b_nas for decodeTcoState
   const normalized = new URLSearchParams(rawParams.toString());
@@ -212,12 +254,15 @@ export function parseTcoQueryString(search: string): ParsedTcoQueryResult {
   return {
     state: {
       ...decoded.state,
+      region: hasExplicitRegion ? decoded.state.region : baseState.region,
       scenarioA: checkedA.scenario,
       scenarioB: checkedB.scenario,
     },
     activePresetId: null,
     recoveredFromInvalid: recovered,
     hadQueryParams: true,
+    hasExplicitRegion,
+    explicitCurrency,
   };
 }
 
@@ -255,6 +300,7 @@ export function evaluateTcoWorkbench(
   extraOptions?: {
     readonly peakHoursPerDay?: number;
     readonly extraUpsGearW?: number;
+    readonly currencyOverride?: CurrencyCode;
   },
 ): EvaluatedTcoWorkbench {
   const fallbackNasA = getNasModelById(DEFAULT_TCO_STATE.scenarioA.nasId) ?? nasModels[0]!;
@@ -266,16 +312,27 @@ export function evaluateTcoWorkbench(
   const hddA = getHddById(state.scenarioA.hddId) ?? fallbackHdd;
   const hddB = getHddById(state.scenarioB.hddId) ?? fallbackHdd;
 
-  const ramA = state.scenarioA.ramId !== null ? (getRamModuleById(state.scenarioA.ramId) ?? null) : null;
-  const ramB = state.scenarioB.ramId !== null ? (getRamModuleById(state.scenarioB.ramId) ?? null) : null;
+  const ramConstraintsA = getMemoryUpgradeConstraints(nasA);
+  const ramConstraintsB = getMemoryUpgradeConstraints(nasB);
+  const ramA =
+    !ramConstraintsA.isStockMaxedOut && state.scenarioA.ramId !== null
+      ? (getRamModuleById(state.scenarioA.ramId) ?? null)
+      : null;
+  const ramB =
+    !ramConstraintsB.isStockMaxedOut && state.scenarioB.ramId !== null
+      ? (getRamModuleById(state.scenarioB.ramId) ?? null)
+      : null;
+  const ramQtyA = ramA !== null ? clampRamQuantityToSlots(nasA, state.scenarioA.ramQty) : 0;
+  const ramQtyB = ramB !== null ? clampRamQuantityToSlots(nasB, state.scenarioB.ramQty) : 0;
+
   const upsA = state.scenarioA.upsId !== null ? (getUpsTierById(state.scenarioA.upsId) ?? null) : null;
   const upsB = state.scenarioB.upsId !== null ? (getUpsTierById(state.scenarioB.upsId) ?? null) : null;
 
-  const presetCurrency = ELECTRICITY_PRESETS[state.region].currency;
+  const activeCurrency = extraOptions?.currencyOverride ?? ELECTRICITY_PRESETS[state.region].currency;
   const tariff = {
     region: state.region,
     mode: state.tariffMode,
-    currency: presetCurrency,
+    currency: activeCurrency,
     flatRatePerKwhOverride: state.flatRateOverride,
     peakRatePerKwhOverride: state.peakRateOverride,
     offPeakRatePerKwhOverride: state.offPeakRateOverride,
@@ -298,10 +355,10 @@ export function evaluateTcoWorkbench(
     raidMode: state.scenarioA.raidMode,
     filesystemProfile: resolveFilesystemProfile(state.scenarioA.filesystem, nasA.brand_id === "synology"),
     ramModule: ramA,
-    ramQty: state.scenarioA.ramQty,
+    ramQty: ramQtyA,
     nvmeCount: state.scenarioA.nvmeCount,
     nvmeUnitPrice: state.scenarioA.nvmeUnitUsd,
-    nvmeUnitPriceCurrency: "USD",
+    nvmeUnitPriceCurrency: activeCurrency,
     ups: upsA,
     extraUpsGearW,
     dutyCycle,
@@ -317,10 +374,10 @@ export function evaluateTcoWorkbench(
     raidMode: state.scenarioB.raidMode,
     filesystemProfile: resolveFilesystemProfile(state.scenarioB.filesystem, nasB.brand_id === "synology"),
     ramModule: ramB,
-    ramQty: state.scenarioB.ramQty,
+    ramQty: ramQtyB,
     nvmeCount: state.scenarioB.nvmeCount,
     nvmeUnitPrice: state.scenarioB.nvmeUnitUsd,
-    nvmeUnitPriceCurrency: "USD",
+    nvmeUnitPriceCurrency: activeCurrency,
     ups: upsB,
     extraUpsGearW,
     dutyCycle,
@@ -383,13 +440,22 @@ export function rebalanceDutyCycle(
   return { activeHours: active, idleHours: idle, sleepHours: clamped };
 }
 
+const CURRENCY_SYM: Readonly<Record<CurrencyCode, string>> = {
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  JPY: "¥",
+  CNY: "¥",
+};
+
 export const REGION_ELECTRICITY_PILLS: readonly {
   readonly region: MarketRegion;
   readonly shortLabel: string;
-}[] = [
-  { region: "US", shortLabel: "US $0.17" },
-  { region: "DE", shortLabel: "DE €0.38" },
-  { region: "EU", shortLabel: "EU €0.26" },
-  { region: "UK", shortLabel: "UK £0.28" },
-  { region: "JP", shortLabel: "JP ¥35" },
-];
+}[] = (["US", "DE", "EU", "UK", "JP"] as const).map((region) => {
+  const preset = ELECTRICITY_PRESETS[region];
+  const rateStr = preset.currency === "JPY" ? String(preset.ratePerKwh) : preset.ratePerKwh.toFixed(2);
+  return {
+    region,
+    shortLabel: `${region} ${CURRENCY_SYM[preset.currency]}${rateStr}`,
+  };
+});

@@ -3,7 +3,7 @@
 import { formatCurrency } from "@homenas/catalog";
 import type { TcoComparisonResult, TcoPlanResult } from "@homenas/nas-core";
 import { Award } from "lucide-react";
-import { ProductTile } from "@/components/catalog";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, StatusBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, getLocaleMeta, type Locale } from "@/lib/i18n";

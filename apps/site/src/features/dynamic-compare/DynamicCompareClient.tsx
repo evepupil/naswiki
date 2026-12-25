@@ -4,15 +4,15 @@ import type { NasModel } from "@homenas/catalog";
 import { ArrowRightLeft, Calculator, Check, Copy, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import {
-  ProductTile,
   formatDriveLockStatus,
   formatHdrToneMappingTier,
   formatImmichAccel,
   formatNasFormFactor,
   formatRamFormFactor,
   formatRamType,
-} from "@/components/catalog";
+} from "@/components/catalog/format-helpers";
 import {
   Badge,
   Button,
@@ -32,6 +32,7 @@ import { brands, getBrandById, getCpuProfileById, getNasModelById, nasModels } f
 import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
 import { getNasImage } from "@/lib/media";
 import { usePreferences } from "@/lib/preferences-context";
+import { formatTranscodeEngineBadge } from "./compare-pure";
 import {
   DEFAULT_COMPARE_IDS,
   MAX_COMPARE_MODELS,
@@ -259,11 +260,17 @@ export function DynamicCompareClient({ locale }: DynamicCompareClientProps) {
           if (tc === null) {
             return <span className="text-muted-foreground">{e.nas.cpu_id}</span>;
           }
-          const badgeLabel = tc.hasIgpu ? `~${String(tc.est4kStreams)}× 4K QuickSync` : t("status.blocked");
+          const badge =
+            cpu !== undefined
+              ? formatTranscodeEngineBadge(cpu, locale)
+              : {
+                  engine: tc.transcodeEngine,
+                  label: tc.hasIgpu ? `~${String(tc.est4kStreams)}× 4K iGPU` : t("status.blocked"),
+                };
           return (
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <StatusBadge status={tc.status} label={badgeLabel} striped={tc.status === "danger"} />
+                <StatusBadge status={tc.status} label={badge.label} striped={tc.status === "danger"} />
                 {tc.av1DecodeSupported ? <Badge variant="neutral">AV1</Badge> : null}
               </div>
               <span className="break-long-word text-xs font-medium text-foreground">{tc.cpuName}</span>

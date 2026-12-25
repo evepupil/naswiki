@@ -1,9 +1,10 @@
 "use client";
 
-import type { NasModel } from "@homenas/catalog";
+import type { CpuProfile, NasModel } from "@homenas/catalog";
 import type { DriveLockEvalResult, TcoPlanResult, TranscodeGradeResult } from "@homenas/nas-core";
 import Link from "next/link";
-import { ProductTile, formatFilesystem } from "@/components/catalog";
+import { formatFilesystem } from "@/components/catalog/format-helpers";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import {
   Badge,
   Card,
@@ -22,12 +23,24 @@ import {
 } from "@/components/ui";
 import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
 import { getNasImage } from "@/lib/media";
+import { formatTranscodeEngineBadge } from "../dynamic-compare/compare-pure";
+import { tWithFallback, type LocalizedFallbackMap } from "../shared/t-fallback";
+import { resolveM2AuditMessage } from "./tco-summary";
 import type { EvaluatedTcoWorkbench } from "./tco-workbench-helpers";
 
 export interface TcoPitfallMatrixProps {
   readonly evaluated: EvaluatedTcoWorkbench;
   readonly locale: Locale;
 }
+
+const METRIC_FALLBACKS: LocalizedFallbackMap = {
+  en: "Metric",
+  de: "Merkmal",
+  ja: "比較項目",
+  fr: "Critère",
+  es: "Criterio",
+  zh: "对比项",
+};
 
 function formatLanPorts(nas: NasModel): string {
   return nas.lan_ports
@@ -77,15 +90,25 @@ function formatExpansionLabel(nas: NasModel, t: ReturnType<typeof createTranslat
   }
 }
 
-function renderTranscodeCell(res: TranscodeGradeResult | null, t: ReturnType<typeof createTranslator>) {
+function renderTranscodeCell(
+  res: TranscodeGradeResult | null,
+  cpu: CpuProfile | null,
+  locale: Locale,
+  t: ReturnType<typeof createTranslator>,
+) {
   if (res === null) {
     return <span className="text-xs text-muted-foreground">—</span>;
   }
-  const label = !res.hasIgpu ? "No iGPU (0 streams)" : `${res.igpuName ?? "iGPU"} (~${String(res.est4kStreams)}× 4K)`;
+  const badgeLabel =
+    cpu !== null
+      ? formatTranscodeEngineBadge(cpu, locale).label
+      : !res.hasIgpu
+        ? t("status.blocked")
+        : `${res.igpuName ?? "iGPU"} (~${String(res.est4kStreams)}× 4K)`;
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <StatusBadge status={res.status} striped={res.status === "danger"} label={label} />
+      <StatusBadge status={res.status} striped={res.status === "danger"} label={badgeLabel} />
       <SourceCitationPopover
         sourceUrl={res.sourceUrl}
         verifiedDate={res.verifiedDate}
@@ -169,6 +192,8 @@ export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
     comparison: { planA, planB },
     nasA,
     nasB,
+    cpuA,
+    cpuB,
     transcodeA,
     transcodeB,
     driveLockA,
@@ -179,20 +204,25 @@ export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
     ramLimitSummaryB,
   } = evaluated;
 
+  const metricLabel = tWithFallback(t, locale, "tco.metricLabel", METRIC_FALLBACKS);
+  const m2AuditA = resolveM2AuditMessage(driveLockA.m2SlotAnalysis, locale, t);
+  const m2AuditB = resolveM2AuditMessage(driveLockB.m2SlotAnalysis, locale, t);
+
   return (
     <Card variant="panel">
       <CardHeader className="pb-3">
         <CardTitle className="text-[18px] leading-[24px] font-semibold">{t("tco.pitfallsHeading")}</CardTitle>
       </CardHeader>
       <CardContent>
-        <Table stickyFirstCol>
+        {/* Fixed desktop column proportions eliminate the 13px right clipping at 1440px */}
+        <Table stickyFirstCol className="min-w-[540px] md:min-w-0 md:table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="min-w-[160px]">Metric</TableHead>
-              <TableHead className="min-w-[220px]">
+              <TableHead className="w-[24%] px-3 py-2.5 whitespace-normal">{metricLabel}</TableHead>
+              <TableHead className="w-[38%] px-3 py-2.5 whitespace-normal">
                 <Link
                   href={localeHref(locale, `/nas/${nasA.id}/`)}
-                  className="inline-flex items-center gap-2 font-semibold text-foreground hover:text-brand hover:underline"
+                  className="inline-flex max-w-full items-center gap-2 font-semibold text-foreground hover:text-brand hover:underline"
                 >
                   <ProductTile
                     image={getNasImage(nasA.id)}
@@ -202,15 +232,15 @@ export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
                     fallbackKind="nas"
                     className="size-7 shrink-0 rounded-md border border-border/70"
                   />
-                  <span>
+                  <span className="break-words">
                     {t("tco.planA")} · {nasA.full_name}
                   </span>
                 </Link>
               </TableHead>
-              <TableHead className="min-w-[220px]">
+              <TableHead className="w-[38%] px-3 py-2.5 whitespace-normal">
                 <Link
                   href={localeHref(locale, `/nas/${nasB.id}/`)}
-                  className="inline-flex items-center gap-2 font-semibold text-foreground hover:text-brand hover:underline"
+                  className="inline-flex max-w-full items-center gap-2 font-semibold text-foreground hover:text-brand hover:underline"
                 >
                   <ProductTile
                     image={getNasImage(nasB.id)}
@@ -220,7 +250,7 @@ export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
                     fallbackKind="nas"
                     className="size-7 shrink-0 rounded-md border border-border/70"
                   />
-                  <span>
+                  <span className="break-words">
                     {t("tco.planB")} · {nasB.full_name}
                   </span>
                 </Link>
@@ -229,56 +259,58 @@ export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
           </TableHeader>
           <TableBody>
             <TableRow>
-              <TableCell className="font-medium text-foreground">{t("tco.rowTranscode")}</TableCell>
-              <TableCell>{renderTranscodeCell(transcodeA, t)}</TableCell>
-              <TableCell>{renderTranscodeCell(transcodeB, t)}</TableCell>
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">{t("tco.rowTranscode")}</TableCell>
+              <TableCell className="px-3 py-2.5">{renderTranscodeCell(transcodeA, cpuA, locale, t)}</TableCell>
+              <TableCell className="px-3 py-2.5">{renderTranscodeCell(transcodeB, cpuB, locale, t)}</TableCell>
             </TableRow>
 
             <TableRow>
-              <TableCell className="font-medium text-foreground">
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">
                 {t("tco.rowSataLock")} / {t("tco.rowM2Lock")}
               </TableCell>
-              <TableCell>{renderDriveLockCell(driveLockA, t)}</TableCell>
-              <TableCell>{renderDriveLockCell(driveLockB, t)}</TableCell>
+              <TableCell className="px-3 py-2.5">{renderDriveLockCell(driveLockA, t)}</TableCell>
+              <TableCell className="px-3 py-2.5">{renderDriveLockCell(driveLockB, t)}</TableCell>
             </TableRow>
 
             <TableRow>
-              <TableCell className="font-medium text-foreground">{t("tco.rowM2Lanes")}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap items-center gap-1.5">
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">{t("tco.rowM2Lanes")}</TableCell>
+              <TableCell className="px-3 py-2.5">
+                <div className="flex flex-col gap-1">
                   <StatusBadge
                     status={driveLockA.m2SlotAnalysis.status}
                     showIcon={driveLockA.m2SlotAnalysis.status !== "safe"}
                     label={m2LanesSummaryA}
+                    className="w-fit"
                   />
-                  {driveLockA.m2SlotAnalysis.warnings.length > 0 && (
-                    <span className="text-xs text-caution-fg">{t("detail.m2AsymmetricWarning")}</span>
-                  )}
+                  {m2AuditA !== null ? (
+                    <span className="text-[11px] leading-4 break-words text-caution-fg">{m2AuditA.text}</span>
+                  ) : null}
                 </div>
               </TableCell>
-              <TableCell>
-                <div className="flex flex-wrap items-center gap-1.5">
+              <TableCell className="px-3 py-2.5">
+                <div className="flex flex-col gap-1">
                   <StatusBadge
                     status={driveLockB.m2SlotAnalysis.status}
                     showIcon={driveLockB.m2SlotAnalysis.status !== "safe"}
                     label={m2LanesSummaryB}
+                    className="w-fit"
                   />
-                  {driveLockB.m2SlotAnalysis.warnings.length > 0 && (
-                    <span className="text-xs text-caution-fg">{t("detail.m2AsymmetricWarning")}</span>
-                  )}
+                  {m2AuditB !== null ? (
+                    <span className="text-[11px] leading-4 break-words text-caution-fg">{m2AuditB.text}</span>
+                  ) : null}
                 </div>
               </TableCell>
             </TableRow>
 
             <TableRow>
-              <TableCell className="font-medium text-foreground">{t("tco.rowRamLimit")}</TableCell>
-              <TableCell>
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">{t("tco.rowRamLimit")}</TableCell>
+              <TableCell className="px-3 py-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="spec-mono text-xs font-medium text-foreground">{ramLimitSummaryA}</span>
                   <ConfidenceBadge tier={nasA.ram_confidence} label={t(`confidence.${nasA.ram_confidence}`)} />
                 </div>
               </TableCell>
-              <TableCell>
+              <TableCell className="px-3 py-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="spec-mono text-xs font-medium text-foreground">{ramLimitSummaryB}</span>
                   <ConfidenceBadge tier={nasB.ram_confidence} label={t(`confidence.${nasB.ram_confidence}`)} />
@@ -287,35 +319,37 @@ export function TcoPitfallMatrix({ evaluated, locale }: TcoPitfallMatrixProps) {
             </TableRow>
 
             <TableRow>
-              <TableCell className="font-medium text-foreground">{t("tco.rowLan")}</TableCell>
-              <TableCell className="spec-mono text-xs">{formatLanPorts(nasA)}</TableCell>
-              <TableCell className="spec-mono text-xs">{formatLanPorts(nasB)}</TableCell>
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">{t("tco.rowLan")}</TableCell>
+              <TableCell className="spec-mono px-3 py-2.5 text-xs break-words">{formatLanPorts(nasA)}</TableCell>
+              <TableCell className="spec-mono px-3 py-2.5 text-xs break-words">{formatLanPorts(nasB)}</TableCell>
             </TableRow>
 
             <TableRow>
-              <TableCell className="font-medium text-foreground">
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">
                 {t("tco.rowAvgPower")} / {t("tco.rowNoise")}
               </TableCell>
-              <TableCell className="spec-mono text-xs">
+              <TableCell className="spec-mono px-3 py-2.5 text-xs">
                 {planA.power.averageWatts.toFixed(1)} W ·{" "}
                 {nasA.noise_idle_dba !== null ? `${String(nasA.noise_idle_dba)} dBA` : t("missing.undisclosed")}
               </TableCell>
-              <TableCell className="spec-mono text-xs">
+              <TableCell className="spec-mono px-3 py-2.5 text-xs">
                 {planB.power.averageWatts.toFixed(1)} W ·{" "}
                 {nasB.noise_idle_dba !== null ? `${String(nasB.noise_idle_dba)} dBA` : t("missing.undisclosed")}
               </TableCell>
             </TableRow>
 
             <TableRow>
-              <TableCell className="font-medium text-foreground">{t("tco.rowExpansion")}</TableCell>
-              <TableCell className="text-xs">{formatExpansionLabel(nasA, t)}</TableCell>
-              <TableCell className="text-xs">{formatExpansionLabel(nasB, t)}</TableCell>
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">{t("tco.rowExpansion")}</TableCell>
+              <TableCell className="px-3 py-2.5 text-xs break-words">{formatExpansionLabel(nasA, t)}</TableCell>
+              <TableCell className="px-3 py-2.5 text-xs break-words">{formatExpansionLabel(nasB, t)}</TableCell>
             </TableRow>
 
             <TableRow>
-              <TableCell className="font-medium text-foreground">{t("tco.capacityHeading")}</TableCell>
-              <TableCell>{renderCapacityCell(planA)}</TableCell>
-              <TableCell>{renderCapacityCell(planB)}</TableCell>
+              <TableCell className="px-3 py-2.5 text-xs font-medium text-foreground">
+                {t("tco.capacityHeading")}
+              </TableCell>
+              <TableCell className="px-3 py-2.5">{renderCapacityCell(planA)}</TableCell>
+              <TableCell className="px-3 py-2.5">{renderCapacityCell(planB)}</TableCell>
             </TableRow>
           </TableBody>
         </Table>

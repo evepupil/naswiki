@@ -2,7 +2,7 @@
 
 import type { TcoPlanResult } from "@homenas/nas-core";
 import { HardDrive } from "lucide-react";
-import { formatFilesystem } from "@/components/catalog";
+import { formatFilesystem } from "@/components/catalog/format-helpers";
 import { Badge, Card, CardContent, CardHeader, CardTitle, StatusBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { createTranslator, type Locale } from "@/lib/i18n";

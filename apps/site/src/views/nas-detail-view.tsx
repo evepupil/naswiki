@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   BrandAvatar,
-  DualTierBuyCard,
   LightboxImageStage,
   M2SlotTable,
   PitfallSummaryGrid,
@@ -25,7 +24,7 @@ import {
   formatRamType,
   getCatalogUiCopy,
 } from "@/components/catalog";
-import { NasStickyOverviewCard } from "@/components/catalog/DualTierBuyCard";
+import { DualTierBuyCard, NasStickyOverviewCard } from "@/components/catalog/DualTierBuyCard";
 import {
   Badge,
   Card,
@@ -54,6 +53,23 @@ import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
 import { getBrandIcon, getNasImage } from "@/lib/media";
 import { SITE_URL, buildPageMetadata } from "@/lib/metadata";
+import { getLocalizedNasNote, getLocalizedPcieExpansionNote } from "@/lib/nas-notes-zh";
+
+function formatDetailBaysSummary(
+  nas: NasModel,
+  m2Count: number,
+  locale: Locale,
+  t: ReturnType<typeof createTranslator>,
+): string {
+  const sataTotal = nas.bays_35_sata + nas.bays_25_dedicated;
+  if (sataTotal === 0 && m2Count > 0) {
+    return t("nasDetail.baysAllFlash", { m2: m2Count });
+  }
+  if (sataTotal > 0 && m2Count >= 4) {
+    return t("nasDetail.baysHybrid", { sata: sataTotal, m2: m2Count });
+  }
+  return formatBaysBadge(nas, locale);
+}
 
 export function buildNasDetailMetadata(locale: Locale, slug: string): Metadata {
   const nas = getNasModelBySlug(slug);
@@ -62,17 +78,24 @@ export function buildNasDetailMetadata(locale: Locale, slug: string): Metadata {
   }
   const t = createTranslator(locale);
   const cpu = getCpuProfileById(nas.cpu_id);
-  const baysLabel = formatBaysBadge(nas, locale);
+  const m2Count = getM2SlotsForNas(nas.id).length;
+  const baysLabel = formatDetailBaysSummary(nas, m2Count, locale, t);
   const ramSummary =
     nas.ram_community_max_gb !== null && nas.ram_community_max_gb > nas.ram_official_max_gb
-      ? `${String(nas.ram_official_max_gb)}GB (${String(nas.ram_community_max_gb)}GB comm.)`
+      ? `${String(nas.ram_official_max_gb)}GB / ${String(nas.ram_community_max_gb)}GB`
       : `${String(nas.ram_official_max_gb)}GB`;
 
   return buildPageMetadata({
     locale,
     pathname: `/nas/${nas.id}/`,
-    title: `${nas.full_name} — ${baysLabel} NAS Specs & Pitfalls | ${t("site.name")}`,
-    description: `${nas.full_name}: ${baysLabel}, ${cpu?.name ?? nas.cpu_id}, ${String(nas.max_native_lan_gbps)}GbE LAN, RAM ${ramSummary}, ${nas.os_name}. Verified specs, drive lock status, M.2 lanes, and power draw.`,
+    title: t("nasDetail.seoTitle", { name: nas.full_name }),
+    description: t("nasDetail.seoDesc", {
+      name: nas.full_name,
+      bays: baysLabel,
+      cpu: cpu?.name ?? nas.cpu_id,
+      ram: ramSummary,
+      lan: `${String(nas.max_native_lan_gbps)}GbE`,
+    }),
   });
 }
 
@@ -147,7 +170,7 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
   const t = createTranslator(locale);
   const ui = getCatalogUiCopy(locale);
 
-  const baysLabel = formatBaysBadge(nas, locale);
+  const baysLabel = formatDetailBaysSummary(nas, m2Slots.length, locale, t);
   const formFactorLabel = formatNasFormFactor(nas.form_factor);
   const lanSummary = formatLanPortsSummary(nas.lan_ports);
   const ramTypeLabel = formatRamType(nas.ram_type);
@@ -155,6 +178,16 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
   const primarySourceUrl = nas.source_urls[0] ?? nas.official_product_url;
   const canonicalUrl = `${SITE_URL}${localeHref(locale, `/nas/${nas.id}/`)}`;
   const statusTag = formatModelStatusLabel(nas.status);
+  const localizedNote = getLocalizedNasNote(nas, locale);
+  const localizedPcieNote = getLocalizedPcieExpansionNote(nas, locale);
+  const expansionProtocolText = formatExpansionProtocol(nas.expansion_port_protocol, t);
+  const missingExpansionUnits = nas.expansion_unit_models.filter(
+    (unit) => !expansionProtocolText.toLowerCase().includes(unit.toLowerCase()),
+  );
+  const expansionPortDisplay =
+    missingExpansionUnits.length > 0
+      ? `${expansionProtocolText} (${missingExpansionUnits.join(", ")})`
+      : expansionProtocolText;
 
   const factHeadline =
     nas.bays_35_sata === 0 && nas.bays_25_dedicated === 0
@@ -230,9 +263,7 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
         },
         {
           label: t("detail.specExpansionPort"),
-          value: `${formatExpansionProtocol(nas.expansion_port_protocol, t)}${
-            nas.expansion_unit_models.length > 0 ? ` (${nas.expansion_unit_models.join(", ")})` : ""
-          }`,
+          value: expansionPortDisplay,
         },
         { label: "Max Bays (Expanded)", value: String(nas.max_bays_with_expansion), mono: true },
       ],
@@ -266,7 +297,13 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
       verifiedDate: nas.verified_date,
       rows: [
         { label: t("catalog.colLan"), value: lanSummary, mono: true },
-        { label: t("detail.specPcieSlot"), value: formatPcieExpansionSlot(nas.pcie_expansion_slot, t) },
+        {
+          label: t("detail.specPcieSlot"),
+          value:
+            localizedPcieNote !== null && localizedPcieNote.trim().length > 0
+              ? `${formatPcieExpansionSlot(nas.pcie_expansion_slot, t)} — ${localizedPcieNote}`
+              : formatPcieExpansionSlot(nas.pcie_expansion_slot, t),
+        },
         { label: t("detail.specUsbPorts"), value: nas.usb_ports_summary ?? t("missing.undisclosed") },
         { label: t("detail.specHdmi"), value: nas.hdmi_port ?? t("detail.expansionNone") },
       ],
@@ -432,8 +469,8 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
           <div className="flex flex-col gap-2">
             <h2 className="text-[22px] leading-7 font-semibold tracking-tight text-foreground">{factHeadline}</h2>
             <p className="break-long-word text-sm leading-6 text-muted-foreground">{factSummary}</p>
-            {nas.notes !== null && (
-              <p className="break-long-word pt-1 text-sm leading-6 text-foreground/90">{nas.notes}</p>
+            {localizedNote !== null && (
+              <p className="break-long-word pt-1 text-sm leading-6 text-foreground/90">{localizedNote}</p>
             )}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-muted-foreground">
               <span className="spec-mono">{t("detail.lastVerified", { date: nas.verified_date })}</span>
@@ -469,7 +506,7 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
             </Link>
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground">
-                Made by{" "}
+                {locale === "zh" ? "品牌：" : locale === "ja" ? "メーカー: " : `${t("catalog.filterBrand")}: `}
                 <Link
                   href={localeHref(locale, `/brands/${brand.id}/`)}
                   className="font-semibold underline decoration-border underline-offset-4 hover:decoration-foreground"
@@ -521,29 +558,29 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
                 <CardContent className="py-4 text-sm text-muted-foreground">{ui.compatEmpty}</CardContent>
               </Card>
             ) : (
-              <Table stickyFirstCol>
+              <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{ui.compatPart}</TableHead>
-                    <TableHead>{ui.compatOfficial}</TableHead>
-                    <TableHead>{ui.compatCommunity}</TableHead>
-                    <TableHead>{ui.compatMinOs}</TableHead>
-                    <TableHead>{ui.compatNotes}</TableHead>
-                    <TableHead className="text-right">{t("confidence.sourceUrl")}</TableHead>
+                    <TableHead className="px-2.5">{ui.compatPart}</TableHead>
+                    <TableHead className="px-2.5">{ui.compatOfficial}</TableHead>
+                    <TableHead className="px-2.5">{ui.compatCommunity}</TableHead>
+                    <TableHead className="px-2.5">{ui.compatNotes}</TableHead>
+                    <TableHead className="w-12 px-2 text-right">{t("confidence.sourceUrl")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {compatReports.map((rep) => (
                     <TableRow key={rep.id}>
-                      <TableCell className="min-w-[180px]">
+                      <TableCell className="px-2.5 align-top">
                         <div className="flex flex-col gap-0.5">
-                          <span className="break-long-word font-medium text-foreground">{rep.part_label}</span>
+                          <span className="break-long-word text-xs font-medium text-foreground">{rep.part_label}</span>
                           <span className="text-[11px] text-muted-foreground">
                             {formatPartCategory(rep.part_category)}
+                            {rep.min_os_ver !== null ? ` · ${rep.min_os_ver}` : ""}
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">
+                      <TableCell className="px-2.5 align-top whitespace-nowrap">
                         <Badge
                           variant={
                             rep.official_status === "hcl_verified" || rep.official_status === "supported"
@@ -554,19 +591,16 @@ export function NasDetailView({ locale, slug }: { readonly locale: Locale; reado
                           {formatCompatStatus(rep.official_status)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">
+                      <TableCell className="px-2.5 align-top whitespace-nowrap">
                         <StatusBadge
                           status={communityStatusTone(rep.community_status)}
                           label={formatCompatStatus(rep.community_status)}
                         />
                       </TableCell>
-                      <TableCell className="spec-mono whitespace-nowrap text-xs text-muted-foreground">
-                        {rep.min_os_ver ?? "—"}
-                      </TableCell>
-                      <TableCell className="min-w-[200px] text-xs leading-5 text-muted-foreground">
+                      <TableCell className="px-2.5 align-top text-xs leading-5 text-muted-foreground">
                         <span className="break-long-word">{rep.notes ?? "—"}</span>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="px-2 text-right align-top">
                         <SourceCitationPopover
                           sourceUrl={rep.source_url}
                           verifiedDate={rep.verified_date}

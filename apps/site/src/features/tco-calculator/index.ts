@@ -10,8 +10,23 @@ export type { TcoConfigPanelProps } from "./TcoConfigPanel";
 export { TcoPitfallMatrix } from "./TcoPitfallMatrix";
 export type { TcoPitfallMatrixProps } from "./TcoPitfallMatrix";
 
+export { TcoStackedBarCard } from "./TcoStackedBarCard";
+export type { TcoStackedBarCardProps } from "./TcoStackedBarCard";
+
 export { TcoToolTabs } from "./TcoToolTabs";
 export type { TcoToolTabsProps } from "./TcoToolTabs";
+
+export { exportTcoCardPng } from "./tco-export-png";
+export type { ExportTcoCardPngOptions, TcoPngPitfallSummary } from "./tco-export-png";
+
+export {
+  buildLocalizedPngLabels,
+  checkBaysExceeded,
+  getCurrencySymbol,
+  resolveM2AuditMessage,
+  resolveTcoHeadlineVerdict,
+} from "./tco-summary";
+export type { BaysExceededCheck, LocalizedPngLabels, M2AuditMessage, TcoHeadlineVerdict } from "./tco-summary";
 
 export {
   evaluateTcoWorkbench,

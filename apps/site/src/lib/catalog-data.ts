@@ -12,9 +12,9 @@ import type {
   RefHdd,
   RefRamModule,
   RefUpsTier,
-  RetailersConfig,
   SiteConfig,
 } from "@homenas/catalog";
+import { filterCompatibleRamModules } from "@homenas/nas-core";
 
 import catalogCoreRaw from "@/data/catalog-core.json";
 import i18nDeRaw from "@/data/i18n-de.json";
@@ -84,7 +84,6 @@ export interface SiteContentBundle {
   readonly schema_version: 1;
   readonly generated_at: string;
   readonly site: SiteConfig;
-  readonly retailers: RetailersConfig;
   readonly curated_vs: CuratedVsCollection;
   readonly glossary: GlossaryCollection;
   readonly guides: readonly GuideArticle[];
@@ -99,6 +98,9 @@ export interface QuickSearchItem {
   readonly subtitle: string;
   readonly keywords: string;
   readonly routePath: string;
+  readonly thumbSrc?: string;
+  readonly thumbWidth?: number;
+  readonly thumbHeight?: number;
   readonly image?: SiteImageMeta | null;
   readonly badge?: string;
   readonly badgeTone?: "safe" | "caution" | "danger";
@@ -108,7 +110,6 @@ export const catalogCore = catalogCoreRaw as unknown as CatalogCoreBundle;
 export const siteContent = siteContentRaw as unknown as SiteContentBundle;
 
 export const siteConfig: SiteConfig = siteContent.site;
-export const retailersConfig: RetailersConfig = siteContent.retailers;
 
 export const brands: readonly Brand[] = catalogCore.brands;
 export const cpuProfiles: readonly CpuProfile[] = catalogCore.cpu_profiles;
@@ -281,7 +282,7 @@ export function getPolicyTimelineForBrand(brandId: string): readonly PolicyTimel
 
 export function getCompatibleRamForNas(nasId: string): readonly RefRamModule[] {
   const nas = nasModelById.get(nasId);
-  if (nas === undefined || nas.ram_form_factor === "soldered_only" || nas.ram_slots_total === 0) {
+  if (nas === undefined) {
     return [];
   }
 
@@ -291,17 +292,8 @@ export function getCompatibleRamForNas(nasId: string): readonly RefRamModule[] {
       .map((r) => r.part_ref_id as string),
   );
 
-  const ddrPrefix = nas.ram_type.startsWith("DDR5") ? "DDR5" : nas.ram_type.startsWith("DDR4") ? "DDR4" : "DDR3";
-  const ceilingGb = nas.ram_community_max_gb ?? nas.ram_official_max_gb;
-
-  return refRamModules
-    .filter(
-      (ram) =>
-        ram.ddr_gen === ddrPrefix &&
-        ram.form_factor === nas.ram_form_factor &&
-        ram.capacity_gb <= ceilingGb &&
-        (nas.ram_ecc_supported || !ram.ecc),
-    )
+  return filterCompatibleRamModules(nas, refRamModules)
+    .slice()
     .sort((a, b) => {
       const aReported = reportedRamIds.has(a.id) ? 0 : 1;
       const bReported = reportedRamIds.has(b.id) ? 0 : 1;
@@ -313,6 +305,41 @@ export function getCompatibleRamForNas(nasId: string): readonly RefRamModule[] {
       }
       return a.capacity_gb - b.capacity_gb;
     });
+}
+
+function extractMediaContentKey(img: SiteImageMeta): string {
+  const hashMatch = /-([0-9a-f]{8,})\.[a-z0-9]+$/i.exec(img.src);
+  if (hashMatch?.[1] !== undefined) {
+    return `hash:${hashMatch[1].toLowerCase()}`;
+  }
+  if (img.sourceUrl !== undefined && img.sourceUrl !== null && img.sourceUrl.length > 0) {
+    return `url:${img.sourceUrl}`;
+  }
+  return `src:${img.src}`;
+}
+
+const hddImageUsageCounts: ReadonlyMap<string, number> = (() => {
+  const counts = new Map<string, number>();
+  for (const hdd of refHdds) {
+    const img = getHddImage(hdd.id);
+    if (img !== null) {
+      const key = extractMediaContentKey(img);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return counts;
+})();
+
+/**
+ * Returns true when an HDD shares a series-representative image with other capacity SKUs,
+ * allowing UI cards/detail pages to display a clear "Series illustration" badge.
+ */
+export function isSharedHddSeriesPhoto(hddId: string): boolean {
+  const img = getHddImage(hddId);
+  if (img === null) {
+    return false;
+  }
+  return (hddImageUsageCounts.get(extractMediaContentKey(img)) ?? 0) > 1;
 }
 
 let cachedQuickSearchItems: readonly QuickSearchItem[] | null = null;

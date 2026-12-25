@@ -16,7 +16,8 @@ import {
   StatusBadge,
   buttonVariants,
 } from "@/components/ui";
-import { retailersConfig } from "@/lib/catalog-data";
+import { getAffiliateEnvTags, isEuOrUkRegion } from "@/lib/affiliate-config";
+import { retailersConfig } from "@/lib/commercial-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref } from "@/lib/i18n";
 import { getHddImage } from "@/lib/media";
@@ -53,8 +54,9 @@ export function DriveBuyCard({ hdd, safeReplacements, locale }: DriveBuyCardProp
   const t = createTranslator(locale);
   const ui = getCatalogUiCopy(locale);
 
+  const envTags = useMemo(() => getAffiliateEnvTags(), []);
   const risk = useMemo(() => classifyDriveRecordingRisk(hdd), [hdd]);
-  const route = useMemo(() => routeHddOffers(hdd, retailersConfig, region), [hdd, region]);
+  const route = useMemo(() => routeHddOffers(hdd, retailersConfig, region, envTags), [hdd, region, envTags]);
 
   const formattedMsrp = formatCatalogPrice(hdd, currency, locale);
   const checkPriceLabel = getShortCheckPriceLabel(locale);
@@ -177,6 +179,11 @@ export function DriveBuyCard({ hdd, safeReplacements, locale }: DriveBuyCardProp
           </div>
         ))}
         <p className="pt-1 text-[11px] leading-4 text-muted-foreground">{t("detail.buyChassisNote")}</p>
+        {isEuOrUkRegion(region) && (
+          <p className="rounded-lg bg-secondary/50 px-2.5 py-2 text-[11px] leading-4 text-muted-foreground">
+            {t("buy.euUkVatNotice")}
+          </p>
+        )}
       </CardContent>
     </Card>
   );

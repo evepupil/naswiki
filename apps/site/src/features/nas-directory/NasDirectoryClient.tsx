@@ -24,13 +24,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
-  NasProductCard,
-  ProductTile,
   formatBaysBadge,
   formatCatalogPrice,
   formatRamType,
   getCatalogUiCopy,
-} from "@/components/catalog";
+} from "@/components/catalog/format-helpers";
+import { NasProductCard } from "@/components/catalog/NasProductCard";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import { Select } from "@/components/ui";
 import { brandById, cpuProfileById, getNasModelById, nasModels } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";

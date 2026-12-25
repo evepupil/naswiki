@@ -1,17 +1,23 @@
 "use client";
 
+import { ELECTRICITY_PRESETS, convertCurrency, type CurrencyCode, type MarketRegion } from "@homenas/catalog";
 import { DEFAULT_TCO_STATE, encodeTcoState, type TcoScenarioShareState, type TcoShareState } from "@homenas/nas-core";
 import { AlertTriangle, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CapacityTibGauge, SmrDangerAlert, StackedTcoBarSvg, UpsRuntimeMeter } from "@/components/charts";
+import { CapacityTibGauge } from "@/components/charts/CapacityTibGauge";
+import { SmrDangerAlert } from "@/components/charts/SmrDangerAlert";
+import { UpsRuntimeMeter } from "@/components/charts/UpsRuntimeMeter";
 import { Badge, Button } from "@/components/ui";
 import { calcPresets } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, type Locale } from "@/lib/i18n";
+import { usePreferences } from "@/lib/preferences-context";
+import { tWithFallback, type LocalizedFallbackMap } from "../shared/t-fallback";
+import { ToolWorkbenchTabs } from "../shared/ToolWorkbenchTabs";
 import { TcoActionBar } from "./TcoActionBar";
 import { TcoConfigPanel } from "./TcoConfigPanel";
 import { TcoPitfallMatrix } from "./TcoPitfallMatrix";
-import { TcoToolTabs } from "./TcoToolTabs";
+import { TcoStackedBarCard } from "./TcoStackedBarCard";
 import { evaluateTcoWorkbench, parseTcoQueryString, presetToTcoShareState } from "./tco-workbench-helpers";
 
 export interface TcoCalculatorWorkbenchProps {
@@ -34,12 +40,52 @@ const FEATURED_PRESET_SHORT_LABELS: Readonly<Record<string, string>> = {
   "f4-424-pro-vs-dxp4800-plus-us": "F4-424 Pro vs DXP4800+",
 };
 
+const PRESETS_LABEL_FALLBACKS: LocalizedFallbackMap = {
+  en: "Presets:",
+  de: "Vorlagen:",
+  ja: "プリセット:",
+  fr: "Préréglages :",
+  es: "Preajustes:",
+  zh: "快捷对比：",
+};
+
+const PRESET_SMR_TRAP_FALLBACKS: LocalizedFallbackMap = {
+  en: "SMR Trap Demo",
+  de: "SMR-Falle testen",
+  ja: "SMR 注意デモ",
+  fr: "Démo piège SMR",
+  es: "Demo trampa SMR",
+  zh: "叠瓦盘陷阱演示",
+};
+
+function convertScenarioNvmeUnit(
+  scenario: TcoScenarioShareState,
+  fromCurrency: CurrencyCode,
+  toCurrency: CurrencyCode,
+): TcoScenarioShareState {
+  if (fromCurrency === toCurrency || scenario.nvmeUnitUsd <= 0) {
+    return scenario;
+  }
+  const raw = convertCurrency(scenario.nvmeUnitUsd, fromCurrency, toCurrency);
+  const rounded = toCurrency === "JPY" ? Math.round(raw / 500) * 500 : Math.round(raw / 5) * 5;
+  return {
+    ...scenario,
+    nvmeUnitUsd: Math.max(0, rounded),
+  };
+}
+
 export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) {
   const t = createTranslator(locale);
+  const { region: prefRegion, currency: prefCurrency, setRegion: setPrefRegion } = usePreferences();
 
-  const [state, setState] = useState<TcoShareState>(DEFAULT_TCO_STATE);
+  const [state, setState] = useState<TcoShareState>(() => ({
+    ...DEFAULT_TCO_STATE,
+    region: prefRegion,
+  }));
+  const [explicitCurrency, setExplicitCurrency] = useState<CurrencyCode | null>(null);
+  const [hasExplicitRegion, setHasExplicitRegion] = useState(false);
   const [activeTab, setActiveTab] = useState<"A" | "B">("A");
-  const [activePresetId, setActivePresetId] = useState<string | null>("ds925-plus-vs-dxp4800-plus-de");
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [peakHoursPerDay, setPeakHoursPerDay] = useState(12);
   const [extraUpsGearW, setExtraUpsGearW] = useState(0);
   const [showInvalidBanner, setShowInvalidBanner] = useState(false);
@@ -47,17 +93,19 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
   const hasHydratedUrlRef = useRef(false);
   const shouldSyncUrlRef = useRef(false);
 
-  // Hydrate initial state from browser URL query string (supports ?a=...&b=..., ?preset=..., and full encodeTcoState)
+  // Hydrate initial state from URL query string; when no URL params exist, follow top-bar usePreferences()
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
 
     const applyFromLocation = (): void => {
-      const parsed = parseTcoQueryString(window.location.search);
+      const parsed = parseTcoQueryString(window.location.search, prefRegion);
       setState(parsed.state);
       setActivePresetId(parsed.activePresetId);
       setShowInvalidBanner(parsed.recoveredFromInvalid);
+      setHasExplicitRegion(parsed.hasExplicitRegion);
+      setExplicitCurrency(parsed.explicitCurrency);
       shouldSyncUrlRef.current = parsed.hadQueryParams;
       hasHydratedUrlRef.current = true;
     };
@@ -65,23 +113,40 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
     applyFromLocation();
     window.addEventListener("popstate", applyFromLocation);
     return () => window.removeEventListener("popstate", applyFromLocation);
+    // Intentionally run once on mount & popstate; prefRegion changes handled below when not overridden
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Follow top-bar region changes when user hasn't pinned a URL/preset region
+  const effectiveRegion: MarketRegion = hasExplicitRegion ? state.region : prefRegion;
+  const activeCurrency: CurrencyCode =
+    explicitCurrency ?? (hasExplicitRegion ? ELECTRICITY_PRESETS[effectiveRegion].currency : prefCurrency);
+
+  const effectiveState = useMemo<TcoShareState>(
+    () => (effectiveRegion === state.region ? state : { ...state, region: effectiveRegion }),
+    [state, effectiveRegion],
+  );
 
   // Bidirectional URL sync without polluting browser history stack
   useEffect(() => {
     if (typeof window === "undefined" || !hasHydratedUrlRef.current || !shouldSyncUrlRef.current) {
       return;
     }
-    const query = encodeTcoState(state);
+    const query = encodeTcoState(effectiveState);
     const nextUrl = `${window.location.pathname}?${query}`;
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [state]);
+  }, [effectiveState]);
 
   const evaluated = useMemo(
-    () => evaluateTcoWorkbench(state, { peakHoursPerDay, extraUpsGearW }),
-    [state, peakHoursPerDay, extraUpsGearW],
+    () =>
+      evaluateTcoWorkbench(effectiveState, {
+        peakHoursPerDay,
+        extraUpsGearW,
+        currencyOverride: activeCurrency,
+      }),
+    [effectiveState, peakHoursPerDay, extraUpsGearW, activeCurrency],
   );
 
   const quickPresets = useMemo(() => {
@@ -91,11 +156,36 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
     return ordered.length > 0 ? ordered : calcPresets.slice(0, 5);
   }, []);
 
-  const handleUpdateState = useCallback((updater: (prev: TcoShareState) => TcoShareState) => {
-    shouldSyncUrlRef.current = true;
-    setActivePresetId(null);
-    setState(updater);
-  }, []);
+  const handleUpdateState = useCallback(
+    (updater: (prev: TcoShareState) => TcoShareState) => {
+      shouldSyncUrlRef.current = true;
+      setActivePresetId(null);
+      setState((prev) => updater({ ...prev, region: effectiveRegion }));
+    },
+    [effectiveRegion],
+  );
+
+  const handleSelectRegion = useCallback(
+    (nextRegion: MarketRegion) => {
+      const prevCurrency = activeCurrency;
+      const nextCurrency = ELECTRICITY_PRESETS[nextRegion].currency;
+      shouldSyncUrlRef.current = true;
+      setActivePresetId(null);
+      setHasExplicitRegion(true);
+      setExplicitCurrency(nextCurrency);
+      setPrefRegion(nextRegion);
+      setState((prev) => ({
+        ...prev,
+        region: nextRegion,
+        flatRateOverride: null,
+        peakRateOverride: null,
+        offPeakRateOverride: null,
+        scenarioA: convertScenarioNvmeUnit(prev.scenarioA, prevCurrency, nextCurrency),
+        scenarioB: convertScenarioNvmeUnit(prev.scenarioB, prevCurrency, nextCurrency),
+      }));
+    },
+    [activeCurrency, setPrefRegion],
+  );
 
   const handleUpdateScenario = useCallback(
     (slot: "A" | "B", updater: (prev: TcoScenarioShareState) => TcoScenarioShareState) => {
@@ -103,70 +193,95 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
       setActivePresetId(null);
       setState((prev) => ({
         ...prev,
+        region: effectiveRegion,
         scenarioA: slot === "A" ? updater(prev.scenarioA) : prev.scenarioA,
         scenarioB: slot === "B" ? updater(prev.scenarioB) : prev.scenarioB,
       }));
     },
-    [],
+    [effectiveRegion],
   );
 
-  const handleSyncDrivesAndUps = useCallback((fromSlot: "A" | "B") => {
-    shouldSyncUrlRef.current = true;
-    setActivePresetId(null);
-    setState((prev) => {
-      const source = fromSlot === "A" ? prev.scenarioA : prev.scenarioB;
-      const target = fromSlot === "A" ? prev.scenarioB : prev.scenarioA;
-      const synced: TcoScenarioShareState = {
-        ...target,
-        hddId: source.hddId,
-        driveCount: source.driveCount,
-        raidMode: source.raidMode,
-        filesystem: source.filesystem,
-        upsId: source.upsId,
-      };
-      return fromSlot === "A" ? { ...prev, scenarioB: synced } : { ...prev, scenarioA: synced };
-    });
-  }, []);
+  const handleSyncDrivesAndUps = useCallback(
+    (fromSlot: "A" | "B") => {
+      shouldSyncUrlRef.current = true;
+      setActivePresetId(null);
+      setState((prev) => {
+        const source = fromSlot === "A" ? prev.scenarioA : prev.scenarioB;
+        const target = fromSlot === "A" ? prev.scenarioB : prev.scenarioA;
+        const synced: TcoScenarioShareState = {
+          ...target,
+          hddId: source.hddId,
+          driveCount: source.driveCount,
+          raidMode: source.raidMode,
+          filesystem: source.filesystem,
+          upsId: source.upsId,
+        };
+        return {
+          ...prev,
+          region: effectiveRegion,
+          scenarioA: fromSlot === "A" ? prev.scenarioA : synced,
+          scenarioB: fromSlot === "A" ? synced : prev.scenarioB,
+        };
+      });
+    },
+    [effectiveRegion],
+  );
 
-  const handleSwapSmrToCmr = useCallback((planSlot: "A" | "B", replacementHddId: string) => {
-    shouldSyncUrlRef.current = true;
-    setActivePresetId(null);
-    setState((prev) => ({
-      ...prev,
-      scenarioA: planSlot === "A" ? { ...prev.scenarioA, hddId: replacementHddId } : prev.scenarioA,
-      scenarioB: planSlot === "B" ? { ...prev.scenarioB, hddId: replacementHddId } : prev.scenarioB,
-    }));
-  }, []);
+  const handleSwapSmrToCmr = useCallback(
+    (planSlot: "A" | "B", replacementHddId: string) => {
+      shouldSyncUrlRef.current = true;
+      setActivePresetId(null);
+      setState((prev) => ({
+        ...prev,
+        region: effectiveRegion,
+        scenarioA: planSlot === "A" ? { ...prev.scenarioA, hddId: replacementHddId } : prev.scenarioA,
+        scenarioB: planSlot === "B" ? { ...prev.scenarioB, hddId: replacementHddId } : prev.scenarioB,
+      }));
+    },
+    [effectiveRegion],
+  );
 
   const handleSelectPreset = useCallback((presetId: string) => {
     const found = calcPresets.find((p) => p.id === presetId);
     if (found === undefined) {
       return;
     }
+    const nextState = presetToTcoShareState(found);
+    const nextCurrency = ELECTRICITY_PRESETS[nextState.region].currency;
     shouldSyncUrlRef.current = true;
     setActivePresetId(found.id);
+    setHasExplicitRegion(true);
+    setExplicitCurrency(nextCurrency);
     setShowInvalidBanner(false);
-    setState(presetToTcoShareState(found));
+    setState({
+      ...nextState,
+      scenarioA: convertScenarioNvmeUnit(nextState.scenarioA, "USD", nextCurrency),
+      scenarioB: convertScenarioNvmeUnit(nextState.scenarioB, "USD", nextCurrency),
+    });
   }, []);
 
   const handleReset = useCallback(() => {
     shouldSyncUrlRef.current = false;
-    setState(DEFAULT_TCO_STATE);
-    setActivePresetId("ds925-plus-vs-dxp4800-plus-de");
+    setHasExplicitRegion(false);
+    setExplicitCurrency(null);
+    setState({ ...DEFAULT_TCO_STATE, region: prefRegion });
+    setActivePresetId(null);
     setPeakHoursPerDay(12);
     setExtraUpsGearW(0);
     setShowInvalidBanner(false);
     if (typeof window !== "undefined") {
       window.history.replaceState(null, "", window.location.pathname);
     }
-  }, []);
+  }, [prefRegion]);
 
   const { planA, planB } = evaluated.comparison;
+  const presetsLabel = tWithFallback(t, locale, "tco.presetsLabel", PRESETS_LABEL_FALLBACKS);
+  const smrTrapLabel = tWithFallback(t, locale, "tco.presetSmrTrap", PRESET_SMR_TRAP_FALLBACKS);
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Centered 3-Tool Switcher Pill */}
-      <TcoToolTabs locale={locale} active="tco" />
+      {/* Unified 3-Tool Top Switcher Pill */}
+      <ToolWorkbenchTabs locale={locale} activeTool="tco" />
 
       {/* Page Title & Single-Row Preset Strip */}
       <header className="flex flex-col gap-3">
@@ -179,21 +294,21 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
           </p>
         </div>
 
-        {/* One-Click Presets — crisp short labels, single-line whitespace-nowrap, zero truncation */}
+        {/* One-Click Presets */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>Presets:</span>
+            <span>{presetsLabel}</span>
           </span>
           {quickPresets.map((preset) => {
             const isActive = activePresetId === preset.id;
             const isSmrDemo = preset.id.includes("smr-trap");
-            const shortLabel = FEATURED_PRESET_SHORT_LABELS[preset.id] ?? preset.title_en;
+            const shortLabel = isSmrDemo ? smrTrapLabel : (FEATURED_PRESET_SHORT_LABELS[preset.id] ?? preset.title_en);
             return (
               <button
                 key={preset.id}
                 type="button"
-                title={preset.title_en}
+                title={shortLabel}
                 onClick={() => handleSelectPreset(preset.id)}
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150",
@@ -238,12 +353,13 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
       )}
 
       {/* Responsive 2-Column Workbench: Conclusions First on Mobile (<1024px) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        {/* Left Sticky Config Card (order-2 on mobile, order-1 on lg+) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[350px_minmax(0,1fr)]">
+        {/* Left Sticky Config Card */}
         <div className="order-2 lg:order-1">
           <TcoConfigPanel
             locale={locale}
-            state={state}
+            state={effectiveState}
+            activeCurrency={activeCurrency}
             planA={planA}
             planB={planB}
             nasA={evaluated.nasA}
@@ -256,6 +372,7 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
             onActiveTabChange={setActiveTab}
             onUpdateScenario={handleUpdateScenario}
             onSyncDrivesAndUps={handleSyncDrivesAndUps}
+            onSelectRegion={handleSelectRegion}
             onUpdateState={handleUpdateState}
             onPeakHoursChange={setPeakHoursPerDay}
             onExtraUpsGearWChange={setExtraUpsGearW}
@@ -263,7 +380,7 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
           />
         </div>
 
-        {/* Right Results Workspace (order-1 on mobile for conclusions-first, order-2 on lg+) */}
+        {/* Right Results Workspace */}
         <div className="order-1 flex min-w-0 flex-col gap-5 lg:order-2">
           {/* Pinned High-Risk SMR Danger Alerts */}
           {planA.capacity.smrDanger !== null && (
@@ -287,8 +404,8 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
             />
           )}
 
-          {/* 1. Dual 6-Segment Stacked TCO Bar */}
-          <StackedTcoBarSvg comparison={evaluated.comparison} locale={locale} />
+          {/* 1. Dual 6-Segment Stacked TCO Bar (Plan A/B labeled, SMR redline, crisp mobile text) */}
+          <TcoStackedBarCard comparison={evaluated.comparison} locale={locale} />
 
           {/* 2. Real Binary TiB Capacity Gauge + UPS Peak Load & Runtime Meter */}
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -296,11 +413,11 @@ export function TcoCalculatorWorkbench({ locale }: TcoCalculatorWorkbenchProps) 
             <UpsRuntimeMeter planA={planA} planB={planB} locale={locale} />
           </div>
 
-          {/* 3. Real Capacity & Pitfall Matrix */}
+          {/* 3. Real Capacity & Pitfall Matrix (0px overflow at 1440px, symmetric vs asymmetric M.2) */}
           <TcoPitfallMatrix evaluated={evaluated} locale={locale} />
 
-          {/* 4. Clean Share & Export Bar (Zero Affiliate Links) */}
-          <TcoActionBar locale={locale} state={state} evaluated={evaluated} />
+          {/* 4. Clean Share & Export Bar (Zero Affiliate Links, 6-lang PNG export) */}
+          <TcoActionBar locale={locale} state={effectiveState} evaluated={evaluated} />
         </div>
       </div>
     </div>

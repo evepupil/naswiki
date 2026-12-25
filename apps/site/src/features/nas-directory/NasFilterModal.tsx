@@ -4,7 +4,7 @@ import type { CurrencyCode, Locale, NasModel } from "@homenas/catalog";
 import { resolveRegionalPrice } from "@homenas/nas-core";
 import { Check, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { getCatalogUiCopy } from "@/components/catalog";
+import { getCatalogUiCopy } from "@/components/catalog/format-helpers";
 import { Switch } from "@/components/ui";
 import { brands } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";

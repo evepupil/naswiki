@@ -4,6 +4,8 @@ import {
   ELECTRICITY_PRESETS,
   FILESYSTEM_TYPES,
   RAID_MODES,
+  convertCurrency,
+  type CurrencyCode,
   type FilesystemType,
   type MarketRegion,
   type NasModel,
@@ -11,11 +13,19 @@ import {
   type RefHdd,
   type RefUpsTier,
 } from "@homenas/catalog";
-import type { TcoPlanResult, TcoScenarioShareState, TcoShareState } from "@homenas/nas-core";
-import { Copy, RotateCcw, Server, Zap } from "lucide-react";
+import {
+  clampRamQuantityToSlots,
+  filterCompatibleRamModules,
+  getMemoryUpgradeConstraints,
+  type TcoPlanResult,
+  type TcoScenarioShareState,
+  type TcoShareState,
+} from "@homenas/nas-core";
+import { AlertTriangle, Copy, Info, RotateCcw, Server, Zap } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { ProductTile, formatFilesystem } from "@/components/catalog";
+import { formatFilesystem } from "@/components/catalog/format-helpers";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import {
   Badge,
   Button,
@@ -29,15 +39,18 @@ import {
   StatusBadge,
   Switch,
 } from "@/components/ui";
-import { brands, getCompatibleRamForNas, nasModels, refHdds, refUpsTiers } from "@/lib/catalog-data";
+import { brands, nasModels, refHdds, refRamModules, refUpsTiers } from "@/lib/catalog-data";
 import { cn } from "@/lib/cn";
 import { createTranslator, localeHref, type Locale } from "@/lib/i18n";
 import { getNasImage } from "@/lib/media";
+import { tWithFallback, type LocalizedFallbackMap } from "../shared/t-fallback";
+import { checkBaysExceeded, getCurrencySymbol } from "./tco-summary";
 import { REGION_ELECTRICITY_PILLS, rebalanceDutyCycle } from "./tco-workbench-helpers";
 
 export interface TcoConfigPanelProps {
   readonly locale: Locale;
   readonly state: TcoShareState;
+  readonly activeCurrency: CurrencyCode;
   readonly planA: TcoPlanResult;
   readonly planB: TcoPlanResult;
   readonly nasA: NasModel;
@@ -50,6 +63,7 @@ export interface TcoConfigPanelProps {
   readonly onActiveTabChange: (tab: "A" | "B") => void;
   readonly onUpdateScenario: (slot: "A" | "B", updater: (prev: TcoScenarioShareState) => TcoScenarioShareState) => void;
   readonly onSyncDrivesAndUps: (fromSlot: "A" | "B") => void;
+  readonly onSelectRegion: (region: MarketRegion) => void;
   readonly onUpdateState: (updater: (prev: TcoShareState) => TcoShareState) => void;
   readonly onPeakHoursChange: (hours: number) => void;
   readonly onExtraUpsGearWChange: (watts: number) => void;
@@ -67,10 +81,123 @@ const RAID_LABELS: Readonly<Record<RaidMode, string>> = {
   zfs_raidz2: "RAIDZ2",
 };
 
-/**
- * Formats HDD dropdown options concisely so key model codes stay visible inside a 360px control panel.
- * Example: `WD Red Plus 8TB (WD80EFPX) · CMR`
- */
+const QTY_FALLBACKS: LocalizedFallbackMap = {
+  en: "Qty",
+  de: "Anz.",
+  ja: "本数",
+  fr: "Qté",
+  es: "Cant.",
+  zh: "数量",
+};
+
+const NVME_PRICE_UNIT_FALLBACKS: LocalizedFallbackMap = {
+  en: "NVMe SSD ({currency}/ea)",
+  de: "NVMe SSD ({currency}/Stk.)",
+  ja: "NVMe 単価 ({currency}/本)",
+  fr: "SSD NVMe ({currency}/u.)",
+  es: "SSD NVMe ({currency}/ud.)",
+  zh: "NVMe 单价 ({currency}/块)",
+};
+
+const RAM_MAXED_FALLBACKS: LocalizedFallbackMap = {
+  en: "Ships maxed out in its slot(s); no extra RAM module needed.",
+  de: "Ab Werk voll bestückt — kein zusätzliches RAM-Modul nötig.",
+  ja: "標準メモリでスロット上限に達しているため増設不要です。",
+  fr: "Mémoire déjà au maximum d'usine ; aucun module supplémentaire requis.",
+  es: "Viene al máximo de fábrica en su ranura; no requiere módulo extra.",
+  zh: "出厂内存已占满全部插槽并达上限，无需额外购买内存条。",
+};
+
+const BAYS_EXCEEDED_FALLBACKS: LocalizedFallbackMap = {
+  en: "Selected {selected} drives exceeds {max} built-in bays — an expansion unit is required.",
+  de: "{selected} Laufwerke überschreiten die {max} internen Bays — Erweiterungseinheit nötig.",
+  ja: "選択した {selected} 本は内蔵 {max} ベイを超過しています（拡張ユニットが必要）。",
+  fr: "{selected} disques dépassent les {max} baies internes — unité d'extension requise.",
+  es: "{selected} discos superan las {max} bahías internas — requiere unidad de expansión.",
+  zh: "已选 {selected} 块硬盘，超出机身内置 {max} 盘位，需额外搭配扩展柜。",
+};
+
+interface ConfigLocalCopy {
+  readonly cmrGroup: string;
+  readonly smrGroup: string;
+  readonly solderedFixed: string;
+  readonly stockRam: string;
+  readonly nvmeCountLabel: string;
+  readonly syncBtnPrefix: string;
+  readonly avgDrawPrefix: string;
+  readonly spinupPeakPrefix: string;
+  readonly allFlashTag: string;
+}
+
+const CONFIG_COPY: Readonly<Record<Locale, ConfigLocalCopy>> = {
+  en: {
+    cmrGroup: "CMR · RAID-Safe",
+    smrGroup: "SMR · Multi-Bay RAID Warning",
+    solderedFixed: "Soldered RAM (fixed)",
+    stockRam: "Stock ({gb} GB)",
+    nvmeCountLabel: "NVMe SSDs",
+    syncBtnPrefix: "Sync HDD / RAID / UPS →",
+    avgDrawPrefix: "Avg draw",
+    spinupPeakPrefix: "Spinup peak",
+    allFlashTag: "All-Flash",
+  },
+  de: {
+    cmrGroup: "CMR · RAID-sicher",
+    smrGroup: "SMR · RAID-Warnung",
+    solderedFixed: "Verlöteter RAM (fest)",
+    stockRam: "Serie ({gb} GB)",
+    nvmeCountLabel: "NVMe-SSDs",
+    syncBtnPrefix: "HDD / RAID / USV übernehmen →",
+    avgDrawPrefix: "Ø Verbrauch",
+    spinupPeakPrefix: "Anlaufspitze",
+    allFlashTag: "All-Flash",
+  },
+  ja: {
+    cmrGroup: "CMR · RAID 安全",
+    smrGroup: "SMR · RAID 注意（非推奨）",
+    solderedFixed: "オンボード固定メモリ",
+    stockRam: "標準構成 ({gb} GB)",
+    nvmeCountLabel: "NVMe SSD 本数",
+    syncBtnPrefix: "HDD・RAID・UPS を同期 →",
+    avgDrawPrefix: "平均消費電力",
+    spinupPeakPrefix: "起動ピーク",
+    allFlashTag: "オールフラッシュ",
+  },
+  fr: {
+    cmrGroup: "CMR · Sûr pour RAID",
+    smrGroup: "SMR · Alerte RAID multi-baies",
+    solderedFixed: "RAM soudée (fixe)",
+    stockRam: "Origine ({gb} Go)",
+    nvmeCountLabel: "SSD NVMe",
+    syncBtnPrefix: "Copier HDD / RAID / Onduleur →",
+    avgDrawPrefix: "Conso moy.",
+    spinupPeakPrefix: "Pic démarrage",
+    allFlashTag: "Tout-Flash",
+  },
+  es: {
+    cmrGroup: "CMR · Seguro para RAID",
+    smrGroup: "SMR · Alerta RAID multibahía",
+    solderedFixed: "RAM soldada (fija)",
+    stockRam: "De serie ({gb} GB)",
+    nvmeCountLabel: "SSD NVMe",
+    syncBtnPrefix: "Sincronizar HDD / RAID / SAI →",
+    avgDrawPrefix: "Consumo medio",
+    spinupPeakPrefix: "Pico arranque",
+    allFlashTag: "All-Flash",
+  },
+  zh: {
+    cmrGroup: "CMR 垂直盘 · RAID 安全",
+    smrGroup: "SMR 叠瓦盘 · 多盘 RAID 高危",
+    solderedFixed: "板载焊死内存（不可扩展）",
+    stockRam: "原配内存（{gb} GB）",
+    nvmeCountLabel: "NVMe 固态盘数",
+    syncBtnPrefix: "同步硬盘 / 阵列 / UPS 到",
+    avgDrawPrefix: "平均功耗",
+    spinupPeakPrefix: "启动峰值",
+    allFlashTag: "全闪 NVMe",
+  },
+};
+
 function formatCompactHddOption(hdd: RefHdd, isSmr: boolean): string {
   const shortSeries = hdd.series
     .replace(/\s*\(Non-Plus\)/i, "")
@@ -83,10 +210,6 @@ function formatCompactHddOption(hdd: RefHdd, isSmr: boolean): string {
   return `${namePrefix} ${String(hdd.capacity_tb)}TB (${hdd.model_code}) · CMR`;
 }
 
-/**
- * Formats UPS dropdown options concisely so VA rating, model code, and wattage stay readable without clipping.
- * Example: `850VA CyberPower CP850PFCLCD (510W)`
- */
 function formatCompactUpsOption(ups: RefUpsTier): string {
   const shortModel = ups.representative_model
     .replace(/^APC Back-UPS Pro\s+/i, "APC Pro ")
@@ -94,9 +217,17 @@ function formatCompactUpsOption(ups: RefUpsTier): string {
   return `${String(ups.va_rating)}VA · ${shortModel}`;
 }
 
+function defaultNvmeUnitPrice(currency: CurrencyCode): number {
+  if (currency === "JPY") {
+    return Math.round(convertCurrency(75, "USD", "JPY") / 500) * 500;
+  }
+  return Math.round(convertCurrency(75, "USD", currency) / 5) * 5;
+}
+
 export function TcoConfigPanel({
   locale,
   state,
+  activeCurrency,
   planA,
   planB,
   nasA,
@@ -109,12 +240,14 @@ export function TcoConfigPanel({
   onActiveTabChange,
   onUpdateScenario,
   onSyncDrivesAndUps,
+  onSelectRegion,
   onUpdateState,
   onPeakHoursChange,
   onExtraUpsGearWChange,
   onReset,
 }: TcoConfigPanelProps) {
   const t = createTranslator(locale);
+  const localCopy = CONFIG_COPY[locale];
 
   const groupedNasByBrand = useMemo(() => {
     const map = new Map<string, { readonly brandName: string; readonly models: NasModel[] }>();
@@ -152,19 +285,31 @@ export function TcoConfigPanel({
   const activeHdd = activeTab === "A" ? hddA : hddB;
   const activePlan = activeTab === "A" ? planA : planB;
 
-  const compatibleRam = useMemo(() => getCompatibleRamForNas(activeNas.id), [activeNas.id]);
+  const ramConstraints = useMemo(() => getMemoryUpgradeConstraints(activeNas), [activeNas]);
+  const compatibleRam = useMemo(
+    () => filterCompatibleRamModules(activeNas, refRamModules, { forUpgradeRecommendation: true }),
+    [activeNas],
+  );
+  const ramQtyOptions = useMemo(() => {
+    const maxSlots = ramConstraints.isStockMaxedOut ? 0 : Math.min(4, ramConstraints.slotsTotal);
+    return Array.from({ length: maxSlots + 1 }, (_, i) => i);
+  }, [ramConstraints]);
+
+  const baysCheck = useMemo(
+    () => checkBaysExceeded(activeNas, activeScenario.driveCount),
+    [activeNas, activeScenario.driveCount],
+  );
+
   const maxDriveBays = Math.max(4, activeNas.bays_35_sata + activeNas.bays_25_dedicated, 12);
   const electricityPreset = ELECTRICITY_PRESETS[state.region];
+  const currencySymbol = getCurrencySymbol(activeCurrency);
+  const nvmeMaxPrice = activeCurrency === "JPY" ? 150000 : 1500;
+  const nvmeStep = activeCurrency === "JPY" ? 500 : 5;
 
-  const handleRegionSelect = (region: MarketRegion): void => {
-    onUpdateState((prev) => ({
-      ...prev,
-      region,
-      flatRateOverride: null,
-      peakRateOverride: null,
-      offPeakRateOverride: null,
-    }));
-  };
+  const qtyLabel = tWithFallback(t, locale, "tco.qtyLabel", QTY_FALLBACKS);
+  const nvmeUnitLabel = tWithFallback(t, locale, "tco.nvmePricePerUnit", NVME_PRICE_UNIT_FALLBACKS, {
+    currency: currencySymbol,
+  });
 
   const handleNasChange = (nextNasId: string): void => {
     const nextNas = nasModels.find((n) => n.id === nextNasId);
@@ -184,15 +329,17 @@ export function TcoConfigPanel({
             : prev.raidMode === "shr2"
               ? "raid6"
               : prev.raidMode;
-      const ramList = getCompatibleRamForNas(nextNas.id);
-      const keepRam = prev.ramId !== null && ramList.some((r) => r.id === prev.ramId);
+      const nextRamConstraints = getMemoryUpgradeConstraints(nextNas);
+      const ramList = filterCompatibleRamModules(nextNas, refRamModules, { forUpgradeRecommendation: true });
+      const keepRam =
+        !nextRamConstraints.isStockMaxedOut && prev.ramId !== null && ramList.some((r) => r.id === prev.ramId);
       return {
         ...prev,
         nasId: nextNas.id,
         driveCount: nextCount,
         raidMode: nextRaid,
         ramId: keepRam ? prev.ramId : null,
-        ramQty: keepRam ? prev.ramQty : 0,
+        ramQty: keepRam ? clampRamQuantityToSlots(nextNas, prev.ramQty) : 0,
       };
     });
   };
@@ -296,7 +443,7 @@ export function TcoConfigPanel({
                 <optgroup key={group.brandName} label={group.brandName}>
                   {group.models.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.full_name} ({m.bays_35_sata > 0 ? `${String(m.bays_35_sata)}-Bay` : "All-Flash"})
+                      {m.full_name} ({m.bays_35_sata > 0 ? `${String(m.bays_35_sata)}-Bay` : localCopy.allFlashTag})
                     </option>
                   ))}
                 </optgroup>
@@ -324,14 +471,14 @@ export function TcoConfigPanel({
                 }))
               }
             >
-              <optgroup label="CMR · RAID-Safe">
+              <optgroup label={localCopy.cmrGroup}>
                 {cmrHdds.map((h) => (
                   <option key={h.id} value={h.id}>
                     {formatCompactHddOption(h, false)}
                   </option>
                 ))}
               </optgroup>
-              <optgroup label="SMR · Multi-Bay RAID Warning">
+              <optgroup label={localCopy.smrGroup}>
                 {smrHdds.map((h) => (
                   <option key={h.id} value={h.id}>
                     {formatCompactHddOption(h, true)}
@@ -416,71 +563,103 @@ export function TcoConfigPanel({
             </label>
           </div>
 
-          {/* RAM Upgrade */}
-          <div className="grid grid-cols-[minmax(0,1fr)_72px] gap-2">
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-muted-foreground">{t("tco.ramUpgradeLabel")}</span>
-              <Select
-                aria-label={t("tco.ramUpgradeLabel")}
-                value={activeScenario.ramId ?? "none"}
-                disabled={compatibleRam.length === 0}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  onUpdateScenario(activeTab, (prev) => ({
-                    ...prev,
-                    ramId: val === "none" ? null : val,
-                    ramQty: val === "none" ? 0 : Math.max(1, prev.ramQty),
-                  }));
-                }}
-              >
-                <option value="none">
-                  {compatibleRam.length === 0 ? "Soldered RAM (fixed)" : `Stock (${String(activeNas.ram_stock_gb)} GB)`}
-                </option>
-                {compatibleRam.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.brand} {r.capacity_gb}GB {r.ddr_gen}
-                    {r.ecc ? " ECC" : ""}
-                  </option>
-                ))}
-              </Select>
-            </label>
+          {/* Bays Exceeded Warning [P2-3] */}
+          {baysCheck.exceeded ? (
+            <div
+              role="status"
+              className="flex items-start gap-1.5 rounded-lg border border-caution-accent/60 bg-caution-bg/60 px-2.5 py-2 text-[11px] leading-4 text-caution-fg"
+            >
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                {tWithFallback(t, locale, "tco.baysExceededWarning", BAYS_EXCEEDED_FALLBACKS, {
+                  selected: activeScenario.driveCount,
+                  max: baysCheck.nativeSataBays,
+                })}
+              </span>
+            </div>
+          ) : null}
 
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-muted-foreground">Qty</span>
-              <Select
-                aria-label="RAM modules quantity"
-                value={String(activeScenario.ramId === null ? 0 : activeScenario.ramQty)}
-                disabled={activeScenario.ramId === null}
-                onChange={(e) => {
-                  const next = Number.parseInt(e.target.value, 10);
-                  onUpdateScenario(activeTab, (prev) => ({
-                    ...prev,
-                    ramQty: Number.isFinite(next) ? next : 0,
-                  }));
-                }}
-              >
-                {[0, 1, 2].map((q) => (
-                  <option key={q} value={String(q)}>
-                    {q}×
+          {/* RAM Upgrade with Slot Clamping & Maxed-Out Guard [P1-13] */}
+          <div className="flex flex-col gap-1.5">
+            <div className="grid grid-cols-[minmax(0,1fr)_72px] gap-2">
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-muted-foreground">{t("tco.ramUpgradeLabel")}</span>
+                <Select
+                  aria-label={t("tco.ramUpgradeLabel")}
+                  value={ramConstraints.isStockMaxedOut ? "none" : (activeScenario.ramId ?? "none")}
+                  disabled={ramConstraints.isStockMaxedOut || compatibleRam.length === 0}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    onUpdateScenario(activeTab, (prev) => ({
+                      ...prev,
+                      ramId: val === "none" ? null : val,
+                      ramQty: val === "none" ? 0 : clampRamQuantityToSlots(activeNas, Math.max(1, prev.ramQty)),
+                    }));
+                  }}
+                >
+                  <option value="none">
+                    {ramConstraints.slotsTotal === 0 || activeNas.ram_form_factor === "soldered_only"
+                      ? localCopy.solderedFixed
+                      : localCopy.stockRam.replace("{gb}", String(activeNas.ram_stock_gb))}
                   </option>
-                ))}
-              </Select>
-            </label>
+                  {compatibleRam.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.brand} {r.capacity_gb}GB {r.ddr_gen}
+                      {r.ecc ? " ECC" : ""}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-muted-foreground">{qtyLabel}</span>
+                <Select
+                  aria-label={qtyLabel}
+                  value={String(
+                    ramConstraints.isStockMaxedOut || activeScenario.ramId === null
+                      ? 0
+                      : clampRamQuantityToSlots(activeNas, activeScenario.ramQty),
+                  )}
+                  disabled={ramConstraints.isStockMaxedOut || activeScenario.ramId === null}
+                  onChange={(e) => {
+                    const next = Number.parseInt(e.target.value, 10);
+                    onUpdateScenario(activeTab, (prev) => ({
+                      ...prev,
+                      ramQty: Number.isFinite(next) ? clampRamQuantityToSlots(activeNas, next) : 0,
+                    }));
+                  }}
+                >
+                  {ramQtyOptions.map((q) => (
+                    <option key={q} value={String(q)}>
+                      {q}×
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            </div>
+
+            {ramConstraints.isStockMaxedOut && ramConstraints.slotsTotal > 0 ? (
+              <p className="flex items-start gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] leading-4 text-muted-foreground">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{tWithFallback(t, locale, "buy.ramMaxedNote", RAM_MAXED_FALLBACKS)}</span>
+              </p>
+            ) : null}
           </div>
 
-          {/* NVMe SSD count & unit cost */}
+          {/* NVMe SSD count & dynamic-currency unit cost [P1-8] */}
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-muted-foreground">NVMe SSDs</span>
+              <span className="text-[11px] font-medium text-muted-foreground">{localCopy.nvmeCountLabel}</span>
               <Select
-                aria-label="NVMe SSD count"
+                aria-label={localCopy.nvmeCountLabel}
                 value={String(activeScenario.nvmeCount)}
                 onChange={(e) => {
                   const count = Number.parseInt(e.target.value, 10);
                   onUpdateScenario(activeTab, (prev) => ({
                     ...prev,
                     nvmeCount: count,
-                    nvmeUnitUsd: count > 0 && prev.nvmeUnitUsd === 0 ? 75 : prev.nvmeUnitUsd,
+                    nvmeUnitUsd:
+                      count > 0 && prev.nvmeUnitUsd === 0 ? defaultNvmeUnitPrice(activeCurrency) : prev.nvmeUnitUsd,
                   }));
                 }}
               >
@@ -493,17 +672,17 @@ export function TcoConfigPanel({
             </label>
 
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-muted-foreground">{t("tco.nvmeLabel")} (USD/ea)</span>
+              <span className="text-[11px] font-medium text-muted-foreground">{nvmeUnitLabel}</span>
               <Input
                 type="number"
                 min={0}
-                max={1000}
-                step={5}
+                max={nvmeMaxPrice}
+                step={nvmeStep}
                 disabled={activeScenario.nvmeCount === 0}
                 value={activeScenario.nvmeCount === 0 ? 0 : activeScenario.nvmeUnitUsd}
                 onChange={(e) => {
                   const next = Number(e.target.value);
-                  if (Number.isFinite(next) && next >= 0 && next <= 1000) {
+                  if (Number.isFinite(next) && next >= 0 && next <= nvmeMaxPrice) {
                     onUpdateScenario(activeTab, (prev) => ({ ...prev, nvmeUnitUsd: next }));
                   }
                 }}
@@ -551,7 +730,9 @@ export function TcoConfigPanel({
             onClick={() => onSyncDrivesAndUps(activeTab)}
           >
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Sync HDD / RAID / UPS → {activeTab === "A" ? t("tco.planB") : t("tco.planA")}</span>
+            <span>
+              {localCopy.syncBtnPrefix} {activeTab === "A" ? t("tco.planB") : t("tco.planA")}
+            </span>
           </Button>
         </div>
 
@@ -572,7 +753,7 @@ export function TcoConfigPanel({
                 <button
                   key={pill.region}
                   type="button"
-                  onClick={() => handleRegionSelect(pill.region)}
+                  onClick={() => onSelectRegion(pill.region)}
                   aria-pressed={isSelected}
                   className={cn(
                     "spec-mono rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition-colors duration-150",
@@ -606,11 +787,11 @@ export function TcoConfigPanel({
           {state.tariffMode === "flat" ? (
             <label className="flex items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">
-                {t("tco.flatRateLabel")} ({electricityPreset.currency}/kWh)
+                {t("tco.flatRateLabel")} ({activeCurrency}/kWh)
               </span>
               <Input
                 type="number"
-                step={electricityPreset.currency === "JPY" ? 1 : 0.01}
+                step={activeCurrency === "JPY" ? 1 : 0.01}
                 min={0.01}
                 max={200}
                 className="w-28 text-right"
@@ -629,7 +810,7 @@ export function TcoConfigPanel({
                 <span className="text-[11px] text-muted-foreground">{t("tco.peakRateLabel")}</span>
                 <Input
                   type="number"
-                  step={electricityPreset.currency === "JPY" ? 1 : 0.01}
+                  step={activeCurrency === "JPY" ? 1 : 0.01}
                   min={0.01}
                   max={200}
                   value={state.peakRateOverride ?? electricityPreset.peakRatePerKwh}
@@ -645,7 +826,7 @@ export function TcoConfigPanel({
                 <span className="text-[11px] text-muted-foreground">{t("tco.offPeakRateLabel")}</span>
                 <Input
                   type="number"
-                  step={electricityPreset.currency === "JPY" ? 1 : 0.01}
+                  step={activeCurrency === "JPY" ? 1 : 0.01}
                   min={0.01}
                   max={200}
                   value={state.offPeakRateOverride ?? electricityPreset.offPeakRatePerKwh}
@@ -768,11 +949,12 @@ export function TcoConfigPanel({
 
           <div className="spec-mono flex flex-col gap-1 rounded-[var(--radius-md)] border border-border bg-background/70 px-3 py-2 text-[11px] leading-4 text-muted-foreground">
             <span>
-              Avg Draw: {planA.power.averageWatts.toFixed(1)}W ({t("tco.planA")}) vs{" "}
+              {localCopy.avgDrawPrefix}: {planA.power.averageWatts.toFixed(1)}W ({t("tco.planA")}) vs{" "}
               {planB.power.averageWatts.toFixed(1)}W ({t("tco.planB")})
             </span>
             <span>
-              Spinup Peak: ~{(planA.upsRuntime?.peakStartupLoadW ?? planA.power.activeWatts).toFixed(0)}W vs ~
+              {localCopy.spinupPeakPrefix}: ~
+              {(planA.upsRuntime?.peakStartupLoadW ?? planA.power.activeWatts).toFixed(0)}W vs ~
               {(planB.upsRuntime?.peakStartupLoadW ?? planB.power.activeWatts).toFixed(0)}W
             </span>
           </div>
