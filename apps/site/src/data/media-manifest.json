@@ -1,0 +1,1849 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-25T17:14:31.492Z",
+  "nas": {
+    "aoostar-r1-n100": {
+      "src": "/catalog-images/aoostar-r1-n100-446ccacdc9af.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "Aoostar R1 N100",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0806/2183/0442/files/45.jpg?v=1763114453"
+    },
+    "aoostar-r7-5700u": {
+      "src": "/catalog-images/aoostar-r7-5700u-446ccacdc9af.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "Aoostar R7 (Ryzen 7 5700U)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0806/2183/0442/files/45_284de63a-7b6c-42cb-9fe9-541a938520c2.jpg?v=1766565330"
+    },
+    "aoostar-wtr-max": {
+      "src": "/catalog-images/aoostar-wtr-max-ef7bcccf3c9c.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "Aoostar WTR Max",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0806/2183/0442/files/38_b8cee3fd-b93c-4bde-b0e8-10ea3a0f9343.jpg?v=1765960358"
+    },
+    "aoostar-wtr-pro-5825u": {
+      "src": "/catalog-images/aoostar-wtr-pro-5825u-88a5f44a9ce9.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "Aoostar WTR Pro (Ryzen 7 5825U)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0806/2183/0442/files/21_57beff8c-aa59-4917-b249-4c7a1e7c0399.jpg?v=1763112832"
+    },
+    "aoostar-wtr-pro-n100": {
+      "src": "/catalog-images/aoostar-wtr-pro-n100-88a5f44a9ce9.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "Aoostar WTR Pro (Intel N100)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0806/2183/0442/files/21_57beff8c-aa59-4917-b249-4c7a1e7c0399.jpg?v=1763112832"
+    },
+    "aoostar-wtr-pro-n150": {
+      "src": "/catalog-images/aoostar-wtr-pro-n150-88a5f44a9ce9.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "Aoostar WTR Pro (Intel N150)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0806/2183/0442/files/21_57beff8c-aa59-4917-b249-4c7a1e7c0399.jpg?v=1763112832"
+    },
+    "asustor-drivestor-2-lite-as1102tl": {
+      "src": "/catalog-images/asustor-drivestor-2-lite-as1102tl-675db5a5788a.webp",
+      "width": 484,
+      "height": 462,
+      "alt": "ASUSTOR Drivestor 2 Lite AS1102TL",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS1102T/banner_model.png"
+    },
+    "asustor-drivestor-2-pro-gen2-as3302t-v2": {
+      "src": "/catalog-images/asustor-drivestor-2-pro-gen2-as3302t-v2-29cc972e47b0.webp",
+      "width": 492,
+      "height": 474,
+      "alt": "ASUSTOR Drivestor 2 Pro Gen2 AS3302T v2",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS3302T/banner_model.png"
+    },
+    "asustor-drivestor-4-pro-gen2-as3304t-v2": {
+      "src": "/catalog-images/asustor-drivestor-4-pro-gen2-as3304t-v2-4d7904d3f84c.webp",
+      "width": 686,
+      "height": 583,
+      "alt": "ASUSTOR Drivestor 4 Pro Gen2 AS3304T v2",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS3304T/banner_model.png"
+    },
+    "asustor-flashstor-12-pro-fs6712x": {
+      "src": "/catalog-images/asustor-flashstor-12-pro-fs6712x-5803939fce32.webp",
+      "width": 419,
+      "height": 63,
+      "alt": "ASUSTOR Flashstor 12 Pro FS6712X",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/product_img/FS6712X/FS6712X_L1.png"
+    },
+    "asustor-flashstor-6-fs6706t": {
+      "src": "/catalog-images/asustor-flashstor-6-fs6706t-b52c3d2a84c0.webp",
+      "width": 583,
+      "height": 279,
+      "alt": "ASUSTOR Flashstor 6 FS6706T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/FS6706T/banner_model.png"
+    },
+    "asustor-lockerstor-2-gen2-as6702t": {
+      "src": "/catalog-images/asustor-lockerstor-2-gen2-as6702t-ab31ea9d81f1.webp",
+      "width": 413,
+      "height": 537,
+      "alt": "ASUSTOR Lockerstor 2 Gen2 AS6702T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS6702T/banner_model.png"
+    },
+    "asustor-lockerstor-4-gen2-as6704t": {
+      "src": "/catalog-images/asustor-lockerstor-4-gen2-as6704t-9cae1aa6868d.webp",
+      "width": 612,
+      "height": 539,
+      "alt": "ASUSTOR Lockerstor 4 Gen2 AS6704T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS6704T/banner_model.png"
+    },
+    "asustor-lockerstor-4-gen3-as6804t": {
+      "src": "/catalog-images/asustor-lockerstor-4-gen3-as6804t-86ee09eab1d0.webp",
+      "width": 426,
+      "height": 452,
+      "alt": "ASUSTOR Lockerstor 4 Gen3 AS6804T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS6804T/banner_model.png"
+    },
+    "asustor-lockerstor-6-gen2-as6706t": {
+      "src": "/catalog-images/asustor-lockerstor-6-gen2-as6706t-4a3169c2662d.webp",
+      "width": 560,
+      "height": 489,
+      "alt": "ASUSTOR Lockerstor 6 Gen2 AS6706T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS6706T/banner_model.png"
+    },
+    "asustor-lockerstor-6-gen3-as6806t": {
+      "src": "/catalog-images/asustor-lockerstor-6-gen3-as6806t-ea5f3fa9fb34.webp",
+      "width": 566,
+      "height": 423,
+      "alt": "ASUSTOR Lockerstor 6 Gen3 AS6806T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS6806T/banner_model.png"
+    },
+    "asustor-nimbustor-2-gen2-as5402t": {
+      "src": "/catalog-images/asustor-nimbustor-2-gen2-as5402t-01c55abe9350.webp",
+      "width": 484,
+      "height": 560,
+      "alt": "ASUSTOR Nimbustor 2 Gen2 AS5402T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS5402T/banner_model.png"
+    },
+    "asustor-nimbustor-4-gen2-as5404t": {
+      "src": "/catalog-images/asustor-nimbustor-4-gen2-as5404t-002c58edc2c6.webp",
+      "width": 694,
+      "height": 605,
+      "alt": "ASUSTOR Nimbustor 4 Gen2 AS5404T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.asustor.com/images/feature/content_img/AS5404T/banner_model.png"
+    },
+    "beelink-me-mini": {
+      "src": "/catalog-images/beelink-me-mini-1b007961d402.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Beelink ME Mini",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0505/1360/8884/files/6_df3d455e-6858-418e-9201-c0b572e87288.jpg"
+    },
+    "beelink-me-pro": {
+      "src": "/catalog-images/beelink-me-pro-29c4a13c7758.webp",
+      "width": 437,
+      "height": 419,
+      "alt": "Beelink ME Pro",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0505/1360/8884/files/b58ce7b99582c961375527c3c6b27ebb_895f8b97-887b-4d48-a073-99f805b5da50.png"
+    },
+    "buffalo-ls220d": {
+      "src": "/catalog-images/buffalo-ls220d-4c25339e5be0.webp",
+      "width": 800,
+      "height": 600,
+      "alt": "Buffalo LinkStation LS220D",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/L/LS220DG/LS220D0202G/LS220D0202G__0100.jpg"
+    },
+    "buffalo-ls710d": {
+      "src": "/catalog-images/buffalo-ls710d-d59188289a7e.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Buffalo LinkStation LS710D",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/L/LS710D/LS710D0201/LS710D0201__0100.jpg"
+    },
+    "buffalo-ls720d": {
+      "src": "/catalog-images/buffalo-ls720d-906008c4771e.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Buffalo LinkStation LS720D",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/L/LS720D/LS720D0402/LS720D0402__0100.jpg"
+    },
+    "buffalo-ts3220dn": {
+      "src": "/catalog-images/buffalo-ts3220dn-2e641d6767f1.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Buffalo TeraStation TS3220DN",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/T/TS3220DN/TS3220DN0202/TS3220DN0202__0100.jpg"
+    },
+    "buffalo-ts3420dn": {
+      "src": "/catalog-images/buffalo-ts3420dn-95b96da149a1.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Buffalo TeraStation TS3420DN",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/T/TS3420DN/TS3420DN0404/TS3420DN0404__0100.jpg"
+    },
+    "buffalo-ts5220dn": {
+      "src": "/catalog-images/buffalo-ts5220dn-0ef335f88976.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Buffalo TeraStation TS5220DN",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/T/TS5220DN/TS5220DN0402/TS5220DN0402__0100.jpg"
+    },
+    "buffalo-ts5420dn": {
+      "src": "/catalog-images/buffalo-ts5420dn-5dbd35f46870.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Buffalo TeraStation TS5420DN",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/T/TS5420DN/TS5420DN0404/TS5420DN0404__0100.jpg"
+    },
+    "buffalo-ts6400dn": {
+      "src": "/catalog-images/buffalo-ts6400dn-59c35f9caf67.webp",
+      "width": 800,
+      "height": 800,
+      "alt": "Buffalo TeraStation TS6400DN",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.buffalo.jp/webpim/product/image/T/TS6400DN/TS6400DN0404/TS6400DN0404__0100.jpg"
+    },
+    "lincplus-lincstation-n1": {
+      "src": "/catalog-images/lincplus-lincstation-n1-22583988b377.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "LincPlus LincStation N1",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0582/2526/2762/files/1_91c8a954-2483-4180-9dc9-82a8936aa5ce.jpg"
+    },
+    "lincplus-lincstation-n2": {
+      "src": "/catalog-images/lincplus-lincstation-n2-de800d247bfb.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "LincPlus LincStation N2",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0582/2526/2762/files/8310-05.jpg"
+    },
+    "minisforum-n5": {
+      "src": "/catalog-images/minisforum-n5-f641d86019b2.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "Minisforum N5 AI NAS",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0900/3319/3266/files/5a7da8473b09d94a9dcbc9a126a59af4.png"
+    },
+    "minisforum-n5-pro": {
+      "src": "/catalog-images/minisforum-n5-pro-ed13e073b338.webp",
+      "width": 960,
+      "height": 799,
+      "alt": "Minisforum N5 Pro AI NAS",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0401/1032/5921/files/Compressed_N5_Pro_AI_NAS.png"
+    },
+    "minisforum-n5-pro-ai": {
+      "src": "/catalog-images/minisforum-n5-pro-ai-6f136c9a6fe3.webp",
+      "width": 904,
+      "height": 919,
+      "alt": "Minisforum N5 MAX AI NAS",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0900/3319/3266/files/N5_MAX_1.png"
+    },
+    "qnap-hs-264": {
+      "src": "/catalog-images/qnap-hs-264-1d87cf3c2374.webp",
+      "width": 948,
+      "height": 369,
+      "alt": "QNAP HS-264",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/592_1639388919_E794A2E59381E59C96_HS-264_right-top.png"
+    },
+    "qnap-tbs-h574tx": {
+      "src": "/catalog-images/qnap-tbs-h574tx-b8d9875a1347.webp",
+      "width": 944,
+      "height": 349,
+      "alt": "QNAP TBS-h574TX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/766_1717489730_E794A2E59381E59C96_TBS-574TX_Front.png"
+    },
+    "qnap-ts-216g": {
+      "src": "/catalog-images/qnap-ts-216g-09ddc6dbac34.webp",
+      "width": 340,
+      "height": 570,
+      "alt": "QNAP TS-216G",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/772_1769998002_TS-216G_Front.png"
+    },
+    "qnap-ts-233": {
+      "src": "/catalog-images/qnap-ts-233-c4f2a0e940f9.webp",
+      "width": 251,
+      "height": 522,
+      "alt": "QNAP TS-233",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/616_1769998623_front.png"
+    },
+    "qnap-ts-253e": {
+      "src": "/catalog-images/qnap-ts-253e-03aaf2bb3212.webp",
+      "width": 522,
+      "height": 574,
+      "alt": "QNAP TS-253E",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/713_1656473175_E794A2E59381E59C96_TS-253E_RIGHT.png"
+    },
+    "qnap-ts-262": {
+      "src": "/catalog-images/qnap-ts-262-8052d7731190.webp",
+      "width": 540,
+      "height": 573,
+      "alt": "QNAP TS-262",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/597_1638936557_E794A2E59381E59C96_TS-262_right.png"
+    },
+    "qnap-ts-264": {
+      "src": "/catalog-images/qnap-ts-264-9d2a2d94ecb8.webp",
+      "width": 543,
+      "height": 578,
+      "alt": "QNAP TS-264",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/635_1641439160_photo_TS-264_right.png"
+    },
+    "qnap-ts-364": {
+      "src": "/catalog-images/qnap-ts-364-34a62e8fcf27.webp",
+      "width": 527,
+      "height": 572,
+      "alt": "QNAP TS-364",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/603_1769997505_TS-364_front.png"
+    },
+    "qnap-ts-433": {
+      "src": "/catalog-images/qnap-ts-433-41b3b1c3d422.webp",
+      "width": 526,
+      "height": 571,
+      "alt": "QNAP TS-433",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/617_1769999234_TS-433_front.png"
+    },
+    "qnap-ts-435xeu": {
+      "src": "/catalog-images/qnap-ts-435xeu-2565d3dbefd3.webp",
+      "width": 944,
+      "height": 87,
+      "alt": "QNAP TS-435XeU",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/549_1634800496_549_1622794216_E794A2E59381E59C96_TS-435XeU_right.png"
+    },
+    "qnap-ts-453e": {
+      "src": "/catalog-images/qnap-ts-453e-1f295700dc86.webp",
+      "width": 687,
+      "height": 574,
+      "alt": "QNAP TS-453E",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/714_1656473061_E794A2E59381E59C96_TS-453E_RIGHT.png"
+    },
+    "qnap-ts-462": {
+      "src": "/catalog-images/qnap-ts-462-607458e2d552.webp",
+      "width": 722,
+      "height": 573,
+      "alt": "QNAP TS-462",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/598_1638936407_E794A2E59381E59C96_TS-462_right.png"
+    },
+    "qnap-ts-464": {
+      "src": "/catalog-images/qnap-ts-464-6483e3d00e86.webp",
+      "width": 724,
+      "height": 575,
+      "alt": "QNAP TS-464",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/636_1641439097_photo_TS-464_right.png"
+    },
+    "qnap-ts-464eu": {
+      "src": "/catalog-images/qnap-ts-464eu-cdaec1af6023.webp",
+      "width": 942,
+      "height": 83,
+      "alt": "QNAP TS-464eU",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/626_1639625129_TS-464eU_right.png"
+    },
+    "qnap-ts-473a": {
+      "src": "/catalog-images/qnap-ts-473a-0aec90d0ecbf.webp",
+      "width": 790,
+      "height": 569,
+      "alt": "QNAP TS-473A",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/520_1626665369_TS-473A_right.png"
+    },
+    "qnap-ts-664": {
+      "src": "/catalog-images/qnap-ts-664-1984f6727e53.webp",
+      "width": 906,
+      "height": 578,
+      "alt": "QNAP TS-664",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/637_1641438961_photo_TS-664_right.png"
+    },
+    "qnap-ts-673a": {
+      "src": "/catalog-images/qnap-ts-673a-0c33b594f16a.webp",
+      "width": 943,
+      "height": 563,
+      "alt": "QNAP TS-673A",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/521_1626664871_TS-673A_right.png"
+    },
+    "qnap-ts-855x": {
+      "src": "/catalog-images/qnap-ts-855x-fc84061fbd3c.webp",
+      "width": 845,
+      "height": 569,
+      "alt": "QNAP TS-855X",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/749_1684132403_TS-855X_Left20angle20of20elevation.png"
+    },
+    "qnap-ts-873a": {
+      "src": "/catalog-images/qnap-ts-873a-e3ad33fb1a55.webp",
+      "width": 943,
+      "height": 482,
+      "alt": "QNAP TS-873A",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/522_1626664404_TS-873A_right.png"
+    },
+    "qnap-ts-h973ax": {
+      "src": "/catalog-images/qnap-ts-h973ax-9b72cbac4c5b.webp",
+      "width": 960,
+      "height": 518,
+      "alt": "QNAP TS-h973AX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/uploads/images/product/ts-h973ax/feature.png"
+    },
+    "qnap-tvs-h474": {
+      "src": "/catalog-images/qnap-tvs-h474-95b506db4a80.webp",
+      "width": 790,
+      "height": 569,
+      "alt": "QNAP TVS-h474",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/726_1677745146_TVS-h474_right.png"
+    },
+    "qnap-tvs-h674": {
+      "src": "/catalog-images/qnap-tvs-h674-2f1ed2cc17e8.webp",
+      "width": 942,
+      "height": 564,
+      "alt": "QNAP TVS-h674",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/727_1659941478_TVS-h674_right.png"
+    },
+    "qnap-tvs-h874": {
+      "src": "/catalog-images/qnap-tvs-h874-86dcd2c8a217.webp",
+      "width": 942,
+      "height": 483,
+      "alt": "QNAP TVS-h874",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.qnap.com/i/_attach_file/product/photo/1000_625/728_1659941335_TVS-h874_right.png"
+    },
+    "synology-ds124": {
+      "src": "/catalog-images/synology-ds124-87f8e9fba39d.webp",
+      "width": 289,
+      "height": 364,
+      "alt": "Synology DiskStation DS124",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS124/heading.png"
+    },
+    "synology-ds1522-plus": {
+      "src": "/catalog-images/synology-ds1522-plus-53684dad6092.webp",
+      "width": 509,
+      "height": 335,
+      "alt": "Synology DiskStation DS1522+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS1522plus/heading.png"
+    },
+    "synology-ds1525-plus": {
+      "src": "/catalog-images/synology-ds1525-plus-0d4a9d9c0fc2.webp",
+      "width": 521,
+      "height": 335,
+      "alt": "Synology DiskStation DS1525+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS1525plus/heading.png"
+    },
+    "synology-ds1621-plus": {
+      "src": "/catalog-images/synology-ds1621-plus-f7ebcc4d458f.webp",
+      "width": 593,
+      "height": 333,
+      "alt": "Synology DiskStation DS1621+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS1621plus/heading.png"
+    },
+    "synology-ds1621xs-plus": {
+      "src": "/catalog-images/synology-ds1621xs-plus-e3dd9b2ca552.webp",
+      "width": 591,
+      "height": 334,
+      "alt": "Synology DiskStation DS1621xs+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS1621xsplus/heading.png"
+    },
+    "synology-ds1821-plus": {
+      "src": "/catalog-images/synology-ds1821-plus-289aeebf11ea.webp",
+      "width": 664,
+      "height": 326,
+      "alt": "Synology DiskStation DS1821+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS1821plus/heading.png"
+    },
+    "synology-ds1823xs-plus": {
+      "src": "/catalog-images/synology-ds1823xs-plus-bfef8df22850.webp",
+      "width": 667,
+      "height": 329,
+      "alt": "Synology DiskStation DS1823xs+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS1823xsplus/heading.png"
+    },
+    "synology-ds1825-plus": {
+      "src": "/catalog-images/synology-ds1825-plus-5540fa854935.webp",
+      "width": 692,
+      "height": 336,
+      "alt": "Synology DiskStation DS1825+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS1825plus/heading.png"
+    },
+    "synology-ds220-plus": {
+      "src": "/catalog-images/synology-ds220-plus-439e48cba839.webp",
+      "width": 315,
+      "height": 364,
+      "alt": "Synology DiskStation DS220+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS220plus/heading.png"
+    },
+    "synology-ds223": {
+      "src": "/catalog-images/synology-ds223-a08887de128a.webp",
+      "width": 283,
+      "height": 362,
+      "alt": "Synology DiskStation DS223",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS223/heading.png"
+    },
+    "synology-ds223j": {
+      "src": "/catalog-images/synology-ds223j-fba6c3918264.webp",
+      "width": 324,
+      "height": 368,
+      "alt": "Synology DiskStation DS223j",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS223j/heading.png"
+    },
+    "synology-ds224-plus": {
+      "src": "/catalog-images/synology-ds224-plus-6c90fb78920a.webp",
+      "width": 356,
+      "height": 369,
+      "alt": "Synology DiskStation DS224+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS224plus/heading.png"
+    },
+    "synology-ds225-plus": {
+      "src": "/catalog-images/synology-ds225-plus-63664c5e50dc.webp",
+      "width": 330,
+      "height": 336,
+      "alt": "Synology DiskStation DS225+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS225plus/heading.png"
+    },
+    "synology-ds2422-plus": {
+      "src": "/catalog-images/synology-ds2422-plus-393003d93f82.webp",
+      "width": 504,
+      "height": 387,
+      "alt": "Synology DiskStation DS2422+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS2422plus/heading.png"
+    },
+    "synology-ds423": {
+      "src": "/catalog-images/synology-ds423-e47b2db9715e.webp",
+      "width": 403,
+      "height": 352,
+      "alt": "Synology DiskStation DS423",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS423/heading.png"
+    },
+    "synology-ds423-plus": {
+      "src": "/catalog-images/synology-ds423-plus-ffad07ffc1a2.webp",
+      "width": 472,
+      "height": 334,
+      "alt": "Synology DiskStation DS423+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS423plus/heading.png"
+    },
+    "synology-ds425-plus": {
+      "src": "/catalog-images/synology-ds425-plus-8b8ed3d9a62e.webp",
+      "width": 480,
+      "height": 336,
+      "alt": "Synology DiskStation DS425+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS425plus/heading.png"
+    },
+    "synology-ds720-plus": {
+      "src": "/catalog-images/synology-ds720-plus-126ca15e2508.webp",
+      "width": 311,
+      "height": 363,
+      "alt": "Synology DiskStation DS720+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS720plus/heading.png"
+    },
+    "synology-ds723-plus": {
+      "src": "/catalog-images/synology-ds723-plus-52ab4f0b3fc4.webp",
+      "width": 337,
+      "height": 365,
+      "alt": "Synology DiskStation DS723+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS723plus/heading.png"
+    },
+    "synology-ds725-plus": {
+      "src": "/catalog-images/synology-ds725-plus-97af4c42b59b.webp",
+      "width": 331,
+      "height": 337,
+      "alt": "Synology DiskStation DS725+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS725plus/heading.png"
+    },
+    "synology-ds920-plus": {
+      "src": "/catalog-images/synology-ds920-plus-ef1c0d2f81af.webp",
+      "width": 457,
+      "height": 332,
+      "alt": "Synology DiskStation DS920+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS920plus/heading.png"
+    },
+    "synology-ds923-plus": {
+      "src": "/catalog-images/synology-ds923-plus-6bf7f8367b21.webp",
+      "width": 472,
+      "height": 335,
+      "alt": "Synology DiskStation DS923+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS923plus/heading.png"
+    },
+    "synology-ds925-plus": {
+      "src": "/catalog-images/synology-ds925-plus-b8ff527a59cf.webp",
+      "width": 479,
+      "height": 336,
+      "alt": "Synology DiskStation DS925+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/DS925plus/heading.png"
+    },
+    "terramaster-f2-212": {
+      "src": "/catalog-images/terramaster-f2-212-1d8811632ff8.webp",
+      "width": 960,
+      "height": 799,
+      "alt": "TerraMaster F2-212",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb1280/AA3NS231120yssuY.jpg"
+    },
+    "terramaster-f2-423": {
+      "src": "/catalog-images/terramaster-f2-423-174806629a67.webp",
+      "width": 960,
+      "height": 944,
+      "alt": "TerraMaster F2-423",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb1280/AA3NS23072102LKDS08.jpg"
+    },
+    "terramaster-f2-424": {
+      "src": "/catalog-images/terramaster-f2-424-4077196090c1.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F2-424",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F2-424.jpg?v=1761269226"
+    },
+    "terramaster-f4-212": {
+      "src": "/catalog-images/terramaster-f4-212-848472dfb5e5.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F4-212",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F4-212.jpg?v=1761269366"
+    },
+    "terramaster-f4-423": {
+      "src": "/catalog-images/terramaster-f4-423-8465d8b1c78e.webp",
+      "width": 960,
+      "height": 631,
+      "alt": "TerraMaster F4-423",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb1280/AA3NS23072107IUT728.jpg"
+    },
+    "terramaster-f4-424": {
+      "src": "/catalog-images/terramaster-f4-424-848472dfb5e5.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F4-424",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F4-424_b760d6cc-76bf-4bd1-9110-9f872972ee50.jpg?v=1767951003"
+    },
+    "terramaster-f4-424-max": {
+      "src": "/catalog-images/terramaster-f4-424-max-848472dfb5e5.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F4-424 Max",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F4-424_Max.jpg?v=1761269405"
+    },
+    "terramaster-f4-424-pro": {
+      "src": "/catalog-images/terramaster-f4-424-pro-92fffccda77e.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F4-424 Pro",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F4-424_Pro.jpg?v=1765966984"
+    },
+    "terramaster-f6-424": {
+      "src": "/catalog-images/terramaster-f6-424-4d726dcb4074.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F6-424",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F6-424.jpg?v=1761269601"
+    },
+    "terramaster-f6-424-max": {
+      "src": "/catalog-images/terramaster-f6-424-max-4d726dcb4074.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F6-424 Max",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F6-424_Max.jpg?v=1761269564"
+    },
+    "terramaster-f8-ssd": {
+      "src": "/catalog-images/terramaster-f8-ssd-b09c076a6428.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F8 SSD",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F8_SSD.jpg?v=1761269682"
+    },
+    "terramaster-f8-ssd-plus": {
+      "src": "/catalog-images/terramaster-f8-ssd-plus-e69a3e29770a.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster F8 SSD Plus",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/F8_SSD_Plus.jpg?v=1761269646"
+    },
+    "terramaster-t12-450": {
+      "src": "/catalog-images/terramaster-t12-450-632dc426676b.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster T12-450",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/T12-450_68d10636-107e-44b3-aa2b-1da4b40d9e91.jpg?v=1761874883"
+    },
+    "terramaster-t6-423": {
+      "src": "/catalog-images/terramaster-t6-423-f8dae7afeca3.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster T6-423",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/T6-423_956c5ec7-d915-4635-9f97-3e07ae75fcb5.jpg?v=1761874615"
+    },
+    "terramaster-t9-450": {
+      "src": "/catalog-images/terramaster-t9-450-2084617e6e14.webp",
+      "width": 640,
+      "height": 582,
+      "alt": "TerraMaster T9-450",
+      "opaque": true,
+      "background": "#fbfbfb",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0557/3256/8098/files/T9-450_53912eff-6ab5-421f-8093-eb124646212a.jpg?v=1761874729"
+    },
+    "truenas-mini-e-plus": {
+      "src": "/catalog-images/truenas-mini-e-plus-3c449c9d5f74.webp",
+      "width": 539,
+      "height": 635,
+      "alt": "TrueNAS Mini E+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.truenas.com/wp-content/uploads/2020/07/FreeNASMini_Front_Vector.png"
+    },
+    "truenas-mini-r": {
+      "src": "/catalog-images/truenas-mini-r-bd5fc2d41e21.webp",
+      "width": 767,
+      "height": 254,
+      "alt": "TrueNAS Mini R",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.truenas.com/wp-content/uploads/2023/02/Mini_R_Front_800.png"
+    },
+    "truenas-mini-x-plus": {
+      "src": "/catalog-images/truenas-mini-x-plus-2a3bd83bfa1b.webp",
+      "width": 684,
+      "height": 789,
+      "alt": "TrueNAS Mini X+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.truenas.com/wp-content/uploads/2025/10/Mini_X_Closed.png"
+    },
+    "truenas-mini-xl-plus": {
+      "src": "/catalog-images/truenas-mini-xl-plus-a27548dc77ca.webp",
+      "width": 526,
+      "height": 958,
+      "alt": "TrueNAS Mini XL+",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.truenas.com/wp-content/uploads/2020/07/FreeNASMiniXL_Front_Vector.png"
+    },
+    "ubiquiti-unas-2": {
+      "src": "/catalog-images/ubiquiti-unas-2-dfcd9dba9f47.webp",
+      "width": 960,
+      "height": 942,
+      "alt": "Ubiquiti UniFi UNAS 2",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.ecomm.ui.com/products/d48df46b-7a94-411f-854b-44a1907054ab/66d41ee8-c1dc-4f15-81cc-5cb519b720de.png"
+    },
+    "ubiquiti-unas-4": {
+      "src": "/catalog-images/ubiquiti-unas-4-b1e9ad9ead75.webp",
+      "width": 960,
+      "height": 916,
+      "alt": "Ubiquiti UniFi UNAS 4",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.ecomm.ui.com/products/73f2af1c-6b8c-478d-ba42-e2cb12a9d1c4/5dde5bcc-acb1-454f-b3bc-50b5b72c53ee.png"
+    },
+    "ubiquiti-unas-pro": {
+      "src": "/catalog-images/ubiquiti-unas-pro-0aef32450d1a.webp",
+      "width": 960,
+      "height": 223,
+      "alt": "Ubiquiti UniFi UNAS Pro",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.ecomm.ui.com/products/c73f5f36-f1af-4eb2-bf44-8a9f31eb3e3b/1a9c334b-c568-4893-9ad0-0407dcd55424.png"
+    },
+    "ubiquiti-unas-pro-4": {
+      "src": "/catalog-images/ubiquiti-unas-pro-4-9ba53459380d.webp",
+      "width": 960,
+      "height": 184,
+      "alt": "Ubiquiti UniFi UNAS Pro 4",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.ecomm.ui.com/products/1e8ea561-a3af-4f50-92b4-b7ef3a37a66a/f9894013-e187-4296-8bf6-ca52271d4d89.png"
+    },
+    "ubiquiti-unas-pro-8": {
+      "src": "/catalog-images/ubiquiti-unas-pro-8-8b4d6dd5b8d2.webp",
+      "width": 960,
+      "height": 289,
+      "alt": "Ubiquiti UniFi UNAS Pro 8",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.ecomm.ui.com/products/c834c44a-84e4-426f-975b-48f0842396bd/6e6eeaf6-aee7-4694-9858-d4f04c148dd6.png"
+    },
+    "ugreen-dh4300-plus": {
+      "src": "/catalog-images/ugreen-dh4300-plus-7e4b68f9abb5.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "UGREEN NASync DH4300 Plus",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0630/9416/1602/files/DH4300Plus.png?v=1751933517"
+    },
+    "ugreen-dx4600-pro": {
+      "src": "/catalog-images/ugreen-dx4600-pro-3e36cf191432.webp",
+      "width": 493,
+      "height": 339,
+      "alt": "UGREEN DX4600 Pro",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://www.ugnas.com/file/upload/2024-10/23/202410231511358268.png"
+    },
+    "ugreen-dxp2800": {
+      "src": "/catalog-images/ugreen-dxp2800-954fc022ab12.webp",
+      "width": 943,
+      "height": 838,
+      "alt": "UGREEN NASync DXP2800",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0630/9416/1602/files/DXP2800.807_03f73156-0ab5-482c-a855-f7c96d35f6d2.png?v=1750939410"
+    },
+    "ugreen-dxp4800": {
+      "src": "/catalog-images/ugreen-dxp4800-3105d27bc9b4.webp",
+      "width": 471,
+      "height": 320,
+      "alt": "UGREEN NASync DXP4800",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.ugnas.com/file/upload/2025-10/31/202510311403091417.png"
+    },
+    "ugreen-dxp4800-plus": {
+      "src": "/catalog-images/ugreen-dxp4800-plus-d357bde9d61a.webp",
+      "width": 960,
+      "height": 653,
+      "alt": "UGREEN NASync DXP4800 Plus",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0630/9416/1602/files/DXP4800Plus.799.png?v=1788750846"
+    },
+    "ugreen-dxp4800-pro": {
+      "src": "/catalog-images/ugreen-dxp4800-pro-b2e3371cd370.webp",
+      "width": 960,
+      "height": 723,
+      "alt": "UGREEN NASync DXP4800 Pro",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0630/9416/1602/files/4800pro.webp?v=1770087306"
+    },
+    "ugreen-dxp480t-plus": {
+      "src": "/catalog-images/ugreen-dxp480t-plus-8f457283f9f1.webp",
+      "width": 960,
+      "height": 299,
+      "alt": "UGREEN NASync DXP480T Plus",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0630/9416/1602/files/ugreen-nas_storage-dxp480t-plus.png?v=1745326541"
+    },
+    "ugreen-dxp6800-pro": {
+      "src": "/catalog-images/ugreen-dxp6800-pro-7893095a0b3b.webp",
+      "width": 456,
+      "height": 269,
+      "alt": "UGREEN NASync DXP6800 Pro",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.ugnas.com/file/upload/2025-10/31/202510311429407547.png"
+    },
+    "ugreen-dxp8800-plus": {
+      "src": "/catalog-images/ugreen-dxp8800-plus-8fdd6967dcec.webp",
+      "width": 491,
+      "height": 261,
+      "alt": "UGREEN NASync DXP8800 Plus",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.ugnas.com/file/upload/2025-10/31/202510311442093486.png"
+    },
+    "ugreen-dxp8800-pro": {
+      "src": "/catalog-images/ugreen-dxp8800-pro-ee0c557f89b5.webp",
+      "width": 490,
+      "height": 261,
+      "alt": "UGREEN NASync DXP8800 Pro",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.ugnas.com/file/upload/2025-10/31/202510311442326664.png"
+    },
+    "wd-my-cloud-ex2-ultra": {
+      "src": "/catalog-images/wd-my-cloud-ex2-ultra-75601764f191.webp",
+      "width": 706,
+      "height": 960,
+      "alt": "WD My Cloud EX2 Ultra",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/desktop/my-cloud-expert-series-ex2-ultra/gallery/mycloud-EX2-Ultra-Hero.png"
+    },
+    "wd-my-cloud-home-4tb": {
+      "src": "/catalog-images/wd-my-cloud-home-4tb-2a28dd7a4099.webp",
+      "width": 292,
+      "height": 960,
+      "alt": "WD My Cloud Home 4TB",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/cloud-storage-nad/my-cloud-home/gallery/single-drive/my-cloud-home-front.png"
+    },
+    "wd-my-cloud-home-duo": {
+      "src": "/catalog-images/wd-my-cloud-home-duo-bc9c9ab96f4e.webp",
+      "width": 590,
+      "height": 800,
+      "alt": "WD My Cloud Home Duo",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://9to5mac.com/wp-content/uploads/sites/6/2017/08/my-cloud-home-western-digital-1.jpg"
+    },
+    "wd-my-cloud-pr2100": {
+      "src": "/catalog-images/wd-my-cloud-pr2100-cfe8f576c238.webp",
+      "width": 937,
+      "height": 960,
+      "alt": "WD My Cloud PR2100",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/desktop/my-cloud-pro-series-pr2100/gallery/my-cloud-pro-series-pr2100-Hero.png"
+    },
+    "wd-my-cloud-pr4100": {
+      "src": "/catalog-images/wd-my-cloud-pr4100-842b3c6ce981.webp",
+      "width": 850,
+      "height": 471,
+      "alt": "WD My Cloud PR4100",
+      "opaque": true,
+      "background": "#fefefe",
+      "sourceUrl": "https://www.storagereview.com/wp-content/uploads/2016/12/StorageReview-WD-PR4100.jpg"
+    },
+    "zimaspace-zimaboard-2-nas-kit": {
+      "src": "/catalog-images/zimaspace-zimaboard-2-nas-kit-44ba66ec2cfc.webp",
+      "width": 504,
+      "height": 960,
+      "alt": "ZimaBoard 2 Mini NAS Kit",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0549/4495/6614/files/zimaboard-2-hyper-performance-single-board-server-425410.png?v=1748492816"
+    },
+    "zimaspace-zimacube": {
+      "src": "/catalog-images/zimaspace-zimacube-2067b2a16e2b.webp",
+      "width": 960,
+      "height": 829,
+      "alt": "ZimaCube Personal Cloud",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0549/4495/6614/products/zimacube-personal-cloud-pre-order-755205.jpg?v=1702514398"
+    },
+    "zimaspace-zimacube-creator": {
+      "src": "/catalog-images/zimaspace-zimacube-creator-a3a86d66f070.webp",
+      "width": 960,
+      "height": 960,
+      "alt": "ZimaCube Pro Creator Pack",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0549/4495/6614/products/zimacube-pro-creator-pack-pre-order-662365.jpg"
+    },
+    "zimaspace-zimacube-pro": {
+      "src": "/catalog-images/zimaspace-zimacube-pro-74692ec6bec1.webp",
+      "width": 960,
+      "height": 826,
+      "alt": "ZimaCube Pro Personal Cloud",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0549/4495/6614/files/zimacube-pro-personal-cloud-pre-order-213238.jpg?v=1720504587"
+    },
+    "zspace-q2c": {
+      "src": "/catalog-images/zspace-q2c-5ab6f6c31113.webp",
+      "width": 960,
+      "height": 813,
+      "alt": "极空间 Q2C",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://img.zconnect.cn/home/web_q2c_images/0-2@2x.png"
+    },
+    "zspace-q4": {
+      "src": "/catalog-images/zspace-q4-c2bbf8189f85.webp",
+      "width": 960,
+      "height": 514,
+      "alt": "极空间 Q4",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://img.zconnect.cn/pc/q4/img/Q4@3x__1.png"
+    },
+    "zspace-t2": {
+      "src": "/catalog-images/zspace-t2-3c119b902c74.webp",
+      "width": 960,
+      "height": 720,
+      "alt": "极空间 T2",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://2b.zol-img.com.cn/product/257/939/ce2icrAsJzsSk.jpg"
+    },
+    "zspace-t2s": {
+      "src": "/catalog-images/zspace-t2s-8c6815daf9e1.webp",
+      "width": 487,
+      "height": 646,
+      "alt": "极空间 T2S",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://img14.360buyimg.com/pop/jfs/t1/192147/22/54371/19303/67519722F73dcf08b/b7e82d187b7fc9d1.png"
+    },
+    "zspace-z2pro": {
+      "src": "/catalog-images/zspace-z2pro-8ff73a7d34e4.webp",
+      "width": 960,
+      "height": 655,
+      "alt": "极空间 Z2Pro",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://img.zconnect.cn/home/z2pro_images/0-3.png"
+    },
+    "zspace-z423-flagship": {
+      "src": "/catalog-images/zspace-z423-flagship-999a2850649e.webp",
+      "width": 960,
+      "height": 720,
+      "alt": "极空间 Z423 (旗舰版)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://2a.zol-img.com.cn/product/257/716/cevK4WQsJED6.jpg"
+    },
+    "zspace-z423-standard": {
+      "src": "/catalog-images/zspace-z423-standard-999a2850649e.webp",
+      "width": 960,
+      "height": 720,
+      "alt": "极空间 Z423 (标准版)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://2a.zol-img.com.cn/product/257/716/cevK4WQsJED6.jpg"
+    },
+    "zspace-z4pro-16g-perf": {
+      "src": "/catalog-images/zspace-z4pro-16g-perf-03c8c89c452e.webp",
+      "width": 960,
+      "height": 720,
+      "alt": "极空间 Z4Pro 16G (性能版)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://2a.zol-img.com.cn/product/259/52/ceVLVh9P7XQhI.jpg"
+    },
+    "zspace-z4pro-8g": {
+      "src": "/catalog-images/zspace-z4pro-8g-03c8c89c452e.webp",
+      "width": 960,
+      "height": 720,
+      "alt": "极空间 Z4Pro 8G (标准版)",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://2a.zol-img.com.cn/product/259/52/ceVLVh9P7XQhI.jpg"
+    },
+    "zspace-z4s": {
+      "src": "/catalog-images/zspace-z4s-313d1a59f768.webp",
+      "width": 960,
+      "height": 591,
+      "alt": "极空间 Z4S",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://img.ithome.com/newsuploadfiles/2022/12/73a31b80-52b9-453f-9b96-53f820dbab69.png"
+    }
+  },
+  "hdds": {
+    "seagate-barracuda-2tb-st2000dm008": {
+      "src": "/catalog-images/seagate-barracuda-2tb-st2000dm008-00ec706747a9.webp",
+      "width": 640,
+      "height": 923,
+      "alt": "Seagate BarraCuda 2TB ST2000DM008",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-184-773-V01.jpg"
+    },
+    "seagate-barracuda-4tb-st4000dm004": {
+      "src": "/catalog-images/seagate-barracuda-4tb-st4000dm004-00ec706747a9.webp",
+      "width": 640,
+      "height": 923,
+      "alt": "Seagate BarraCuda 4TB ST4000DM004",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-184-773-V01.jpg"
+    },
+    "seagate-barracuda-8tb-st8000dm004": {
+      "src": "/catalog-images/seagate-barracuda-8tb-st8000dm004-00ec706747a9.webp",
+      "width": 640,
+      "height": 923,
+      "alt": "Seagate BarraCuda 8TB ST8000DM004",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-184-773-V01.jpg"
+    },
+    "seagate-exos-x18-16tb-st16000nm000j": {
+      "src": "/catalog-images/seagate-exos-x18-16tb-st16000nm000j-8249fb6b2ecd.webp",
+      "width": 640,
+      "height": 912,
+      "alt": "Seagate Exos X18 16TB ST16000NM000J",
+      "opaque": true,
+      "background": "#fcfbfc",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/1B4-00VK-00616-S01.jpg"
+    },
+    "seagate-exos-x18-18tb-st18000nm000j": {
+      "src": "/catalog-images/seagate-exos-x18-18tb-st18000nm000j-8249fb6b2ecd.webp",
+      "width": 640,
+      "height": 912,
+      "alt": "Seagate Exos X18 18TB ST18000NM000J",
+      "opaque": true,
+      "background": "#fcfbfc",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/1B4-00VK-00616-S01.jpg"
+    },
+    "seagate-exos-x20-20tb-st20000nm007d": {
+      "src": "/catalog-images/seagate-exos-x20-20tb-st20000nm007d-97f171ea8886.webp",
+      "width": 640,
+      "height": 939,
+      "alt": "Seagate Exos X20 20TB ST20000NM007D",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-185-011-01.jpg"
+    },
+    "seagate-ironwolf-12tb-st12000vn0008": {
+      "src": "/catalog-images/seagate-ironwolf-12tb-st12000vn0008-61c7b249e47d.webp",
+      "width": 640,
+      "height": 921,
+      "alt": "Seagate IronWolf 12TB ST12000VN0008",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-184-796-V07.jpg"
+    },
+    "seagate-ironwolf-4tb-st4000vn006": {
+      "src": "/catalog-images/seagate-ironwolf-4tb-st4000vn006-61c7b249e47d.webp",
+      "width": 640,
+      "height": 921,
+      "alt": "Seagate IronWolf 4TB ST4000VN006",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-184-796-V07.jpg"
+    },
+    "seagate-ironwolf-6tb-st6000vn006": {
+      "src": "/catalog-images/seagate-ironwolf-6tb-st6000vn006-61c7b249e47d.webp",
+      "width": 640,
+      "height": 921,
+      "alt": "Seagate IronWolf 6TB ST6000VN006",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-184-796-V07.jpg"
+    },
+    "seagate-ironwolf-8tb-st8000vn004": {
+      "src": "/catalog-images/seagate-ironwolf-8tb-st8000vn004-61c7b249e47d.webp",
+      "width": 640,
+      "height": 921,
+      "alt": "Seagate IronWolf 8TB ST8000VN004",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-184-796-V07.jpg"
+    },
+    "seagate-ironwolf-pro-12tb-st12000nt001": {
+      "src": "/catalog-images/seagate-ironwolf-pro-12tb-st12000nt001-04ea2e6716a4.webp",
+      "width": 640,
+      "height": 939,
+      "alt": "Seagate IronWolf Pro 12TB ST12000NT001",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-185-071-01.jpg"
+    },
+    "seagate-ironwolf-pro-16tb-st16000nt001": {
+      "src": "/catalog-images/seagate-ironwolf-pro-16tb-st16000nt001-04ea2e6716a4.webp",
+      "width": 640,
+      "height": 939,
+      "alt": "Seagate IronWolf Pro 16TB ST16000NT001",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-185-071-01.jpg"
+    },
+    "seagate-ironwolf-pro-20tb-st20000nt001": {
+      "src": "/catalog-images/seagate-ironwolf-pro-20tb-st20000nt001-04ea2e6716a4.webp",
+      "width": 640,
+      "height": 939,
+      "alt": "Seagate IronWolf Pro 20TB ST20000NT001",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-185-071-01.jpg"
+    },
+    "seagate-ironwolf-pro-24tb-st24000nt002": {
+      "src": "/catalog-images/seagate-ironwolf-pro-24tb-st24000nt002-04ea2e6716a4.webp",
+      "width": 640,
+      "height": 939,
+      "alt": "Seagate IronWolf Pro 24TB ST24000NT002",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-185-071-01.jpg"
+    },
+    "seagate-ironwolf-pro-8tb-st8000nt001": {
+      "src": "/catalog-images/seagate-ironwolf-pro-8tb-st8000nt001-04ea2e6716a4.webp",
+      "width": 640,
+      "height": 939,
+      "alt": "Seagate IronWolf Pro 8TB ST8000NT001",
+      "opaque": true,
+      "background": "#ffffff",
+      "sourceUrl": "https://c1.neweggimages.com/productimage/nb640/22-185-071-01.jpg"
+    },
+    "synology-hat3300-4tb-hat3300-4t": {
+      "src": "/catalog-images/synology-hat3300-4tb-hat3300-4t-4785bba34fe3.webp",
+      "width": 248,
+      "height": 352,
+      "alt": "Synology Plus Series HDD 4TB HAT3300-4T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/plus_hat/heading.png"
+    },
+    "synology-hat3310-12tb-hat3310-12t": {
+      "src": "/catalog-images/synology-hat3310-12tb-hat3310-12t-4785bba34fe3.webp",
+      "width": 248,
+      "height": 352,
+      "alt": "Synology Plus Series HDD 12TB HAT3310-12T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/plus_hat/heading.png"
+    },
+    "synology-hat3310-8tb-hat3310-8t": {
+      "src": "/catalog-images/synology-hat3310-8tb-hat3310-8t-4785bba34fe3.webp",
+      "width": 248,
+      "height": 352,
+      "alt": "Synology Plus Series HDD 8TB HAT3310-8T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/plus_hat/heading.png"
+    },
+    "synology-hat5300-16tb-hat5300-16t": {
+      "src": "/catalog-images/synology-hat5300-16tb-hat5300-16t-9ed8db7a9594.webp",
+      "width": 248,
+      "height": 352,
+      "alt": "Synology Enterprise Series HDD 16TB HAT5300-16T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/enterprise_hat/heading.png"
+    },
+    "synology-hat5300-8tb-hat5300-8t": {
+      "src": "/catalog-images/synology-hat5300-8tb-hat5300-8t-9ed8db7a9594.webp",
+      "width": 248,
+      "height": 352,
+      "alt": "Synology Enterprise Series HDD 8TB HAT5300-8T",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.synology.cn/img/products/detail/enterprise_hat/heading.png"
+    },
+    "toshiba-n300-12tb-hdwg21c": {
+      "src": "/catalog-images/toshiba-n300-12tb-hdwg21c-9149eff9b33a.webp",
+      "width": 371,
+      "height": 474,
+      "alt": "Toshiba N300 12TB HDWG21C",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.toshiba-storage.com/wp/wp-content/uploads/2019/09/N300_Highlihgt_Product_Image.png"
+    },
+    "toshiba-n300-16tb-hdwg31g": {
+      "src": "/catalog-images/toshiba-n300-16tb-hdwg31g-9149eff9b33a.webp",
+      "width": 371,
+      "height": 474,
+      "alt": "Toshiba N300 16TB HDWG31G",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.toshiba-storage.com/wp/wp-content/uploads/2019/09/N300_Highlihgt_Product_Image.png"
+    },
+    "toshiba-n300-4tb-hdwg440": {
+      "src": "/catalog-images/toshiba-n300-4tb-hdwg440-9149eff9b33a.webp",
+      "width": 371,
+      "height": 474,
+      "alt": "Toshiba N300 4TB HDWG440",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.toshiba-storage.com/wp/wp-content/uploads/2019/09/N300_Highlihgt_Product_Image.png"
+    },
+    "toshiba-n300-6tb-hdwg460": {
+      "src": "/catalog-images/toshiba-n300-6tb-hdwg460-9149eff9b33a.webp",
+      "width": 371,
+      "height": 474,
+      "alt": "Toshiba N300 6TB HDWG460",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.toshiba-storage.com/wp/wp-content/uploads/2019/09/N300_Highlihgt_Product_Image.png"
+    },
+    "toshiba-n300-8tb-hdwg480": {
+      "src": "/catalog-images/toshiba-n300-8tb-hdwg480-9149eff9b33a.webp",
+      "width": 371,
+      "height": 474,
+      "alt": "Toshiba N300 8TB HDWG480",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.toshiba-storage.com/wp/wp-content/uploads/2019/09/N300_Highlihgt_Product_Image.png"
+    },
+    "toshiba-p300-4tb-hdwd240": {
+      "src": "/catalog-images/toshiba-p300-4tb-hdwd240-5a43a3f69c5f.webp",
+      "width": 371,
+      "height": 474,
+      "alt": "Toshiba P300 4TB HDWD240",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.toshiba-storage.com/wp/wp-content/uploads/2019/09/P300_Highlihgt_Product_Image.png"
+    },
+    "wd-blue-4tb-wd40ezaz": {
+      "src": "/catalog-images/wd-blue-4tb-wd40ezaz-49f7650e1a3f.webp",
+      "width": 683,
+      "height": 960,
+      "alt": "Western Digital WD Blue 4TB WD40EZAZ",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-blue-desktop-sata-hdd/gallery/wd-blue-pc-desktop-hard-drive-4tb.png"
+    },
+    "wd-red-2tb-wd20efax": {
+      "src": "/catalog-images/wd-red-2tb-wd20efax-2321df41b832.webp",
+      "width": 667,
+      "height": 960,
+      "alt": "Western Digital WD Red (Non-Plus) 2TB WD20EFAX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.cfd.co.jp/webpim/product/image/w/wd_red_hdd_3_5/wd40efax-rt/wd40efax-rt__0100.png"
+    },
+    "wd-red-3tb-wd30efax": {
+      "src": "/catalog-images/wd-red-3tb-wd30efax-2321df41b832.webp",
+      "width": 667,
+      "height": 960,
+      "alt": "Western Digital WD Red (Non-Plus) 3TB WD30EFAX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.cfd.co.jp/webpim/product/image/w/wd_red_hdd_3_5/wd40efax-rt/wd40efax-rt__0100.png"
+    },
+    "wd-red-4tb-wd40efax": {
+      "src": "/catalog-images/wd-red-4tb-wd40efax-2321df41b832.webp",
+      "width": 667,
+      "height": 960,
+      "alt": "Western Digital WD Red (Non-Plus) 4TB WD40EFAX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.cfd.co.jp/webpim/product/image/w/wd_red_hdd_3_5/wd40efax-rt/wd40efax-rt__0100.png"
+    },
+    "wd-red-6tb-wd60efax": {
+      "src": "/catalog-images/wd-red-6tb-wd60efax-2321df41b832.webp",
+      "width": 667,
+      "height": 960,
+      "alt": "Western Digital WD Red (Non-Plus) 6TB WD60EFAX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.cfd.co.jp/webpim/product/image/w/wd_red_hdd_3_5/wd40efax-rt/wd40efax-rt__0100.png"
+    },
+    "wd-red-8tb-wd80efax": {
+      "src": "/catalog-images/wd-red-8tb-wd80efax-2321df41b832.webp",
+      "width": 667,
+      "height": 960,
+      "alt": "Western Digital WD Red (8TB+ CMR) 8TB WD80EFAX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.cfd.co.jp/webpim/product/image/w/wd_red_hdd_3_5/wd40efax-rt/wd40efax-rt__0100.png"
+    },
+    "wd-red-plus-10tb-wd101efbx": {
+      "src": "/catalog-images/wd-red-plus-10tb-wd101efbx-74a42d4fc28a.webp",
+      "width": 682,
+      "height": 960,
+      "alt": "Western Digital WD Red Plus 10TB WD101EFBX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-plus-sata-3-5-hdd/gallery/wd-red-plus-sata-3-5-hdd-10tb.png"
+    },
+    "wd-red-plus-12tb-wd120efbx": {
+      "src": "/catalog-images/wd-red-plus-12tb-wd120efbx-74a42d4fc28a.webp",
+      "width": 682,
+      "height": 960,
+      "alt": "Western Digital WD Red Plus 12TB WD120EFBX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-plus-sata-3-5-hdd/gallery/wd-red-plus-sata-3-5-hdd-10tb.png"
+    },
+    "wd-red-plus-2tb-wd20efpx": {
+      "src": "/catalog-images/wd-red-plus-2tb-wd20efpx-74a42d4fc28a.webp",
+      "width": 682,
+      "height": 960,
+      "alt": "Western Digital WD Red Plus 2TB WD20EFPX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-plus-sata-3-5-hdd/gallery/wd-red-plus-sata-3-5-hdd-10tb.png"
+    },
+    "wd-red-plus-3tb-wd30efpx": {
+      "src": "/catalog-images/wd-red-plus-3tb-wd30efpx-74a42d4fc28a.webp",
+      "width": 682,
+      "height": 960,
+      "alt": "Western Digital WD Red Plus 3TB WD30EFPX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-plus-sata-3-5-hdd/gallery/wd-red-plus-sata-3-5-hdd-10tb.png"
+    },
+    "wd-red-plus-4tb-wd40efpx": {
+      "src": "/catalog-images/wd-red-plus-4tb-wd40efpx-74a42d4fc28a.webp",
+      "width": 682,
+      "height": 960,
+      "alt": "Western Digital WD Red Plus 4TB WD40EFPX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-plus-sata-3-5-hdd/gallery/wd-red-plus-sata-3-5-hdd-10tb.png"
+    },
+    "wd-red-plus-6tb-wd60efpx": {
+      "src": "/catalog-images/wd-red-plus-6tb-wd60efpx-74a42d4fc28a.webp",
+      "width": 682,
+      "height": 960,
+      "alt": "Western Digital WD Red Plus 6TB WD60EFPX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-plus-sata-3-5-hdd/gallery/wd-red-plus-sata-3-5-hdd-10tb.png"
+    },
+    "wd-red-plus-8tb-wd80efpx": {
+      "src": "/catalog-images/wd-red-plus-8tb-wd80efpx-74a42d4fc28a.webp",
+      "width": 682,
+      "height": 960,
+      "alt": "Western Digital WD Red Plus 8TB WD80EFPX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-plus-sata-3-5-hdd/gallery/wd-red-plus-sata-3-5-hdd-10tb.png"
+    },
+    "wd-red-pro-10tb-wd102kfbx": {
+      "src": "/catalog-images/wd-red-pro-10tb-wd102kfbx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 10TB WD102KFBX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-12tb-wd122kfbx": {
+      "src": "/catalog-images/wd-red-pro-12tb-wd122kfbx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 12TB WD122KFBX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-14tb-wd142kfgx": {
+      "src": "/catalog-images/wd-red-pro-14tb-wd142kfgx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 14TB WD142KFGX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-16tb-wd161kfgx": {
+      "src": "/catalog-images/wd-red-pro-16tb-wd161kfgx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 16TB WD161KFGX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-18tb-wd181kfgx": {
+      "src": "/catalog-images/wd-red-pro-18tb-wd181kfgx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 18TB WD181KFGX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-20tb-wd202kfgx": {
+      "src": "/catalog-images/wd-red-pro-20tb-wd202kfgx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 20TB WD202KFGX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-22tb-wd221kfgx": {
+      "src": "/catalog-images/wd-red-pro-22tb-wd221kfgx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 22TB WD221KFGX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-24tb-wd241kfgx": {
+      "src": "/catalog-images/wd-red-pro-24tb-wd241kfgx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 24TB WD241KFGX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-4tb-wd4003ffbx": {
+      "src": "/catalog-images/wd-red-pro-4tb-wd4003ffbx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 4TB WD4003FFBX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    },
+    "wd-red-pro-8tb-wd8003ffbx": {
+      "src": "/catalog-images/wd-red-pro-8tb-wd8003ffbx-c1fdfeae521d.webp",
+      "width": 671,
+      "height": 960,
+      "alt": "Western Digital WD Red Pro 8TB WD8003FFBX",
+      "opaque": false,
+      "background": null,
+      "sourceUrl": "https://www.westerndigital.com/content/dam/store/en-us/assets/products/internal-storage/wd-red-pro-sata-hdd/gallery/wd-red-pro-10tb.png"
+    }
+  },
+  "brands": {
+    "aoostar": {
+      "icon": {
+        "src": "/brand-marks/aoostar-icon-237feb27d0fa.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/aoostar-logo-5d7b7892e861.webp",
+        "width": 453,
+        "height": 49,
+        "tone": "dark"
+      }
+    },
+    "asustor": {
+      "icon": {
+        "src": "/brand-marks/asustor-icon-79d8de314013.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/asustor-logo-67289d30d096.webp",
+        "width": 580,
+        "height": 150,
+        "tone": "dark"
+      }
+    },
+    "beelink": {
+      "icon": {
+        "src": "/brand-marks/beelink-icon-97b7bb0929b1.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/beelink-logo-f05ca311eae1.webp",
+        "width": 144,
+        "height": 48,
+        "tone": "dark"
+      }
+    },
+    "buffalo": {
+      "icon": {
+        "src": "/brand-marks/buffalo-icon-55b3dcf6e213.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/buffalo-logo-6e34f6921870.webp",
+        "width": 512,
+        "height": 150,
+        "tone": "dark"
+      }
+    },
+    "lincplus": {
+      "icon": {
+        "src": "/brand-marks/lincplus-icon-335955684396.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/lincplus-logo-2ad5ce94bf80.webp",
+        "width": 200,
+        "height": 64,
+        "tone": "dark"
+      }
+    },
+    "minisforum": {
+      "icon": {
+        "src": "/brand-marks/minisforum-icon-67c4aa013bfb.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/minisforum-logo-7210ece6f294.webp",
+        "width": 600,
+        "height": 144,
+        "tone": "light"
+      }
+    },
+    "qnap": {
+      "icon": {
+        "src": "/brand-marks/qnap-icon-2e8298e3afc5.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/qnap-logo-5fd92664c032.webp",
+        "width": 600,
+        "height": 102,
+        "tone": "dark"
+      }
+    },
+    "synology": {
+      "icon": {
+        "src": "/brand-marks/synology-icon-80735d3fda30.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/synology-logo-1202d1c25ab3.webp",
+        "width": 584,
+        "height": 150,
+        "tone": "dark"
+      }
+    },
+    "terramaster": {
+      "icon": {
+        "src": "/brand-marks/terramaster-icon-206e6d803374.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/terramaster-logo-76c2c8fda14b.webp",
+        "width": 280,
+        "height": 140,
+        "tone": "light"
+      }
+    },
+    "truenas": {
+      "icon": {
+        "src": "/brand-marks/truenas-icon-e59c40d6cfe8.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/truenas-logo-0a35a96e5eba.webp",
+        "width": 600,
+        "height": 101,
+        "tone": "dark"
+      }
+    },
+    "ubiquiti": {
+      "icon": {
+        "src": "/brand-marks/ubiquiti-icon-eb56768ca9ca.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/ubiquiti-logo-b9f495daab24.webp",
+        "width": 488,
+        "height": 150,
+        "tone": "dark"
+      }
+    },
+    "ugreen": {
+      "icon": {
+        "src": "/brand-marks/ugreen-icon-d843ab7a2dab.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/ugreen-logo-880580e7a7e6.webp",
+        "width": 600,
+        "height": 100,
+        "tone": "light"
+      }
+    },
+    "wd": {
+      "icon": {
+        "src": "/brand-marks/wd-icon-3cc8bfc6ad78.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/wd-logo-7af5f208af83.webp",
+        "width": 566,
+        "height": 150,
+        "tone": "dark"
+      }
+    },
+    "zimaspace": {
+      "icon": {
+        "src": "/brand-marks/zimaspace-icon-91e28be4ce9c.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/zimaspace-logo-a00ebecab84d.webp",
+        "width": 600,
+        "height": 128,
+        "tone": "light"
+      }
+    },
+    "zspace": {
+      "icon": {
+        "src": "/brand-marks/zspace-icon-b89a7d0c4625.webp",
+        "width": 256,
+        "height": 256,
+        "tone": "dark"
+      },
+      "logo": {
+        "src": "/brand-marks/zspace-logo-e92b21dbc221.webp",
+        "width": 270,
+        "height": 72,
+        "tone": "light"
+      }
+    }
+  }
+}

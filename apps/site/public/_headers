@@ -1,0 +1,25 @@
+# Cloudflare Workers Static Assets headers
+# Prevent search engines from indexing *.workers.dev preview deployments
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version-:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/catalog-images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/brand-marks/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/*
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY

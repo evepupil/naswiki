@@ -1,0 +1,4498 @@
+[
+  {
+    "id": "aoostar-r1-n100-m2-1",
+    "nas_id": "aoostar-r1-n100",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-r1-2bay-nas-intel-n100-mini-pc-with-w11-pro-lpddr4-16gb-ram-512gb-ssd",
+    "verified_date": "2026-12-24",
+    "notes": "Single storage M.2 2280 NVMe slot (also supports booting OS)."
+  },
+  {
+    "id": "aoostar-r7-5700u-m2-1",
+    "nas_id": "aoostar-r7-5700u",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-r7-2-bay-40t-nas-storage-amd-ryzen-7-5700u-mini-pc",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 NVMe slot."
+  },
+  {
+    "id": "aoostar-r7-5700u-m2-2",
+    "nas_id": "aoostar-r7-5700u",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-r7-2-bay-40t-nas-storage-amd-ryzen-7-5700u-mini-pc",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 NVMe slot."
+  },
+  {
+    "id": "aoostar-wtr-max-m2-1",
+    "nas_id": "aoostar-wtr-max",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-max-11-bay-nas-amd-r7-pro-8845hs",
+    "verified_date": "2026-12-24",
+    "notes": "Bottom motherboard OS slot electrically wired to PCIe 4.0 x2."
+  },
+  {
+    "id": "aoostar-wtr-max-m2-2",
+    "nas_id": "aoostar-wtr-max",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-max-11-bay-nas-amd-r7-pro-8845hs",
+    "verified_date": "2026-12-24",
+    "notes": "Front sled slot electrically wired to PCIe 4.0 x2."
+  },
+  {
+    "id": "aoostar-wtr-max-m2-3",
+    "nas_id": "aoostar-wtr-max",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-max-11-bay-nas-amd-r7-pro-8845hs",
+    "verified_date": "2026-12-24",
+    "notes": "Front sled slot electrically wired to PCIe 4.0 x2."
+  },
+  {
+    "id": "aoostar-wtr-max-m2-4",
+    "nas_id": "aoostar-wtr-max",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 1800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-max-11-bay-nas-amd-r7-pro-8845hs",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric front sled slot limited to PCIe 4.0 x1 (~1800 MB/s)."
+  },
+  {
+    "id": "aoostar-wtr-max-m2-5",
+    "nas_id": "aoostar-wtr-max",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 1800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-max-11-bay-nas-amd-r7-pro-8845hs",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric front sled slot limited to PCIe 4.0 x1 (~1800 MB/s)."
+  },
+  {
+    "id": "aoostar-wtr-pro-5825u-m2-1",
+    "nas_id": "aoostar-wtr-pro-5825u",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-pro-amd-ryzen-7-5825u-4-bay-nas-mini-pc",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 slot; suitable for OS boot or fast ZFS/Unraid cache pool."
+  },
+  {
+    "id": "aoostar-wtr-pro-5825u-m2-2",
+    "nas_id": "aoostar-wtr-pro-5825u",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-pro-amd-ryzen-7-5825u-4-bay-nas-mini-pc",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 slot; Unraid USB boot keeps both NVMe slots free for mirrored cache."
+  },
+  {
+    "id": "aoostar-wtr-pro-n100-m2-1",
+    "nas_id": "aoostar-wtr-pro-n100",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "teardown_verified",
+    "source_url": "https://aoostar.com/products/aoostar-wtr-pro-4-bay-intel-n100-nas-mini-pc",
+    "verified_date": "2026-12-24",
+    "notes": "Sole M.2 2280 NVMe slot on the N100 variant; Wi-Fi slot is M.2 2230 keyed separately."
+  },
+  {
+    "id": "aoostar-wtr-pro-n150-m2-1",
+    "nas_id": "aoostar-wtr-pro-n150",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://aoostar.com/pages/drives-systems",
+    "verified_date": "2026-12-24",
+    "notes": "Sole M.2 2280 NVMe slot on the Twin Lake N150 variant."
+  },
+  {
+    "id": "fs6712x-m2-1",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via ASM2806/ASM2812 PCIe switch upstream from N5105."
+  },
+  {
+    "id": "fs6712x-m2-2",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-3",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-4",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-5",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-6",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 6,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-7",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 7,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-8",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 8,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-9",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 9,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-10",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 10,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-11",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 11,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6712x-m2-12",
+    "nas_id": "asustor-flashstor-12-pro-fs6712x",
+    "slot_index": 12,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 850,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.asustor.com/en/product?p_id=80",
+    "verified_date": "2026-12-24",
+    "notes": "Shared via PCIe switch."
+  },
+  {
+    "id": "fs6706t-m2-1",
+    "nas_id": "asustor-flashstor-6-fs6706t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=79",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "fs6706t-m2-2",
+    "nas_id": "asustor-flashstor-6-fs6706t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=79",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "fs6706t-m2-3",
+    "nas_id": "asustor-flashstor-6-fs6706t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=79",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "fs6706t-m2-4",
+    "nas_id": "asustor-flashstor-6-fs6706t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=79",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "fs6706t-m2-5",
+    "nas_id": "asustor-flashstor-6-fs6706t",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=79",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "fs6706t-m2-6",
+    "nas_id": "asustor-flashstor-6-fs6706t",
+    "slot_index": 6,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=79",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as6702t-m2-1",
+    "nas_id": "asustor-lockerstor-2-gen2-as6702t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=76",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as6702t-m2-2",
+    "nas_id": "asustor-lockerstor-2-gen2-as6702t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=76",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as6702t-m2-3",
+    "nas_id": "asustor-lockerstor-2-gen2-as6702t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=76",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as6702t-m2-4",
+    "nas_id": "asustor-lockerstor-2-gen2-as6702t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=76",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as6704t-m2-1",
+    "nas_id": "asustor-lockerstor-4-gen2-as6704t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=77",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6704t-m2-2",
+    "nas_id": "asustor-lockerstor-4-gen2-as6704t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=77",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6704t-m2-3",
+    "nas_id": "asustor-lockerstor-4-gen2-as6704t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=77",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6704t-m2-4",
+    "nas_id": "asustor-lockerstor-4-gen2-as6704t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=77",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6804t-m2-1",
+    "nas_id": "asustor-lockerstor-4-gen3-as6804t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=88",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as6804t-m2-2",
+    "nas_id": "asustor-lockerstor-4-gen3-as6804t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=88",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as6804t-m2-3",
+    "nas_id": "asustor-lockerstor-4-gen3-as6804t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=88",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as6804t-m2-4",
+    "nas_id": "asustor-lockerstor-4-gen3-as6804t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=88",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as6706t-m2-1",
+    "nas_id": "asustor-lockerstor-6-gen2-as6706t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=78",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6706t-m2-2",
+    "nas_id": "asustor-lockerstor-6-gen2-as6706t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=78",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6706t-m2-3",
+    "nas_id": "asustor-lockerstor-6-gen2-as6706t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=78",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6706t-m2-4",
+    "nas_id": "asustor-lockerstor-6-gen2-as6706t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=78",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot on removable riser card."
+  },
+  {
+    "id": "as6806t-m2-1",
+    "nas_id": "asustor-lockerstor-6-gen3-as6806t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=89",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as6806t-m2-2",
+    "nas_id": "asustor-lockerstor-6-gen3-as6806t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=89",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as6806t-m2-3",
+    "nas_id": "asustor-lockerstor-6-gen3-as6806t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=89",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as6806t-m2-4",
+    "nas_id": "asustor-lockerstor-6-gen3-as6806t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=89",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "as5402t-m2-1",
+    "nas_id": "asustor-nimbustor-2-gen2-as5402t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=82",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as5402t-m2-2",
+    "nas_id": "asustor-nimbustor-2-gen2-as5402t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=82",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as5402t-m2-3",
+    "nas_id": "asustor-nimbustor-2-gen2-as5402t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=82",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as5402t-m2-4",
+    "nas_id": "asustor-nimbustor-2-gen2-as5402t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=82",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as5404t-m2-1",
+    "nas_id": "asustor-nimbustor-4-gen2-as5404t",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=85",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as5404t-m2-2",
+    "nas_id": "asustor-nimbustor-4-gen2-as5404t",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=85",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as5404t-m2-3",
+    "nas_id": "asustor-nimbustor-4-gen2-as5404t",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=85",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "as5404t-m2-4",
+    "nas_id": "asustor-nimbustor-4-gen2-as5404t",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.asustor.com/en/product?p_id=85",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "beelink-me-mini-m2-1",
+    "nas_id": "beelink-me-mini",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 950,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.virtualizationhowto.com/",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot; budget DRAM-less Gen3 drives recommended."
+  },
+  {
+    "id": "beelink-me-mini-m2-2",
+    "nas_id": "beelink-me-mini",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 950,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.virtualizationhowto.com/",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "beelink-me-mini-m2-3",
+    "nas_id": "beelink-me-mini",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 950,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.virtualizationhowto.com/",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "beelink-me-mini-m2-4",
+    "nas_id": "beelink-me-mini",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1750,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.virtualizationhowto.com/",
+    "verified_date": "2026-12-24",
+    "notes": "Primary OS-capable slot wired to PCIe 3.0 x2 (~1750 MB/s)."
+  },
+  {
+    "id": "beelink-me-mini-m2-5",
+    "nas_id": "beelink-me-mini",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 950,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.virtualizationhowto.com/",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "beelink-me-mini-m2-6",
+    "nas_id": "beelink-me-mini",
+    "slot_index": 6,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 950,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.virtualizationhowto.com/",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "beelink-me-pro-m2-1",
+    "nas_id": "beelink-me-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://www.bee-link.com/products/beelink-me-pro",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2 primary slot."
+  },
+  {
+    "id": "beelink-me-pro-m2-2",
+    "nas_id": "beelink-me-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 950,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.bee-link.com/products/beelink-me-pro",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "beelink-me-pro-m2-3",
+    "nas_id": "beelink-me-pro",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 950,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.bee-link.com/products/beelink-me-pro",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "lincstation-n1-m2-1",
+    "nas_id": "lincplus-lincstation-n1",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n1",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Celeron N5105."
+  },
+  {
+    "id": "lincstation-n1-m2-2",
+    "nas_id": "lincplus-lincstation-n1",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n1",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "lincstation-n1-m2-3",
+    "nas_id": "lincplus-lincstation-n1",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n1",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "lincstation-n1-m2-4",
+    "nas_id": "lincplus-lincstation-n1",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n1",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "lincstation-n2-m2-1",
+    "nas_id": "lincplus-lincstation-n2",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n2",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Intel N100."
+  },
+  {
+    "id": "lincstation-n2-m2-2",
+    "nas_id": "lincplus-lincstation-n2",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n2",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "lincstation-n2-m2-3",
+    "nas_id": "lincplus-lincstation-n2",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n2",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "lincstation-n2-m2-4",
+    "nas_id": "lincplus-lincstation-n2",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.lincplus.com.cn/pages/lincstation-n2",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "minisforum-n5-m2-1",
+    "nas_id": "minisforum-n5",
+    "slot_index": 1,
+    "form_factors": [
+      "2230",
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.minisforum.com/pages/n5-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "Primary PCIe 4.0 x4 slot (U.2 adapter compatible)."
+  },
+  {
+    "id": "minisforum-n5-m2-2",
+    "nas_id": "minisforum-n5",
+    "slot_index": 2,
+    "form_factors": [
+      "2230",
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.minisforum.com/pages/n5-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric secondary slot running PCIe 4.0 x2."
+  },
+  {
+    "id": "minisforum-n5-m2-3",
+    "nas_id": "minisforum-n5",
+    "slot_index": 3,
+    "form_factors": [
+      "2230",
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 1750,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.minisforum.com/pages/n5-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "Tertiary slot running PCIe 4.0 x1."
+  },
+  {
+    "id": "minisforum-n5-pro-m2-1",
+    "nas_id": "minisforum-n5-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2230",
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "Official Slot 1 wired at PCIe 4.0 x2 (~3500 MB/s; supports M.2 22110 or U.2 converter)."
+  },
+  {
+    "id": "minisforum-n5-pro-m2-2",
+    "nas_id": "minisforum-n5-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2230",
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 1750,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "Official Slot 2 wired at PCIe 4.0 x1 (~1750 MB/s)."
+  },
+  {
+    "id": "minisforum-n5-pro-m2-3",
+    "nas_id": "minisforum-n5-pro",
+    "slot_index": 3,
+    "form_factors": [
+      "2230",
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 1750,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "Official Slot 3 wired at PCIe 4.0 x1 (~1750 MB/s)."
+  },
+  {
+    "id": "minisforum-n5-pro-ai-m2-1",
+    "nas_id": "minisforum-n5-pro-ai",
+    "slot_index": 1,
+    "form_factors": [
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 4.0 x4 slot (5 total M.2 bays on MAX chassis)."
+  },
+  {
+    "id": "minisforum-n5-pro-ai-m2-2",
+    "nas_id": "minisforum-n5-pro-ai",
+    "slot_index": 2,
+    "form_factors": [
+      "2280",
+      "22110"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "minisforum-n5-pro-ai-m2-3",
+    "nas_id": "minisforum-n5-pro-ai",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 4.0 x2 slot."
+  },
+  {
+    "id": "minisforum-n5-pro-ai-m2-4",
+    "nas_id": "minisforum-n5-pro-ai",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 4.0 x2 slot."
+  },
+  {
+    "id": "minisforum-n5-pro-ai-m2-5",
+    "nas_id": "minisforum-n5-pro-ai",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 1750,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "community_consensus",
+    "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 4.0 x1 slot."
+  },
+  {
+    "id": "qnap-tbs-h574tx-m2-1",
+    "nas_id": "qnap-tbs-h574tx",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4.5,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tbs-h574tx/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "E1.S bay with pre-installed M.2 2280 adapter; PCIe Gen3 x2, max 4.5mm heatsink."
+  },
+  {
+    "id": "qnap-tbs-h574tx-m2-2",
+    "nas_id": "qnap-tbs-h574tx",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4.5,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tbs-h574tx/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "E1.S bay with M.2 2280 adapter; PCIe Gen3 x2."
+  },
+  {
+    "id": "qnap-tbs-h574tx-m2-3",
+    "nas_id": "qnap-tbs-h574tx",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4.5,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tbs-h574tx/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "E1.S bay with M.2 2280 adapter; PCIe Gen3 x2."
+  },
+  {
+    "id": "qnap-tbs-h574tx-m2-4",
+    "nas_id": "qnap-tbs-h574tx",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4.5,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tbs-h574tx/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "E1.S bay with M.2 2280 adapter; PCIe Gen3 x2."
+  },
+  {
+    "id": "qnap-tbs-h574tx-m2-5",
+    "nas_id": "qnap-tbs-h574tx",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4.5,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tbs-h574tx/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "E1.S bay with M.2 2280 adapter; PCIe Gen3 x2."
+  },
+  {
+    "id": "qnap-ts-253e-m2-1",
+    "nas_id": "qnap-ts-253e",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-253e/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x2 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-253e-m2-2",
+    "nas_id": "qnap-ts-253e",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-253e/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x2 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-262-m2-1",
+    "nas_id": "qnap-ts-262",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-262/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-262-m2-2",
+    "nas_id": "qnap-ts-262",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-262/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-264-m2-1",
+    "nas_id": "qnap-ts-264",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-264/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot; QNAP recommends heatsink under 68x20x10mm."
+  },
+  {
+    "id": "qnap-ts-264-m2-2",
+    "nas_id": "qnap-ts-264",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-264/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-364-m2-1",
+    "nas_id": "qnap-ts-364",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-364/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Upgraded PCIe Gen3 x2 M.2 2280 slot (2x the lanes of TS-264/TS-464)."
+  },
+  {
+    "id": "qnap-ts-364-m2-2",
+    "nas_id": "qnap-ts-364",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-364/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x2 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-435xeu-m2-1",
+    "nas_id": "qnap-ts-435xeu",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-435xeu/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-435xeu-m2-2",
+    "nas_id": "qnap-ts-435xeu",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-435xeu/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-453e-m2-1",
+    "nas_id": "qnap-ts-453e",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-453e/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x2 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-453e-m2-2",
+    "nas_id": "qnap-ts-453e",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-453e/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x2 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-462-m2-1",
+    "nas_id": "qnap-ts-462",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-462/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-462-m2-2",
+    "nas_id": "qnap-ts-462",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-462/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-464-m2-1",
+    "nas_id": "qnap-ts-464",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-464/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 M.2 slot; supports open storage pools and Qtier."
+  },
+  {
+    "id": "qnap-ts-464-m2-2",
+    "nas_id": "qnap-ts-464",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-464/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 M.2 slot."
+  },
+  {
+    "id": "qnap-ts-464eu-m2-1",
+    "nas_id": "qnap-ts-464eu",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-464eu/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-464eu-m2-2",
+    "nas_id": "qnap-ts-464eu",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-464eu/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-473a-m2-1",
+    "nas_id": "qnap-ts-473a",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-473a/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 slot; use QM2 card in PCIe x4 slot for faster NVMe throughput."
+  },
+  {
+    "id": "qnap-ts-473a-m2-2",
+    "nas_id": "qnap-ts-473a",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-473a/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 slot."
+  },
+  {
+    "id": "qnap-ts-664-m2-1",
+    "nas_id": "qnap-ts-664",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-664/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot; max recommended heatsink 68x20x10mm."
+  },
+  {
+    "id": "qnap-ts-664-m2-2",
+    "nas_id": "qnap-ts-664",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 10,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-664/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x1 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-673a-m2-1",
+    "nas_id": "qnap-ts-673a",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-673a/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 slot."
+  },
+  {
+    "id": "qnap-ts-673a-m2-2",
+    "nas_id": "qnap-ts-673a",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-673a/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 slot."
+  },
+  {
+    "id": "qnap-ts-855x-m2-1",
+    "nas_id": "qnap-ts-855x",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-855x/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe Gen3 x4 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-855x-m2-2",
+    "nas_id": "qnap-ts-855x",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3500,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-855x/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe Gen3 x4 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-ts-873a-m2-1",
+    "nas_id": "qnap-ts-873a",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-873a/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 slot."
+  },
+  {
+    "id": "qnap-ts-873a-m2-2",
+    "nas_id": "qnap-ts-873a",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/ts-873a/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Onboard PCIe Gen3 x1 slot."
+  },
+  {
+    "id": "qnap-tvs-h474-m2-1",
+    "nas_id": "qnap-tvs-h474",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tvs-h474/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x2 slot (unlike TVS-h674/h874 which feature PCIe Gen4 x4)."
+  },
+  {
+    "id": "qnap-tvs-h474-m2-2",
+    "nas_id": "qnap-tvs-h474",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tvs-h474/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe Gen3 x2 slot."
+  },
+  {
+    "id": "qnap-tvs-h674-m2-1",
+    "nas_id": "qnap-tvs-h674",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tvs-h674/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe Gen4 x4 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-tvs-h674-m2-2",
+    "nas_id": "qnap-tvs-h674",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tvs-h674/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe Gen4 x4 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-tvs-h874-m2-1",
+    "nas_id": "qnap-tvs-h874",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tvs-h874/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe Gen4 x4 M.2 2280 slot."
+  },
+  {
+    "id": "qnap-tvs-h874-m2-2",
+    "nas_id": "qnap-tvs-h874",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "official",
+    "source_url": "https://www.qnap.com/en/product/tvs-h874/specs/hardware",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe Gen4 x4 M.2 2280 slot."
+  },
+  {
+    "id": "synology-ds1522-plus-m2-1",
+    "nas_id": "synology-ds1522-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1522+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1; official pool requires Synology SNV3410."
+  },
+  {
+    "id": "synology-ds1522-plus-m2-2",
+    "nas_id": "synology-ds1522-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1522+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "synology-ds1525-plus-m2-1",
+    "nas_id": "synology-ds1525-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1300,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1525+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2; DSM 7.3+ keeps M.2 NVMe HCL restriction."
+  },
+  {
+    "id": "synology-ds1525-plus-m2-2",
+    "nas_id": "synology-ds1525-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1300,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1525+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2."
+  },
+  {
+    "id": "synology-ds1621-plus-m2-1",
+    "nas_id": "synology-ds1621-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1400,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1621+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2; located inside drive bay side wall."
+  },
+  {
+    "id": "synology-ds1621-plus-m2-2",
+    "nas_id": "synology-ds1621-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1400,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1621+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2."
+  },
+  {
+    "id": "synology-ds1621xs-plus-m2-1",
+    "nas_id": "synology-ds1621xs-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3100,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1621xs+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x4; officially SSD cache with HCL validation."
+  },
+  {
+    "id": "synology-ds1621xs-plus-m2-2",
+    "nas_id": "synology-ds1621xs-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3100,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1621xs+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x4."
+  },
+  {
+    "id": "synology-ds1821-plus-m2-1",
+    "nas_id": "synology-ds1821-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1400,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1821+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2 inside drive bay wall."
+  },
+  {
+    "id": "synology-ds1821-plus-m2-2",
+    "nas_id": "synology-ds1821-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1400,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1821+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2."
+  },
+  {
+    "id": "synology-ds1823xs-plus-m2-1",
+    "nas_id": "synology-ds1823xs-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3100,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1823xs+",
+    "verified_date": "2026-12-24",
+    "notes": "Higher-bandwidth M.2 NVMe slot; xs+ line strictly requires Synology HCL drives."
+  },
+  {
+    "id": "synology-ds1823xs-plus-m2-2",
+    "nas_id": "synology-ds1823xs-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3100,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1823xs+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x4; HCL-locked."
+  },
+  {
+    "id": "synology-ds1825-plus-m2-1",
+    "nas_id": "synology-ds1825-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1300,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1825+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2; DSM 7.3+ keeps M.2 NVMe HCL restriction."
+  },
+  {
+    "id": "synology-ds1825-plus-m2-2",
+    "nas_id": "synology-ds1825-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1300,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS1825+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2."
+  },
+  {
+    "id": "synology-ds423-plus-m2-1",
+    "nas_id": "synology-ds423-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS423+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot; official storage pool limited to Synology SNV3410."
+  },
+  {
+    "id": "synology-ds423-plus-m2-2",
+    "nas_id": "synology-ds423-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS423+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "synology-ds425-plus-m2-1",
+    "nas_id": "synology-ds425-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS425+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1; DSM 7.3+ requires Synology HCL NVMe drives for pool or cache."
+  },
+  {
+    "id": "synology-ds425-plus-m2-2",
+    "nas_id": "synology-ds425-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS425+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1; HCL-locked on DSM 7.3+."
+  },
+  {
+    "id": "synology-ds720-plus-m2-1",
+    "nas_id": "synology-ds720-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS720+",
+    "verified_date": "2026-12-24",
+    "notes": "Officially limited to SSD cache; 007revad script unlocks volume usage."
+  },
+  {
+    "id": "synology-ds720-plus-m2-2",
+    "nas_id": "synology-ds720-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS720+",
+    "verified_date": "2026-12-24",
+    "notes": "Officially limited to SSD cache."
+  },
+  {
+    "id": "synology-ds723-plus-m2-1",
+    "nas_id": "synology-ds723-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS723+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1; official pool requires Synology SNV3410."
+  },
+  {
+    "id": "synology-ds723-plus-m2-2",
+    "nas_id": "synology-ds723-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS723+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "synology-ds725-plus-m2-1",
+    "nas_id": "synology-ds725-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS725+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1; DSM 7.3+ requires Synology HCL NVMe drives."
+  },
+  {
+    "id": "synology-ds725-plus-m2-2",
+    "nas_id": "synology-ds725-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS725+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "synology-ds920-plus-m2-1",
+    "nas_id": "synology-ds920-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS920+",
+    "verified_date": "2026-12-24",
+    "notes": "Officially limited to SSD cache; 007revad script enables storage pool usage."
+  },
+  {
+    "id": "synology-ds920-plus-m2-2",
+    "nas_id": "synology-ds920-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS920+",
+    "verified_date": "2026-12-24",
+    "notes": "Officially limited to SSD cache."
+  },
+  {
+    "id": "synology-ds923-plus-m2-1",
+    "nas_id": "synology-ds923-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS923+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot; HCL required for official NVMe volume creation."
+  },
+  {
+    "id": "synology-ds923-plus-m2-2",
+    "nas_id": "synology-ds923-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS923+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 slot."
+  },
+  {
+    "id": "synology-ds925-plus-m2-1",
+    "nas_id": "synology-ds925-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1300,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS925+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2 lanes (~1200-1300 MB/s real-world); DSM 7.3+ still enforces Synology HCL/brand drives for pools and cache."
+  },
+  {
+    "id": "synology-ds925-plus-m2-2",
+    "nas_id": "synology-ds925-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1300,
+    "allowed_usage": "hcl_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "official",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS925+",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2 lanes; official pools require Synology SNV3410 series unless unlocked via community script."
+  },
+  {
+    "id": "terramaster-f2-423-m2-1",
+    "nas_id": "terramaster-f2-423",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f2-423.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f2-423-m2-2",
+    "nas_id": "terramaster-f2-423",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f2-423.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f2-424-m2-1",
+    "nas_id": "terramaster-f2-424",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f2-424.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f2-424-m2-2",
+    "nas_id": "terramaster-f2-424",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f2-424.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f4-423-m2-1",
+    "nas_id": "terramaster-f4-423",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-423.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f4-423-m2-2",
+    "nas_id": "terramaster-f4-423",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-423.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f4-424-m2-1",
+    "nas_id": "terramaster-f4-424",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-424.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f4-424-m2-2",
+    "nas_id": "terramaster-f4-424",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-424.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f4-424-max-m2-1",
+    "nas_id": "terramaster-f4-424-max",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-424-max.html",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f4-424-max-m2-2",
+    "nas_id": "terramaster-f4-424-max",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-424-max.html",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f4-424-pro-m2-1",
+    "nas_id": "terramaster-f4-424-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-424-pro.html",
+    "verified_date": "2026-12-24",
+    "notes": "Single PCIe 3.0 lane caps sequential throughput below 1000 MB/s; avoid overpaying for Gen4/Gen5 drives."
+  },
+  {
+    "id": "terramaster-f4-424-pro-m2-2",
+    "nas_id": "terramaster-f4-424-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f4-424-pro.html",
+    "verified_date": "2026-12-24",
+    "notes": "Single PCIe 3.0 lane; sufficient for Docker metadata and app pools."
+  },
+  {
+    "id": "terramaster-f6-424-m2-1",
+    "nas_id": "terramaster-f6-424",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f6-424.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f6-424-m2-2",
+    "nas_id": "terramaster-f6-424",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f6-424.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f6-424-max-m2-1",
+    "nas_id": "terramaster-f6-424-max",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f6-424-max.html",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f6-424-max-m2-2",
+    "nas_id": "terramaster-f6-424-max",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f6-424-max.html",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-1",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (1 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-2",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (2 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-3",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (3 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-4",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (4 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-5",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (5 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-6",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 6,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (6 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-7",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 7,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (7 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-m2-8",
+    "nas_id": "terramaster-f8-ssd",
+    "slot_index": 8,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (8 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-1",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (1 of 8); avoid paying extra for Gen4/Gen5 drives."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-2",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (2 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-3",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (3 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-4",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (4 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-5",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 5,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (5 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-6",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 6,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (6 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-7",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 7,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (7 of 8)."
+  },
+  {
+    "id": "terramaster-f8-ssd-plus-m2-8",
+    "nas_id": "terramaster-f8-ssd-plus",
+    "slot_index": 8,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.terra-master.com/global/products/homesoho-nas/f8-ssd-plus.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 bay (8 of 8)."
+  },
+  {
+    "id": "terramaster-t12-450-m2-1",
+    "nas_id": "terramaster-t12-450",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/smallmedium-businesses-nas/t12-450.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot for Hyper Cache / SSD pool."
+  },
+  {
+    "id": "terramaster-t12-450-m2-2",
+    "nas_id": "terramaster-t12-450",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/smallmedium-businesses-nas/t12-450.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot for Hyper Cache / SSD pool."
+  },
+  {
+    "id": "terramaster-t6-423-m2-1",
+    "nas_id": "terramaster-t6-423",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/smallmedium-businesses-nas/t6-423.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-t6-423-m2-2",
+    "nas_id": "terramaster-t6-423",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 5,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/smallmedium-businesses-nas/t6-423.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot."
+  },
+  {
+    "id": "terramaster-t9-450-m2-1",
+    "nas_id": "terramaster-t9-450",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/smallmedium-businesses-nas/t9-450.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot for Hyper Cache / SSD pool."
+  },
+  {
+    "id": "terramaster-t9-450-m2-2",
+    "nas_id": "terramaster-t9-450",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 6,
+    "confidence": "official",
+    "source_url": "https://www.terra-master.com/global/products/smallmedium-businesses-nas/t9-450.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 M.2 2280 slot for Hyper Cache / SSD pool."
+  },
+  {
+    "id": "ubiquiti-unas-4-m2-1",
+    "nas_id": "ubiquiti-unas-4",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://store.ui.com/us/en/products/unas-4",
+    "verified_date": "2026-12-24",
+    "notes": "Dedicated M.2 NVMe cache slot under UniFi Drive."
+  },
+  {
+    "id": "ubiquiti-unas-4-m2-2",
+    "nas_id": "ubiquiti-unas-4",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://store.ui.com/us/en/products/unas-4",
+    "verified_date": "2026-12-24",
+    "notes": "Dedicated M.2 NVMe cache slot under UniFi Drive."
+  },
+  {
+    "id": "ubiquiti-unas-pro-4-m2-1",
+    "nas_id": "ubiquiti-unas-pro-4",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://store.ui.com/us/en/products/unas-pro-4",
+    "verified_date": "2026-12-24",
+    "notes": "Dedicated M.2 NVMe cache slot under UniFi Drive."
+  },
+  {
+    "id": "ubiquiti-unas-pro-4-m2-2",
+    "nas_id": "ubiquiti-unas-pro-4",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "official",
+    "source_url": "https://store.ui.com/us/en/products/unas-pro-4",
+    "verified_date": "2026-12-24",
+    "notes": "Dedicated M.2 NVMe cache slot under UniFi Drive."
+  },
+  {
+    "id": "ubiquiti-unas-pro-8-m2-1",
+    "nas_id": "ubiquiti-unas-pro-8",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://store.ui.com/us/en/products/unas-pro-8",
+    "verified_date": "2026-12-24",
+    "notes": "Dedicated M.2 NVMe cache bay under UniFi Drive."
+  },
+  {
+    "id": "ubiquiti-unas-pro-8-m2-2",
+    "nas_id": "ubiquiti-unas-pro-8",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "cache_only",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://store.ui.com/us/en/products/unas-pro-8",
+    "verified_date": "2026-12-24",
+    "notes": "Dedicated M.2 NVMe cache bay under UniFi Drive."
+  },
+  {
+    "id": "ugreen-dx4600-pro-m2-1",
+    "nas_id": "ugreen-dx4600-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "community_consensus",
+    "source_url": "https://www.ugnas.com/products-detail/id-29.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Celeron N5105 platform."
+  },
+  {
+    "id": "ugreen-dx4600-pro-m2-2",
+    "nas_id": "ugreen-dx4600-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "community_consensus",
+    "source_url": "https://www.ugnas.com/products-detail/id-29.html",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  },
+  {
+    "id": "ugreen-dxp2800-m2-1",
+    "nas_id": "ugreen-dxp2800",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp2800-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2 lane allocation constrained by N100 total PCIe lanes; thin bottom hatch limits heatsink height."
+  },
+  {
+    "id": "ugreen-dxp2800-m2-2",
+    "nas_id": "ugreen-dxp2800",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp2800-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Secondary slot shares N100 PCH lanes at PCIe 3.0 x1."
+  },
+  {
+    "id": "ugreen-dxp4800-m2-1",
+    "nas_id": "ugreen-dxp4800",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp4800-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2 due to N100 PCIe lane budget."
+  },
+  {
+    "id": "ugreen-dxp4800-m2-2",
+    "nas_id": "ugreen-dxp4800",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp4800-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 lane allocation."
+  },
+  {
+    "id": "ugreen-dxp4800-plus-m2-1",
+    "nas_id": "ugreen-dxp4800-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp4800-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Primary full-speed PCIe 4.0 x4 slot; thin bottom cover limits heatsink height to low-profile thermal pads."
+  },
+  {
+    "id": "ugreen-dxp4800-plus-m2-2",
+    "nas_id": "ugreen-dxp4800-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp4800-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric secondary slot electrically wired to PCIe 3.0 x2; RAID1 across both slots runs at Slot 2 bandwidth."
+  },
+  {
+    "id": "ugreen-dxp4800-pro-m2-1",
+    "nas_id": "ugreen-dxp4800-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.ugnas.com/products-detail/id-48.html",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot on i3-1315U revision."
+  },
+  {
+    "id": "ugreen-dxp4800-pro-m2-2",
+    "nas_id": "ugreen-dxp4800-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.ugnas.com/products-detail/id-48.html",
+    "verified_date": "2026-12-24",
+    "notes": "Second PCIe 4.0 x4 slot on DXP4800 Pro."
+  },
+  {
+    "id": "ugreen-dxp480t-plus-m2-1",
+    "nas_id": "ugreen-dxp480t-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Primary tier full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "ugreen-dxp480t-plus-m2-2",
+    "nas_id": "ugreen-dxp480t-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Primary tier full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "ugreen-dxp480t-plus-m2-3",
+    "nas_id": "ugreen-dxp480t-plus",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric secondary tier wired to PCIe 3.0 x2 (~1700-1900 MB/s)."
+  },
+  {
+    "id": "ugreen-dxp480t-plus-m2-4",
+    "nas_id": "ugreen-dxp480t-plus",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric secondary tier wired to PCIe 3.0 x2 (~1700-1900 MB/s)."
+  },
+  {
+    "id": "ugreen-dxp6800-pro-m2-1",
+    "nas_id": "ugreen-dxp6800-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp6800-pro-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "ugreen-dxp6800-pro-m2-2",
+    "nas_id": "ugreen-dxp6800-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp6800-pro-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric secondary slot wired to PCIe 3.0 x2."
+  },
+  {
+    "id": "ugreen-dxp8800-plus-m2-1",
+    "nas_id": "ugreen-dxp8800-plus",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp8800-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Primary full-speed PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "ugreen-dxp8800-plus-m2-2",
+    "nas_id": "ugreen-dxp8800-plus",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp8800-plus-nas-storage",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric secondary slot electrically limited to PCIe 3.0 x2."
+  },
+  {
+    "id": "ugreen-dxp8800-pro-m2-1",
+    "nas_id": "ugreen-dxp8800-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 4,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 7000,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.ugnas.com/products-detail/id-34.html",
+    "verified_date": "2026-12-24",
+    "notes": "Primary PCIe 4.0 x4 slot."
+  },
+  {
+    "id": "ugreen-dxp8800-pro-m2-2",
+    "nas_id": "ugreen-dxp8800-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2.5,
+    "confidence": "teardown_verified",
+    "source_url": "https://www.ugnas.com/products-detail/id-34.html",
+    "verified_date": "2026-12-24",
+    "notes": "Asymmetric secondary slot wired to PCIe 3.0 x2."
+  },
+  {
+    "id": "zimaboard-2-kit-m2-1",
+    "nas_id": "zimaspace-zimaboard-2-nas-kit",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3000,
+    "allowed_usage": "os_and_pool",
+    "heatsink_clearance_mm": 8,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zimaspace.com/products/single-board-server",
+    "verified_date": "2026-12-24",
+    "notes": "Via bundled PCIe-to-M.2 adapter card in Mini NAS Kit."
+  },
+  {
+    "id": "zimacube-m2-1",
+    "nas_id": "zimaspace-zimacube",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "7th-bay M.2 cartridge shares ~800 MB/s bandwidth on standard i3-1215U model."
+  },
+  {
+    "id": "zimacube-m2-2",
+    "nas_id": "zimaspace-zimacube",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "7th-bay M.2 cartridge."
+  },
+  {
+    "id": "zimacube-m2-3",
+    "nas_id": "zimaspace-zimacube",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "7th-bay M.2 cartridge."
+  },
+  {
+    "id": "zimacube-m2-4",
+    "nas_id": "zimaspace-zimacube",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "7th-bay M.2 cartridge."
+  },
+  {
+    "id": "zimacube-creator-m2-1",
+    "nas_id": "zimaspace-zimacube-creator",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge."
+  },
+  {
+    "id": "zimacube-creator-m2-2",
+    "nas_id": "zimaspace-zimacube-creator",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge."
+  },
+  {
+    "id": "zimacube-creator-m2-3",
+    "nas_id": "zimaspace-zimacube-creator",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge."
+  },
+  {
+    "id": "zimacube-creator-m2-4",
+    "nas_id": "zimaspace-zimacube-creator",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge."
+  },
+  {
+    "id": "zimacube-pro-m2-1",
+    "nas_id": "zimaspace-zimacube-pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge (~3200 MB/s total shared on Pro)."
+  },
+  {
+    "id": "zimacube-pro-m2-2",
+    "nas_id": "zimaspace-zimacube-pro",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge."
+  },
+  {
+    "id": "zimacube-pro-m2-3",
+    "nas_id": "zimaspace-zimacube-pro",
+    "slot_index": 3,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge."
+  },
+  {
+    "id": "zimacube-pro-m2-4",
+    "nas_id": "zimaspace-zimacube-pro",
+    "slot_index": 4,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "official",
+    "source_url": "https://www.zimaspace.com/products/cube-personal-cloud",
+    "verified_date": "2026-12-24",
+    "notes": "High-speed 7th-bay cartridge."
+  },
+  {
+    "id": "zspace-q4-m2-1",
+    "nas_id": "zspace-q4",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/q4",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Intel N95."
+  },
+  {
+    "id": "zspace-q4-m2-2",
+    "nas_id": "zspace-q4",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/q4",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Intel N95."
+  },
+  {
+    "id": "zspace-t2-m2-1",
+    "nas_id": "zspace-t2",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/t2",
+    "verified_date": "2026-12-24",
+    "notes": "Thin portable chassis; use bare single-sided NVMe SSD with thin pad."
+  },
+  {
+    "id": "zspace-t2-m2-2",
+    "nas_id": "zspace-t2",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/t2",
+    "verified_date": "2026-12-24",
+    "notes": "Thin portable chassis."
+  },
+  {
+    "id": "zspace-t2s-m2-1",
+    "nas_id": "zspace-t2s",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/t2s",
+    "verified_date": "2026-12-24",
+    "notes": "Upgraded RK3588C PCIe bandwidth over original T2."
+  },
+  {
+    "id": "zspace-t2s-m2-2",
+    "nas_id": "zspace-t2s",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 2,
+    "effective_max_mbps": 1700,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 2,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/t2s",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x2."
+  },
+  {
+    "id": "zspace-z2pro-m2-1",
+    "nas_id": "zspace-z2pro",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 800,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z2pro",
+    "verified_date": "2026-12-24",
+    "notes": "Single M.2 NVMe slot limited by RK3568 PCIe lanes."
+  },
+  {
+    "id": "zspace-z423-flag-m2-1",
+    "nas_id": "zspace-z423-flagship",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z423",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 slot on Ryzen 7 5825U."
+  },
+  {
+    "id": "zspace-z423-flag-m2-2",
+    "nas_id": "zspace-z423-flagship",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z423",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 slot."
+  },
+  {
+    "id": "zspace-z423-std-m2-1",
+    "nas_id": "zspace-z423-standard",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z423",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 slot on Ryzen 5 5625U."
+  },
+  {
+    "id": "zspace-z423-std-m2-2",
+    "nas_id": "zspace-z423-standard",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 4,
+    "effective_max_mbps": 3200,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 4,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z423",
+    "verified_date": "2026-12-24",
+    "notes": "Full-speed PCIe 3.0 x4 slot."
+  },
+  {
+    "id": "zspace-z4pro-16g-perf-m2-1",
+    "nas_id": "zspace-z4pro-16g-perf",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z4pro",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on i3-N305."
+  },
+  {
+    "id": "zspace-z4pro-16g-perf-m2-2",
+    "nas_id": "zspace-z4pro-16g-perf",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z4pro",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on i3-N305."
+  },
+  {
+    "id": "zspace-z4pro-8g-m2-1",
+    "nas_id": "zspace-z4pro-8g",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z4pro",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Intel N97."
+  },
+  {
+    "id": "zspace-z4pro-8g-m2-2",
+    "nas_id": "zspace-z4pro-8g",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z4pro",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Intel N97."
+  },
+  {
+    "id": "zspace-z4s-m2-1",
+    "nas_id": "zspace-z4s",
+    "slot_index": 1,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z4s",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1 on Celeron N5105."
+  },
+  {
+    "id": "zspace-z4s-m2-2",
+    "nas_id": "zspace-z4s",
+    "slot_index": 2,
+    "form_factors": [
+      "2280"
+    ],
+    "interface_type": "nvme_pcie",
+    "pcie_gen": 3,
+    "pcie_lanes": 1,
+    "effective_max_mbps": 900,
+    "allowed_usage": "open_pool",
+    "heatsink_clearance_mm": 3.5,
+    "confidence": "community_consensus",
+    "source_url": "https://www.zspace.cn/z4s",
+    "verified_date": "2026-12-24",
+    "notes": "PCIe 3.0 x1."
+  }
+]

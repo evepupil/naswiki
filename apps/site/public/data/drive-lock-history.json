@@ -1,0 +1,190 @@
+[
+  {
+    "id": "synology-2025-10-dsm73-sata-reversal",
+    "brand_id": "synology",
+    "event_date": "2025-10-08",
+    "os_version": "DSM 7.3",
+    "affected_models": [
+      "DS225+",
+      "DS425+",
+      "DS925+",
+      "DS1525+",
+      "DS1825+"
+    ],
+    "policy_area": "sata_drive_lock",
+    "severity": "partial_reversal",
+    "title_en": "DSM 7.3 Reverses SATA Drive Lock While Keeping M.2 NVMe HCL Restriction",
+    "summary_en": "Synology DSM 7.3 restored third-party 3.5-inch and 2.5-inch SATA drive pool creation on 2025 Plus models. However, M.2 NVMe storage pools and caches remain restricted to HCL-certified drives unless unlocked with community scripts.",
+    "source_url": "https://www.synology.com/en-global/releaseNote/DSM",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "synology-2025-04-ds925-hardware-changes",
+    "brand_id": "synology",
+    "event_date": "2025-04-23",
+    "os_version": "DSM 7.2.2",
+    "affected_models": [
+      "DS925+",
+      "DX525"
+    ],
+    "policy_area": "hardware_change",
+    "severity": "restrictive",
+    "title_en": "DS925+ Removes Mini 10GbE Slot and Switches Expansion to Proprietary USB-C DX525",
+    "summary_en": "While upgrading networking to dual 2.5GbE, DS925+ dropped the E10G22-T1-Mini 10GbE upgrade bay from DS923+ and adopted a proprietary USB-C port for the DX525 expansion unit.",
+    "source_url": "https://www.synology.cn/zh-cn/products/DS925+",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "synology-2025-04-plus-drive-lock",
+    "brand_id": "synology",
+    "event_date": "2025-04-16",
+    "os_version": "DSM 7.2.2",
+    "affected_models": [
+      "DS225+",
+      "DS425+",
+      "DS925+",
+      "DS1525+",
+      "DS1825+"
+    ],
+    "policy_area": "sata_drive_lock",
+    "severity": "restrictive",
+    "title_en": "Synology 2025 Plus Series Launches with Strict First-Party Drive Lock",
+    "summary_en": "Synology initially required Synology-branded or HCL-certified SATA and M.2 drives to create new storage pools and read full SMART attributes on 2025 Plus models.",
+    "source_url": "https://www.synology.com/en-global/releaseNote/DSM",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "synology-2024-08-video-station-removal",
+    "brand_id": "synology",
+    "event_date": "2024-08-26",
+    "os_version": "DSM 7.2.2",
+    "affected_models": [
+      "All DSM 7.2.2 Models"
+    ],
+    "policy_area": "software_deprecation",
+    "severity": "restrictive",
+    "title_en": "DSM 7.2.2 Removes Video Station and Server-Side HEVC/AAC Decoding",
+    "summary_en": "Synology deprecated Video Station and shifted H.265/AVC/VC-1 processing to client devices, increasing reliance on Plex Pass or Jellyfin with Intel QuickSync hardware.",
+    "source_url": "https://www.synology.com/en-global/releaseNote/DSM",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "ugreen-2024-03-third-party-os-pledge",
+    "brand_id": "ugreen",
+    "event_date": "2024-03-26",
+    "os_version": "UGOS Pro 1.0+",
+    "affected_models": [
+      "DXP2800",
+      "DXP4800",
+      "DXP4800 Plus",
+      "DXP6800 Pro",
+      "DXP8800 Plus"
+    ],
+    "policy_area": "sata_drive_lock",
+    "severity": "open",
+    "title_en": "UGREEN Commits to Zero Drive Lock and Third-Party OS Boot Support on NASync DXP",
+    "summary_en": "UGREEN officially permitted installing TrueNAS SCALE or Unraid on NASync DXP x86 models without voiding chassis hardware warranty, keeping SATA and M.2 NVMe pools open.",
+    "source_url": "https://nas.ugreen.com",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "qnap-open-compatibility-policy",
+    "brand_id": "qnap",
+    "event_date": "2024-01-10",
+    "os_version": "QTS 5.2 / QuTS hero h5.2",
+    "affected_models": [
+      "TS-x64",
+      "TS-x73A",
+      "TVS-h474",
+      "TVS-h674",
+      "TVS-h874"
+    ],
+    "policy_area": "sata_drive_lock",
+    "severity": "open",
+    "title_en": "QNAP Maintains Open SATA & M.2 Compatibility Matrix with Public JSON Index",
+    "summary_en": "QNAP publishes a machine-readable compatibility database and allows third-party SATA HDDs and PCIe NVMe SSDs for storage pools without vendor firmware lockouts.",
+    "source_url": "https://www.qnap.com/en/compatibility/",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "synology-2023-03-m2-hcl-pool-lock",
+    "brand_id": "synology",
+    "event_date": "2023-03-14",
+    "os_version": "DSM 7.2",
+    "affected_models": [
+      "DS923+",
+      "DS723+",
+      "DS1522+",
+      "DS423+"
+    ],
+    "policy_area": "m2_nvme_lock",
+    "severity": "restrictive",
+    "title_en": "DSM 7.2 Restricts Native M.2 NVMe Storage Pools to Synology SNV Series SSDs",
+    "summary_en": "Although DSM 7.2 officially unlocked M.2 NVMe storage pools on select Plus units, pool creation stayed locked to Synology-branded SNV3400/3410 drives unless unlocked via community scripts.",
+    "source_url": "https://www.synology.com/en-global/releaseNote/DSM",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "synology-2021-xs-plus-drive-lock",
+    "brand_id": "synology",
+    "event_date": "2021-01-28",
+    "os_version": "DSM 6.2.4 / 7.0",
+    "affected_models": [
+      "DS1621xs+",
+      "RS1221+",
+      "RS2421+",
+      "RS2821RP+"
+    ],
+    "policy_area": "sata_drive_lock",
+    "severity": "restrictive",
+    "title_en": "Synology Introduces First-Party Drive Lock on Rackmount & XS+ Enterprise Models",
+    "summary_en": "Starting with 2021 XS+ and enterprise rackmount units, Synology restricted full storage pool health warnings and firmware updates to Synology HAT5300 and HCL-validated drives.",
+    "source_url": "https://www.synology.com/en-global/compatibility",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "wd-2020-06-red-plus-cmr-split",
+    "brand_id": "wd",
+    "event_date": "2020-06-24",
+    "os_version": null,
+    "affected_models": [
+      "WD Red Plus",
+      "WD Red Pro",
+      "WD Red"
+    ],
+    "policy_area": "hardware_change",
+    "severity": "partial_reversal",
+    "title_en": "Western Digital Launches WD Red Plus Branding for All-CMR NAS Drives",
+    "summary_en": "WD split its NAS lineup into WD Red (SMR up to 6TB), WD Red Plus (100% CMR), and WD Red Pro (100% CMR 7200 RPM), publishing explicit recording technology labels on datasheets.",
+    "source_url": "https://www.westerndigital.com/products/internal-drives/wd-red-plus-sata-3-5-hdd",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "id": "wd-2020-04-red-smr-disclosure",
+    "brand_id": "wd",
+    "event_date": "2020-04-14",
+    "os_version": null,
+    "affected_models": [
+      "WD20EFAX",
+      "WD30EFAX",
+      "WD40EFAX",
+      "WD60EFAX"
+    ],
+    "policy_area": "hardware_change",
+    "severity": "restrictive",
+    "title_en": "Western Digital Confirms Undisclosed DM-SMR in 2TB–6TB WD Red EFAX Drives",
+    "summary_en": "Following community reports of ZFS resilver timeouts, Western Digital acknowledged that 2TB–6TB WD Red EFAX drives used device-managed SMR while 8TB+ EFAX units remained CMR.",
+    "source_url": "https://blog.westerndigital.com/wd-red-nas-drives/",
+    "confidence": "official",
+    "verified_date": "2026-12-24"
+  }
+]

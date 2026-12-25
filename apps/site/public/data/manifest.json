@@ -1,0 +1,170 @@
+{
+  "dataset_name": "open-nas-specs",
+  "schema_version": 1,
+  "generated_at": "2026-12-25T17:14:31.233Z",
+  "site_url": "https://naswiki.com",
+  "commercial_tracking_free": true,
+  "licenses": {
+    "code": "MIT",
+    "data": "CC-BY-4.0"
+  },
+  "verification_stats": {
+    "brands": 15,
+    "nas_models": 132,
+    "cpu_profiles": 61,
+    "nas_m2_slots": 249,
+    "policy_timeline": 10,
+    "hdds_total": 49,
+    "hdds_cmr": 40,
+    "hdds_smr": 9,
+    "nas_confidence_breakdown": {
+      "official": 114,
+      "teardown_verified": 11,
+      "community_consensus": 7,
+      "unverified": 0
+    },
+    "latest_verified_date": "2026-12-24"
+  },
+  "files": [
+    {
+      "filename": "models.json",
+      "format": "json",
+      "description": "Full NAS hardware specs including physical RAM slots, unofficial RAM ceilings, drive lock policies, and measured power.",
+      "record_count": 132,
+      "bytes": 297400,
+      "sha256": "030f46396fd39a58cf39ce27095da9544370cedc597d822f7cab78a304d9d4d3",
+      "json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "brand_id",
+            "model_name",
+            "cpu_id",
+            "bays_35_sata",
+            "sata_drive_lock_policy",
+            "m2_drive_lock_policy",
+            "ram_slots_total",
+            "ram_official_max_gb",
+            "confidence",
+            "source_urls",
+            "verified_date"
+          ]
+        }
+      }
+    },
+    {
+      "filename": "models.csv",
+      "format": "csv",
+      "description": "Tabular CSV mirror of open-nas-specs models.json for spreadsheet and Python/R analysis.",
+      "record_count": 132,
+      "bytes": 50854,
+      "sha256": "9ca6d44d6628f66c9dd32c893dfd737b730b0343e0f02e948fa2a1e74a2131dd"
+    },
+    {
+      "filename": "cpu-profiles.json",
+      "format": "json",
+      "description": "NAS CPU hardware transcoding matrix covering iGPU, 4K HDR tone mapping, AV1, and Immich acceleration.",
+      "record_count": 61,
+      "bytes": 53873,
+      "sha256": "1bff5da3cc84657e5c50b8e948d3c785c16eace3b9c6e85981a1601175cd4d5d",
+      "json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "vendor",
+            "has_igpu",
+            "est_4k_streams",
+            "hdr_tone_mapping_tier",
+            "immich_accel",
+            "source_url",
+            "verified_date"
+          ]
+        }
+      }
+    },
+    {
+      "filename": "m2-slots.json",
+      "format": "json",
+      "description": "Per-slot M.2 NVMe PCIe generation, lane count, effective bandwidth ceiling, and pool eligibility.",
+      "record_count": 249,
+      "bytes": 128097,
+      "sha256": "b8562f6b78dece74cf178ac1151570730681e1737fccedd45436c725eceed8bb",
+      "json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "nas_id",
+            "slot_index",
+            "interface_type",
+            "effective_max_mbps",
+            "allowed_usage",
+            "source_url",
+            "verified_date"
+          ]
+        }
+      }
+    },
+    {
+      "filename": "drive-lock-history.json",
+      "format": "json",
+      "description": "Chronological vendor drive-lock policy timeline including Synology 2025 lock and DSM 7.3 SATA reversal.",
+      "record_count": 10,
+      "bytes": 7411,
+      "sha256": "1ad56cf63d336514805cff98c75dd92b1aedb201c0429ed813454e505380992a",
+      "json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "brand_id",
+            "event_date",
+            "policy_area",
+            "severity",
+            "title_en",
+            "summary_en",
+            "source_url",
+            "verified_date"
+          ]
+        }
+      }
+    },
+    {
+      "filename": "hdd-cmr-smr.json",
+      "format": "json",
+      "description": "Model-suffix accurate CMR vs SMR NAS drive safety index with TLER/ERC flags and CMR replacements (zero commercial tracking).",
+      "record_count": 49,
+      "bytes": 46809,
+      "sha256": "ced147723192fbd6732849d483607f1f8b96f0bcd4b9d000aaea674f44800e16",
+      "json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "brand",
+            "series",
+            "model_code",
+            "capacity_tb",
+            "recording_tech",
+            "raid_safe",
+            "source_url",
+            "verified_date"
+          ]
+        }
+      }
+    }
+  ]
+}

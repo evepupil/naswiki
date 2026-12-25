@@ -1,0 +1,831 @@
+# NASWiki — Full Engineering Fact Reference
+
+Generated: 2026-12-25T17:14:31.233Z
+Coverage: 15 brands, 132 NAS models, 61 CPU profiles, 249 M.2 slot records, 49 HDD records.
+
+## Six Core Home NAS Hardware Pitfalls
+1. **4K HDR Hardware Transcoding Trap (No-iGPU CPUs)**: AMD Ryzen Embedded V1500B / R1600 models (e.g., Synology DS923+, DS925+) lack integrated GPUs (`has_igpu: false`, `est_4k_streams: 0`) and cannot hardware-transcode 4K Plex/Jellyfin streams; Intel QuickSync chips (J4125, N100, i3-N305, Pentium Gold 8505, i5-1235U) handle multi-stream 4K HDR.
+2. **Synology DSM 7.3 Drive-Lock Reversal (SATA Open vs M.2 Still Locked)**: Synology's 2025 Plus models launched locked on DSM 7.2.2; DSM 7.3 (2025-10-08) reopened third-party 3.5"/2.5" SATA storage pools while keeping M.2 NVMe pools/cache restricted to HCL drives unless unlocked via community scripts (`007revad`).
+3. **Physical RAM Slots & Official vs Unofficial RAM Ceilings**: Official spec sheets often understate stable RAM capacity (e.g., Synology DS423+ rated 6GB officially vs 18GB community-verified; DS923+/DS925+ 32GB official vs 64GB ECC community-verified) or omit single-slot constraints (e.g., TerraMaster F4-424 Pro has 1 physical DDR5 SO-DIMM slot).
+4. **Asymmetric & Lane-Starved M.2 NVMe Slots**: Multi-slot NAS boards often wire slots unevenly (e.g., UGREEN DXP4800 Plus & DXP6800 Pro Slot 1 is PCIe 4.0 x4 while Slot 2 drops to PCIe 3.0 x2; QNAP TS-464 & TerraMaster F4-424 Pro run PCIe 3.0 x1).
+5. **CMR vs SMR Drive Suffix Trap**: Shingled Magnetic Recording (SMR) drives degrade severely during RAID/ZFS rebuilds. Suffix accuracy matters: WD Red `WD20EFAX` / `WD30EFAX` / `WD40EFAX` / `WD60EFAX` (2-6TB) are DM-SMR (`raid_safe: false`), whereas `WD80EFAX` and WD Red Plus `EFPX`/`EFBX`/`EFZX` are CMR.
+6. **3-Year Electricity TCO & UPS Startup Surge**: High residential electricity tariffs (e.g., Germany €0.38/kWh, Japan ¥35/kWh) turn 10W-20W idle differences into hundreds of euros over 3 years (26,280 hours); multi-bay spin-up surges must stay within UPS watt limits.
+
+## Vendor Drive-Lock Policy Timeline
+- **2020-04-14** [wd] (restrictive): **Western Digital Confirms Undisclosed DM-SMR in 2TB–6TB WD Red EFAX Drives** — Following community reports of ZFS resilver timeouts, Western Digital acknowledged that 2TB–6TB WD Red EFAX drives used device-managed SMR while 8TB+ EFAX units remained CMR. (Affected: WD20EFAX, WD30EFAX, WD40EFAX, WD60EFAX)
+- **2020-06-24** [wd] (partial_reversal): **Western Digital Launches WD Red Plus Branding for All-CMR NAS Drives** — WD split its NAS lineup into WD Red (SMR up to 6TB), WD Red Plus (100% CMR), and WD Red Pro (100% CMR 7200 RPM), publishing explicit recording technology labels on datasheets. (Affected: WD Red Plus, WD Red Pro, WD Red)
+- **2021-01-28** [synology / DSM 6.2.4 / 7.0] (restrictive): **Synology Introduces First-Party Drive Lock on Rackmount & XS+ Enterprise Models** — Starting with 2021 XS+ and enterprise rackmount units, Synology restricted full storage pool health warnings and firmware updates to Synology HAT5300 and HCL-validated drives. (Affected: DS1621xs+, RS1221+, RS2421+, RS2821RP+)
+- **2023-03-14** [synology / DSM 7.2] (restrictive): **DSM 7.2 Restricts Native M.2 NVMe Storage Pools to Synology SNV Series SSDs** — Although DSM 7.2 officially unlocked M.2 NVMe storage pools on select Plus units, pool creation stayed locked to Synology-branded SNV3400/3410 drives unless unlocked via community scripts. (Affected: DS923+, DS723+, DS1522+, DS423+)
+- **2024-01-10** [qnap / QTS 5.2 / QuTS hero h5.2] (open): **QNAP Maintains Open SATA & M.2 Compatibility Matrix with Public JSON Index** — QNAP publishes a machine-readable compatibility database and allows third-party SATA HDDs and PCIe NVMe SSDs for storage pools without vendor firmware lockouts. (Affected: TS-x64, TS-x73A, TVS-h474, TVS-h674, TVS-h874)
+- **2024-03-26** [ugreen / UGOS Pro 1.0+] (open): **UGREEN Commits to Zero Drive Lock and Third-Party OS Boot Support on NASync DXP** — UGREEN officially permitted installing TrueNAS SCALE or Unraid on NASync DXP x86 models without voiding chassis hardware warranty, keeping SATA and M.2 NVMe pools open. (Affected: DXP2800, DXP4800, DXP4800 Plus, DXP6800 Pro, DXP8800 Plus)
+- **2024-08-26** [synology / DSM 7.2.2] (restrictive): **DSM 7.2.2 Removes Video Station and Server-Side HEVC/AAC Decoding** — Synology deprecated Video Station and shifted H.265/AVC/VC-1 processing to client devices, increasing reliance on Plex Pass or Jellyfin with Intel QuickSync hardware. (Affected: All DSM 7.2.2 Models)
+- **2025-04-16** [synology / DSM 7.2.2] (restrictive): **Synology 2025 Plus Series Launches with Strict First-Party Drive Lock** — Synology initially required Synology-branded or HCL-certified SATA and M.2 drives to create new storage pools and read full SMART attributes on 2025 Plus models. (Affected: DS225+, DS425+, DS925+, DS1525+, DS1825+)
+- **2025-04-23** [synology / DSM 7.2.2] (restrictive): **DS925+ Removes Mini 10GbE Slot and Switches Expansion to Proprietary USB-C DX525** — While upgrading networking to dual 2.5GbE, DS925+ dropped the E10G22-T1-Mini 10GbE upgrade bay from DS923+ and adopted a proprietary USB-C port for the DX525 expansion unit. (Affected: DS925+, DX525)
+- **2025-10-08** [synology / DSM 7.3] (partial_reversal): **DSM 7.3 Reverses SATA Drive Lock While Keeping M.2 NVMe HCL Restriction** — Synology DSM 7.3 restored third-party 3.5-inch and 2.5-inch SATA drive pool creation on 2025 Plus models. However, M.2 NVMe storage pools and caches remain restricted to HCL-certified drives unless unlocked with community scripts. (Affected: DS225+, DS425+, DS925+, DS1525+, DS1825+)
+
+## SMR Drives Flagged Unsafe for Multi-Drive RAID
+- `ST2000DM008` (Seagate BarraCuda 2TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-2tb-wd20efpx`
+- `ST4000DM004` (Seagate BarraCuda 4TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-4tb-wd40efpx`
+- `ST8000DM004` (Seagate BarraCuda 8TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-8tb-wd80efpx`
+- `HDWD240` (Toshiba P300 4TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `toshiba-n300-4tb-hdwg440`
+- `WD40EZAZ` (Western Digital WD Blue 4TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-4tb-wd40efpx`
+- `WD20EFAX` (Western Digital WD Red (Non-Plus) 2TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-2tb-wd20efpx`
+- `WD30EFAX` (Western Digital WD Red (Non-Plus) 3TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-3tb-wd30efpx`
+- `WD40EFAX` (Western Digital WD Red (Non-Plus) 4TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-4tb-wd40efpx`
+- `WD60EFAX` (Western Digital WD Red (Non-Plus) 6TB): recording_tech=`SMR`, raid_safe=`false`, recommended CMR replacement: `wd-red-plus-8tb-wd80efpx`
+
+## Core NAS Model Summary Matrix
+| Model | CPU | iGPU / 4K | SATA Lock | M.2 Lock | RAM Stock / Official / Community (Slots) | Native LAN | Idle / Load W |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Aoostar R1 2-Bay NAS (Intel N100) | Intel Processor N100 | Yes (4) | open | open | 16GB / 32GB / 32GB (1s) | 2.5GbE | 11.5W / 24W |
+| Aoostar R7 2-Bay NAS (AMD Ryzen 7 5700U) | AMD Ryzen 7 5700U | Yes (2) | open | open | 16GB / 64GB / 64GB (2s) | 2.5GbE | 14W / 38W |
+| Aoostar WTR Max 11-Bay Hybrid NAS (Ryzen 7 PRO 8845HS) | AMD Ryzen 7 PRO 8845HS | Yes (6) | open | open | 16GB / 128GB / 128GB (2s) | 10GbE | 28W / 95W |
+| Aoostar WTR Pro 4-Bay NAS (AMD Ryzen 7 5825U) | AMD Ryzen 7 5825U | Yes (2) | open | open | 16GB / 64GB / 64GB (2s) | 2.5GbE | 17.5W / 52W |
+| Aoostar WTR Pro 4-Bay NAS (Intel N100) | Intel Processor N100 | Yes (4) | open | open | 16GB / 32GB / 32GB (1s) | 2.5GbE | 15W / 36W |
+| Aoostar WTR Pro 4-Bay NAS (Intel N150) | Intel Processor N150 | Yes (4) | open | open | 16GB / 32GB / 32GB (1s) | 2.5GbE | 15.2W / 36.5W |
+| ASUSTOR Drivestor 2 Lite AS1102TL | Realtek RTD1619B | No (0) | open | not_applicable | 1GB / 1GB / 1GB (0s) | 1GbE | 9.8W / 15.2W |
+| ASUSTOR Drivestor 2 Pro Gen2 AS3302T v2 | Realtek RTD1619B | No (0) | open | not_applicable | 2GB / 2GB / 2GB (0s) | 2.5GbE | 11.5W / 18.2W |
+| ASUSTOR Drivestor 4 Pro Gen2 AS3304T v2 | Realtek RTD1619B | No (0) | open | not_applicable | 2GB / 2GB / 2GB (0s) | 2.5GbE | 17.5W / 30.8W |
+| ASUSTOR Flashstor 12 Pro FS6712X | Intel Celeron N5105 | Yes (3) | open | open | 4GB / 16GB / 32GB (2s) | 10GbE | 15.5W / 32W |
+| ASUSTOR Flashstor 6 FS6706T | Intel Celeron N5105 | Yes (3) | open | open | 4GB / 16GB / 32GB (2s) | 2.5GbE | 11.5W / 22.8W |
+| ASUSTOR Lockerstor 2 Gen2 AS6702T | Intel Celeron N5105 | Yes (3) | open | open | 4GB / 16GB / 32GB (2s) | 2.5GbE | 19.5W / 27.6W |
+| ASUSTOR Lockerstor 4 Gen2 AS6704T | Intel Celeron N5105 | Yes (3) | open | open | 4GB / 16GB / 32GB (2s) | 2.5GbE | 24W / 36.1W |
+| ASUSTOR Lockerstor 4 Gen3 AS6804T | AMD Ryzen Embedded V3C14 | No (0) | open | open | 16GB / 64GB / 64GB (2s) | 10GbE | 39.5W / 66W |
+| ASUSTOR Lockerstor 6 Gen2 AS6706T | Intel Celeron N5105 | Yes (3) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 32W / 47.4W |
+| ASUSTOR Lockerstor 6 Gen3 AS6806T | AMD Ryzen Embedded V3C14 | No (0) | open | open | 16GB / 64GB / 64GB (2s) | 10GbE | 45W / 78W |
+| ASUSTOR Nimbustor 2 Gen2 AS5402T | Intel Celeron N5105 | Yes (3) | open | open | 4GB / 16GB / 32GB (2s) | 2.5GbE | 19W / 28.5W |
+| ASUSTOR Nimbustor 4 Gen2 AS5404T | Intel Celeron N5105 | Yes (3) | open | open | 4GB / 16GB / 32GB (2s) | 2.5GbE | 24.5W / 39.2W |
+| Beelink ME Mini (6-Bay NVMe NAS) | Intel Processor N150 | Yes (4) | open | open | 12GB / 12GB / 12GB (0s) | 2.5GbE | 7W / 18W |
+| Beelink ME Pro Hybrid NAS | Intel Processor N150 | Yes (4) | open | open | 16GB / 16GB / 16GB (0s) | 5GbE | 11.5W / 28W |
+| Buffalo LinkStation LS220D | Marvell Armada 370 | No (0) | warn_only | not_applicable (Factory Firmware) | 0.25GB / 0.25GB / — (0s) | 1GbE | 12W / 24W |
+| Buffalo LinkStation LS710D | Realtek RTD1619 | No (0) | vendor_locked | not_applicable (Factory Firmware) | 2GB / 2GB / — (0s) | 2.5GbE | 11W / 24W |
+| Buffalo LinkStation LS720D | Realtek RTD1619 | No (0) | warn_only | not_applicable (Factory Firmware) | 2GB / 2GB / — (0s) | 2.5GbE | 16W / 36W |
+| Buffalo TeraStation TS3220DN | Annapurna Labs Alpine AL-214 | No (0) | vendor_locked | not_applicable (Factory Firmware) | 1GB / 1GB / — (0s) | 2.5GbE | 22W / 36W |
+| Buffalo TeraStation TS3420DN | Annapurna Labs Alpine AL-214 | No (0) | vendor_locked | not_applicable (Factory Firmware) | 1GB / 1GB / — (0s) | 2.5GbE | 33W / 68W |
+| Buffalo TeraStation TS5220DN | Annapurna Labs Alpine AL-524 | No (0) | vendor_locked | not_applicable (Factory Firmware) | 8GB / 8GB / — (0s) | 10GbE | 36W / 55W |
+| Buffalo TeraStation TS5420DN | Annapurna Labs Alpine AL-524 | No (0) | vendor_locked | not_applicable (Factory Firmware) | 8GB / 8GB / — (0s) | 10GbE | 56W / 72W |
+| Buffalo TeraStation TS6400DN | Intel Atom C3538 | No (0) | vendor_locked | not_applicable (Factory Firmware) | 8GB / 8GB / — (1s) | 10GbE | 48W / 62W |
+| LincPlus LincStation N1 | Intel Celeron N5105 | Yes (3) | open | open | 16GB / 16GB / 16GB (0s) | 2.5GbE | 9.8W / 22W |
+| LincPlus LincStation N2 | Intel Processor N100 | Yes (4) | open | open | 16GB / 16GB / 16GB (0s) | 10GbE | 11.2W / 25W |
+| Minisforum N5 NAS | AMD Ryzen 7 255 | Yes (6) | open | open | 16GB / 96GB / 96GB (2s) | 10GbE | 36W / 110W |
+| Minisforum N5 Pro NAS | AMD Ryzen AI 9 HX PRO 370 | Yes (8) | open | open | 16GB / 96GB / 96GB (2s) | 10GbE | 39W / 125W |
+| Minisforum N5 Pro AI / N5 MAX AI NAS | AMD Ryzen AI Max+ 395 | Yes (12) | open | open | 128GB / 128GB / 128GB (0s) | 10GbE | 48W / 185W |
+| QNAP HS-264-8G | Intel Celeron N5105 | Yes (3) | open | not_applicable | 8GB / 8GB / — (0s) | 2.5GbE | 18W / 25W |
+| QNAP TBS-h574TX-i5-16G | Intel Core i5-1340PE | Yes (10) | open | open | 16GB / 16GB / — (0s) | 10GbE | 26W / 46W |
+| QNAP TS-216G | Rockchip RK3568 (ARM Cortex-A55) | No (0) | open | not_applicable | 4GB / 4GB / — (0s) | 2.5GbE | 9.5W / 13.91W |
+| QNAP TS-233 | Rockchip RK3568 (ARM Cortex-A55) | No (0) | open | not_applicable | 2GB / 2GB / — (0s) | 1GbE | 7.5W / 10.81W |
+| QNAP TS-253E-8G | Intel Celeron J6412 | Yes (2) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 22.5W / 24.24W |
+| QNAP TS-262-4G | Intel Celeron N4505 | Yes (2) | open | open | 4GB / 16GB / 32GB (2s) | 2.5GbE | 10.5W / 12.45W |
+| QNAP TS-264-8G | Intel Celeron N5095 | Yes (3) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 22W / 29.09W |
+| QNAP TS-364-8G | Intel Celeron N5095 | Yes (3) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 24W / 32.8W |
+| QNAP TS-433-4G | Rockchip RK3568 (ARM Cortex-A55) | No (0) | open | not_applicable | 4GB / 4GB / — (0s) | 2.5GbE | 15W / 22.54W |
+| QNAP TS-435XeU-4G | Marvell OCTEON TX2 CN9130 | No (0) | open | open | 4GB / 32GB / 32GB (1s) | 10GbE | 24W / 30.88W |
+| QNAP TS-453E-8G | Intel Celeron J6412 | Yes (2) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 32W / 35.79W |
+| QNAP TS-462-4G | Intel Celeron N4505 | Yes (2) | open | open | 4GB / 16GB / 32GB (2s) | 2.5GbE | 26W / 32.4W |
+| QNAP TS-464-8G | Intel Celeron N5095 | Yes (3) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 24.1W / 40.5W |
+| QNAP TS-464eU-8G | Intel Celeron N5095 | Yes (3) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 28W / 35.3W |
+| QNAP TS-473A-8G | AMD Ryzen Embedded V1500B | No (0) | open | open | 8GB / 64GB / 64GB (2s) | 2.5GbE | 24.5W / 29.79W |
+| QNAP TS-664-8G | Intel Celeron N5095 | Yes (3) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 31W / 44.02W |
+| QNAP TS-673A-8G | AMD Ryzen Embedded V1500B | No (0) | open | open | 8GB / 64GB / 64GB (2s) | 2.5GbE | 33W / 45.9W |
+| QNAP TS-855X-8G | Intel Atom C5125 | No (0) | open | open | 8GB / 128GB / 128GB (4s) | 10GbE | 68W / 86.96W |
+| QNAP TS-873A-8G | AMD Ryzen Embedded V1500B | No (0) | open | open | 8GB / 64GB / 64GB (2s) | 2.5GbE | 39W / 54.07W |
+| QNAP TS-h973AX-32G | AMD Ryzen Embedded V1500B | No (0) | open | not_applicable | 32GB / 64GB / 64GB (2s) | 10GbE | 48W / 55.41W |
+| QNAP TVS-h474-PT-8G / i3-8G | Intel Core i3-12100 | Yes (6) | open | open | 8GB / 64GB / 64GB (2s) | 2.5GbE | 52W / 78.57W |
+| QNAP TVS-h674-i5-32G | Intel Core i5-12400 | Yes (6) | open | open | 32GB / 64GB / 64GB (2s) | 2.5GbE | 56W / 79.36W |
+| QNAP TVS-h874-i5-32G | Intel Core i5-12400 | Yes (6) | open | open | 32GB / 64GB / 64GB (2s) | 2.5GbE | 68W / 81.87W |
+| Synology DiskStation DS124 | Realtek RTD1619B | No (0) | open | not_applicable | 1GB / 1GB / 1GB (0s) | 1GbE | 7.5W / 10.69W |
+| Synology DiskStation DS1522+ | AMD Ryzen Embedded R1600 | No (0) | open | hcl_required_pool (DSM 7.2+) | 8GB / 32GB / 64GB (2s) | 1GbE | 34W / 52.06W |
+| Synology DiskStation DS1525+ | AMD Ryzen Embedded V1500B | No (0) | open | hcl_required_pool (DSM 7.3+) | 8GB / 32GB / 64GB (2s) | 2.5GbE | 32W / 44.56W |
+| Synology DiskStation DS1621+ | AMD Ryzen Embedded V1500B | No (0) | open | hcl_required_pool (DSM 7.2+) | 4GB / 32GB / 64GB (2s) | 1GbE | 39W / 51.22W |
+| Synology DiskStation DS1621xs+ | Intel Xeon D-1527 | No (0) | hcl_required_pool | cache_only_hcl (DSM 7.2+) | 8GB / 32GB / 64GB (2s) | 10GbE | 48W / 66.2W |
+| Synology DiskStation DS1821+ | AMD Ryzen Embedded V1500B | No (0) | open | hcl_required_pool (DSM 7.2+) | 4GB / 32GB / 64GB (2s) | 1GbE | 45W / 59.8W |
+| Synology DiskStation DS1823xs+ | AMD Ryzen Embedded V1780B | No (0) | hcl_required_pool | hcl_required_pool (DSM 7.2+) | 8GB / 32GB / 64GB (2s) | 10GbE | 55W / 75.8W |
+| Synology DiskStation DS1825+ | AMD Ryzen Embedded V1500B | No (0) | open | hcl_required_pool (DSM 7.3+) | 8GB / 32GB / 64GB (2s) | 2.5GbE | 42W / 60.1W |
+| Synology DiskStation DS220+ | Intel Celeron J4025 | Yes (1) | open | not_applicable | 2GB / 6GB / 18GB (1s) | 1GbE | 10.2W / 14.96W |
+| Synology DiskStation DS223 | Realtek RTD1619B | No (0) | open | not_applicable | 2GB / 2GB / 2GB (0s) | 1GbE | 11.2W / 17.34W |
+| Synology DiskStation DS223j | Realtek RTD1619B | No (0) | open | not_applicable | 1GB / 1GB / 1GB (0s) | 1GbE | 10.5W / 16.31W |
+| Synology DiskStation DS224+ | Intel Celeron J4125 | Yes (2) | open | not_applicable | 2GB / 6GB / 18GB (1s) | 1GbE | 10.5W / 14.69W |
+| Synology DiskStation DS225+ | Intel Celeron J4125 | Yes (2) | open | not_applicable (DSM 7.3+) | 2GB / 6GB / 18GB (1s) | 2.5GbE | 11.4W / 16.98W |
+| Synology DiskStation DS2422+ | AMD Ryzen Embedded V1500B | No (0) | hcl_required_pool | not_applicable (DSM 7.2+) | 4GB / 32GB / 64GB (2s) | 1GbE | 62W / 85.73W |
+| Synology DiskStation DS423 | Realtek RTD1619B | No (0) | open | not_applicable | 2GB / 2GB / 2GB (0s) | 1GbE | 18W / 21.7W |
+| Synology DiskStation DS423+ | Intel Celeron J4125 | Yes (2) | open | hcl_required_pool (DSM 7.2+) | 2GB / 6GB / 18GB (1s) | 1GbE | 20.5W / 28.3W |
+| Synology DiskStation DS425+ | Intel Celeron J4125 | Yes (2) | open | hcl_required_pool (DSM 7.3+) | 2GB / 6GB / 18GB (1s) | 2.5GbE | 19.5W / 28.25W |
+| Synology DiskStation DS720+ | Intel Celeron J4125 | Yes (2) | open | cache_only_hcl (DSM 7.2+) | 2GB / 6GB / 18GB (1s) | 1GbE | 12.8W / 16.44W |
+| Synology DiskStation DS723+ | AMD Ryzen Embedded R1600 | No (0) | open | hcl_required_pool (DSM 7.2+) | 2GB / 32GB / 64GB (2s) | 1GbE | 16.5W / 21.07W |
+| Synology DiskStation DS725+ | AMD Ryzen Embedded R1600 | No (0) | open | hcl_required_pool (DSM 7.3+) | 4GB / 32GB / 64GB (2s) | 2.5GbE | 15.2W / 20.41W |
+| Synology DiskStation DS920+ | Intel Celeron J4125 | Yes (2) | open | cache_only_hcl (DSM 7.2+) | 4GB / 8GB / 20GB (1s) | 1GbE | 22W / 32.2W |
+| Synology DiskStation DS923+ | AMD Ryzen Embedded R1600 | No (0) | open | hcl_required_pool (DSM 7.2+) | 4GB / 32GB / 64GB (2s) | 1GbE | 24.5W / 35.51W |
+| Synology DiskStation DS925+ | AMD Ryzen Embedded V1500B | No (0) | open | hcl_required_pool (DSM 7.3+) | 4GB / 32GB / 64GB (2s) | 2.5GbE | 25.4W / 37.9W |
+| TerraMaster F2-212 | Realtek RTD1619B | No (0) | open | not_applicable | 1GB / 1GB / — (0s) | 1GbE | 11W / 20.5W |
+| TerraMaster F2-423 | Intel Celeron N5095 | Yes (3) | open | open | 4GB / 32GB / 32GB (2s) | 2.5GbE | 16.5W / 22.1W |
+| TerraMaster F2-424 | Intel Processor N95 | Yes (3) | open | open | 8GB / 32GB / 32GB (1s) | 2.5GbE | 16.5W / 26W |
+| TerraMaster F4-212 | Realtek RTD1619B | No (0) | open | not_applicable | 2GB / 2GB / — (0s) | 1GbE | 17.5W / 30W |
+| TerraMaster F4-423 | Intel Celeron N5095 | Yes (3) | open | open | 4GB / 32GB / 32GB (2s) | 2.5GbE | 24W / 35.2W |
+| TerraMaster F4-424 | Intel Processor N95 | Yes (3) | open | open | 8GB / 32GB / 32GB (1s) | 2.5GbE | 21.5W / 38W |
+| TerraMaster F4-424 Max | Intel Core i5-1235U | Yes (10) | open | open | 8GB / 64GB / 64GB (2s) | 10GbE | 26W / 46W |
+| TerraMaster F4-424 Pro | Intel Core i3-N305 | Yes (5) | open | open | 32GB / 32GB / 32GB (1s) | 2.5GbE | 22.8W / 39.5W |
+| TerraMaster F6-424 | Intel Processor N95 | Yes (3) | open | open | 8GB / 32GB / 32GB (1s) | 2.5GbE | 28W / 43W |
+| TerraMaster F6-424 Max | Intel Core i5-1235U | Yes (10) | open | open | 8GB / 64GB / 64GB (2s) | 10GbE | 32W / 56W |
+| TerraMaster F8 SSD (All-Flash) | Intel Processor N95 | Yes (3) | open | open | 8GB / 32GB / 32GB (1s) | 10GbE | 16W / 45W |
+| TerraMaster F8 SSD Plus (All-Flash) | Intel Core i3-N305 | Yes (5) | open | open | 16GB / 32GB / 32GB (1s) | 10GbE | 17W / 45W |
+| TerraMaster T12-450 | Intel Atom C3558 | No (0) | open | open | 8GB / 32GB / 32GB (2s) | 10GbE | 64W / 92W |
+| TerraMaster T6-423 | Intel Celeron N5095 | Yes (3) | open | open | 4GB / 32GB / 32GB (2s) | 2.5GbE | 28W / 39.2W |
+| TerraMaster T9-450 | Intel Atom C3558 | No (0) | open | open | 8GB / 32GB / 32GB (2s) | 10GbE | 52W / 73W |
+| iXsystems TrueNAS Mini E+ | Intel Atom C3558 | No (0) | open | not_applicable | 16GB / 32GB / 32GB (2s) | 1GbE | 26W / 84W |
+| iXsystems TrueNAS Mini R (2U Rackmount) | Intel Atom C3758 | No (0) | open | not_applicable | 32GB / 64GB / 64GB (4s) | 10GbE | 75W / 170W |
+| iXsystems TrueNAS Mini X+ | Intel Atom C3758 | No (0) | open | not_applicable | 32GB / 64GB / 64GB (4s) | 10GbE | 40W / 111W |
+| iXsystems TrueNAS Mini XL+ | Intel Atom C3758 | No (0) | open | not_applicable | 32GB / 64GB / 64GB (4s) | 10GbE | 39W / 115W |
+| Ubiquiti UniFi UNAS 2 | Quad-Core ARM Cortex-A55 (1.7 GHz) | No (0) | open | not_applicable | 4GB / 4GB / 4GB (0s) | 2.5GbE | 12W / 36W |
+| Ubiquiti UniFi UNAS 4 | Quad-Core ARM Cortex-A55 (1.7 GHz) | No (0) | open | open | 4GB / 4GB / 4GB (0s) | 2.5GbE | 22W / 68W |
+| Ubiquiti UniFi UNAS Pro | Quad-Core ARM Cortex-A57 (1.7-2.0 GHz) | No (0) | open | not_applicable | 8GB / 8GB / 8GB (0s) | 10GbE | 36W / 160W |
+| Ubiquiti UniFi UNAS Pro 4 | Quad-Core ARM Cortex-A57 (1.7-2.0 GHz) | No (0) | open | open | 8GB / 8GB / 8GB (0s) | 10GbE | 30W / 120W |
+| Ubiquiti UniFi UNAS Pro 8 | Quad-Core ARM Cortex-A57 (1.7-2.0 GHz) | No (0) | open | open | 16GB / 16GB / 16GB (0s) | 10GbE | 55W / 220W |
+| UGREEN NASync DH4300 Plus | Rockchip RK3588C | Yes (1) | open | not_applicable | 8GB / 8GB / 8GB (0s) | 2.5GbE | 16.5W / 30W |
+| UGREEN DX4600 Pro | Intel Celeron N5105 | Yes (3) | open | open | 8GB / 16GB / 32GB (2s) | 2.5GbE | 22W / 38W |
+| UGREEN NASync DXP2800 | Intel Processor N100 | Yes (4) | open | open | 8GB / 16GB / 32GB (1s) | 2.5GbE | 15.2W / 26.5W |
+| UGREEN NASync DXP4800 | Intel Processor N100 | Yes (4) | open | open | 8GB / 16GB / 32GB (1s) | 2.5GbE | 20.5W / 36W |
+| UGREEN NASync DXP4800 Plus | Intel Pentium Gold 8505 | Yes (8) | open | open | 8GB / 64GB / 64GB (2s) | 10GbE | 27.5W / 48W |
+| UGREEN NASync DXP4800 Pro | Intel Core i3-1315U | Yes (8) | open | open | 16GB / 64GB / 96GB (2s) | 10GbE | 26W / 52W |
+| UGREEN NASync DXP480T Plus | Intel Core i5-1235U | Yes (10) | open | open | 8GB / 64GB / 64GB (2s) | 10GbE | 16W / 42W |
+| UGREEN NASync DXP6800 Pro | Intel Core i5-1235U | Yes (10) | open | open | 8GB / 64GB / 64GB (2s) | 10GbE | 36W / 72W |
+| UGREEN NASync DXP8800 Plus | Intel Core i5-1235U | Yes (10) | open | open | 8GB / 64GB / 64GB (2s) | 10GbE | 42W / 84W |
+| UGREEN NASync DXP8800 Pro | Intel Core i7-1255U | Yes (10) | open | open | 8GB / 64GB / 64GB (2s) | 10GbE | 43.5W / 88W |
+| WD My Cloud EX2 Ultra | Marvell Armada 385 | No (0) | open | not_applicable | 1GB / 1GB / 1GB (0s) | 1GbE | 11W / 22W |
+| WD My Cloud Home 4TB | Realtek RTD1295 | No (0) | vendor_locked | not_applicable (My Cloud Home OS) | 1GB / 1GB / 1GB (0s) | 1GbE | 8W / 12W |
+| WD My Cloud Home Duo | Realtek RTD1296 | No (0) | vendor_locked | not_applicable (My Cloud Home OS) | 1GB / 1GB / 1GB (0s) | 1GbE | 13W / 22W |
+| WD My Cloud Pro PR2100 | Intel Pentium N3710 | Yes (0) | open | not_applicable | 4GB / 4GB / 16GB (2s) | 1GbE | 16W / 28W |
+| WD My Cloud Pro PR4100 | Intel Pentium N3710 | Yes (0) | open | not_applicable | 4GB / 4GB / 16GB (2s) | 1GbE | 26W / 45W |
+| ZimaSpace ZimaBoard 2 (1664) Mini NAS Kit | Intel Processor N150 | Yes (4) | open | open | 16GB / 16GB / 16GB (0s) | 2.5GbE | 7.5W / 22W |
+| ZimaSpace ZimaCube | Intel Core i3-1215U | Yes (8) | open | open | 8GB / 64GB / 64GB (2s) | 2.5GbE | 32W / 75W |
+| ZimaSpace ZimaCube Creator Pack | Intel Core i5-1235U | Yes (10) | open | open | 64GB / 64GB / 64GB (2s) | 10GbE | 48W / 155W |
+| ZimaSpace ZimaCube Pro | Intel Core i5-1235U | Yes (10) | open | open | 16GB / 64GB / 64GB (2s) | 10GbE | 36W / 90W |
+| ZSpace (极空间) Q2C | Rockchip RK3568 (ARM Cortex-A55) | No (0) | open | not_applicable | 2GB / 2GB / 2GB (0s) | 1GbE | 9.5W / 15.5W |
+| ZSpace (极空间) Q4 | Intel Processor N95 | Yes (3) | open | open | 8GB / 16GB / 32GB (1s) | 2.5GbE | 19.5W / 36W |
+| ZSpace (极空间) T2 | Rockchip RK3568 (ARM Cortex-A55) | No (0) | open | open | 4GB / 4GB / 4GB (0s) | 2.5GbE | 5.8W / 12W |
+| ZSpace (极空间) T2S | Rockchip RK3588C | Yes (1) | open | open | 8GB / 8GB / 8GB (0s) | 2.5GbE | 6.5W / 15W |
+| ZSpace (极空间) Z2Pro | Rockchip RK3568 (ARM Cortex-A55) | No (0) | open | open | 4GB / 4GB / 4GB (0s) | 2.5GbE | 11W / 18.5W |
+| ZSpace (极空间) Z423 旗舰版 | AMD Ryzen 7 5825U | Yes (2) | open | open | 32GB / 32GB / 64GB (2s) | 10GbE | 28W / 62W |
+| ZSpace (极空间) Z423 标准版 | AMD Ryzen 5 5625U | Yes (2) | open | open | 16GB / 32GB / 64GB (2s) | 2.5GbE | 26W / 55W |
+| ZSpace (极空间) Z4Pro 性能版 16G | Intel Core i3-N305 | Yes (5) | open | open | 16GB / 32GB / 32GB (1s) | 2.5GbE | 24.5W / 45W |
+| ZSpace (极空间) Z4Pro 标准版 8G | Intel Processor N97 | Yes (4) | open | open | 8GB / 16GB / 32GB (1s) | 2.5GbE | 22W / 39W |
+| ZSpace (极空间) Z4S | Intel Celeron N5105 | Yes (3) | open | open | 8GB / 16GB / 20GB (1s) | 2.5GbE | 22.5W / 39.5W |
+
+### Aoostar R1 2-Bay NAS (Intel N100) (`aoostar-r1-n100`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x2(os_and_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/aoostar-r1-n100.md
+- Notes: Compact 2-bay N100 NAS with dual Intel i226-V 2.5GbE; single M.2 2280 NVMe slot (also contains a separate M.2 2230 Wi-Fi slot).
+
+### Aoostar R7 2-Bay NAS (AMD Ryzen 7 5700U) (`aoostar-r7-5700u`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x4(os_and_pool), S2:Gen3x4(os_and_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/aoostar-r7-5700u.md
+- Notes: Compact 8C/16T 2-bay homelab NAS with dual M.2 2280 PCIe 3.0 x4 slots and dual DDR4 slots.
+
+### Aoostar WTR Max 11-Bay Hybrid NAS (Ryzen 7 PRO 8845HS) (`aoostar-wtr-max`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `pcie_external`) | M.2: S1:Gen4x2(os_and_pool), S2:Gen4x2(open_pool), S3:Gen4x2(open_pool), S4:Gen4x1(open_pool), S5:Gen4x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/aoostar-wtr-max.md
+- Notes: 6x 3.5" SATA + 5x M.2 NVMe hybrid NAS with asymmetric M.2 wiring: 3x PCIe 4.0 x2 + 2x PCIe 4.0 x1 (OCuLink keeps dedicated PCIe 4.0 x4).
+
+### Aoostar WTR Pro 4-Bay NAS (AMD Ryzen 7 5825U) (`aoostar-wtr-pro-5825u`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x4(os_and_pool), S2:Gen3x4(os_and_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/aoostar-wtr-pro-5825u.md
+- Notes: 8C/16T Zen 3 powerhouse with 2x M.2 2280 PCIe 3.0 x4 slots; note 120W PSU headroom when running 4x 7200 RPM enterprise HDDs under full rebuild + CPU load.
+
+### Aoostar WTR Pro 4-Bay NAS (Intel N100) (`aoostar-wtr-pro-n100`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x2(os_and_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/aoostar-wtr-pro-n100.md
+- Notes: Unlike the Ryzen 5825U WTR Pro (2x M.2), the Intel N100 variant has only 1x M.2 2280 NVMe slot (plus a Wi-Fi M.2 2230 slot).
+
+### Aoostar WTR Pro 4-Bay NAS (Intel N150) (`aoostar-wtr-pro-n150`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x2(os_and_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/aoostar-wtr-pro-n150.md
+- Notes: Twin Lake N150 refresh of the 4-bay WTR Pro with slightly higher CPU/iGPU clocks and 1x M.2 2280 NVMe slot.
+
+### ASUSTOR Drivestor 2 Lite AS1102TL (`asustor-drivestor-2-lite-as1102tl`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-drivestor-2-lite-as1102tl.md
+- Notes: Budget 2-bay Realtek ARM NAS with 1GbE and Btrfs snapshot support.
+
+### ASUSTOR Drivestor 2 Pro Gen2 AS3302T v2 (`asustor-drivestor-2-pro-gen2-as3302t-v2`)
+- Bays: 2x 3.5" SATA (max 14, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-drivestor-2-pro-gen2-as3302t-v2.md
+- Notes: Hot-swappable 2-bay 2.5GbE ARM NAS with Btrfs snapshots and Wake on WAN.
+
+### ASUSTOR Drivestor 4 Pro Gen2 AS3304T v2 (`asustor-drivestor-4-pro-gen2-as3304t-v2`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-drivestor-4-pro-gen2-as3304t-v2.md
+- Notes: Value 4-bay 2.5GbE ARM NAS with tool-less trays and Btrfs snapshots.
+
+### ASUSTOR Flashstor 12 Pro FS6712X (`asustor-flashstor-12-pro-fs6712x`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool), S5:Gen3x1(open_pool), S6:Gen3x1(open_pool), S7:Gen3x1(open_pool), S8:Gen3x1(open_pool), S9:Gen3x1(open_pool), S10:Gen3x1(open_pool), S11:Gen3x1(open_pool), S12:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-flashstor-12-pro-fs6712x.md
+- Notes: 12-bay M.2 all-flash NAS with 10GbE; N5105's 8 total PCIe lanes are multiplexed across 12 slots via ASM2806/ASM2812 PCIe switches.
+
+### ASUSTOR Flashstor 6 FS6706T (`asustor-flashstor-6-fs6706t`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool), S5:Gen3x1(open_pool), S6:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-flashstor-6-fs6706t.md
+- Notes: Console-style silent 6-bay M.2 NVMe NAS; every slot runs PCIe 3.0 x1.
+
+### ASUSTOR Lockerstor 2 Gen2 AS6702T (`asustor-lockerstor-2-gen2-as6702t`)
+- Bays: 2x 3.5" SATA (max 14, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-lockerstor-2-gen2-as6702t.md
+- Notes: Metal chassis 2-bay Lockerstor with 4x M.2 NVMe PCIe 3.0 x1 slots.
+
+### ASUSTOR Lockerstor 4 Gen2 AS6704T (`asustor-lockerstor-4-gen2-as6704t`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-lockerstor-4-gen2-as6704t.md
+- Notes: 4-bay metal NAS with 4x M.2 PCIe 3.0 x1 slots; optional AS-T10G3 card trades M.2 slots for 10GbE.
+
+### ASUSTOR Lockerstor 4 Gen3 AS6804T (`asustor-lockerstor-4-gen3-as6804t`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool), S3:Gen4x4(open_pool), S4:Gen4x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-lockerstor-4-gen3-as6804t.md
+- Notes: Monster networking & flash NAS: AMD Zen 3 V3C14 (no iGPU), DDR5 ECC, 4x PCIe 4.0 x4 M.2, 2x 10GbE + 2x 5GbE + 2x USB4.
+
+### ASUSTOR Lockerstor 6 Gen2 AS6706T (`asustor-lockerstor-6-gen2-as6706t`)
+- Bays: 6x 3.5" SATA (max 18, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-lockerstor-6-gen2-as6706t.md
+- Notes: 6-bay metal NAS with 4x M.2 PCIe 3.0 x1 slots and QuickSync N5105.
+
+### ASUSTOR Lockerstor 6 Gen3 AS6806T (`asustor-lockerstor-6-gen3-as6806t`)
+- Bays: 6x 3.5" SATA (max 18, expansion: `usb_generic`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool), S3:Gen4x4(open_pool), S4:Gen4x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-lockerstor-6-gen3-as6806t.md
+- Notes: 6-bay Zen 3 ECC flagship with 4x PCIe 4.0 x4 M.2, 2x 10GbE + 2x 5GbE; headless (no iGPU).
+
+### ASUSTOR Nimbustor 2 Gen2 AS5402T (`asustor-nimbustor-2-gen2-as5402t`)
+- Bays: 2x 3.5" SATA (max 14, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-nimbustor-2-gen2-as5402t.md
+- Notes: Rare 2-bay NAS packing 4x M.2 NVMe PCIe 3.0 x1 slots and dual 2.5GbE.
+
+### ASUSTOR Nimbustor 4 Gen2 AS5404T (`asustor-nimbustor-4-gen2-as5404t`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/asustor-nimbustor-4-gen2-as5404t.md
+- Notes: 4-bay SATA + 4x M.2 NVMe (PCIe 3.0 x1 each) with QuickSync N5105 and dual 2.5GbE.
+
+### Beelink ME Mini (6-Bay NVMe NAS) (`beelink-me-mini`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `none`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x2(os_and_pool), S5:Gen3x1(open_pool), S6:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/beelink-me-mini.md
+- Notes: Tiny 99mm cube with internal PSU and 6x M.2 slots; N150's 9 PCIe lanes split as 1x Gen3x2 + 5x Gen3x1 + 2x LAN.
+
+### Beelink ME Pro Hybrid NAS (`beelink-me-pro`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x2(os_and_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/beelink-me-pro.md
+- Notes: Hybrid unibody 2-bay SATA + 3x M.2 NVMe NAS featuring 5GbE + 2.5GbE.
+
+### Buffalo LinkStation LS220D (`buffalo-ls220d`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ls220d.md
+- Notes: Classic budget Japan-market 2-bay baseline (256MB RAM, single 1GbE, Armada 370 ARMv7); Direct Play / SMB backup only.
+
+### Buffalo LinkStation LS710D (`buffalo-ls710d`)
+- Bays: 1x 3.5" SATA (max 1, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ls710d.md
+- Notes: Single-bay consumer Japan-market benchmark with 2.5GbE; ARM SoC with zero Plex/Jellyfin hardware transcoding.
+
+### Buffalo LinkStation LS720D (`buffalo-ls720d`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ls720d.md
+- Notes: 2-bay Japanese home NAS benchmark featuring 2.5GbE; no Docker or 4K transcode support.
+
+### Buffalo TeraStation TS3220DN (`buffalo-ts3220dn`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ts3220dn.md
+- Notes: SMB business 2-bay appliance sold pre-populated with WD/Seagate NAS drives; zero hardware transcoding.
+
+### Buffalo TeraStation TS3420DN (`buffalo-ts3420dn`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ts3420dn.md
+- Notes: 4-bay Japanese SMB office benchmark; ARMv7 Annapurna AL-214 without hardware transcoding.
+
+### Buffalo TeraStation TS5220DN (`buffalo-ts5220dn`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ts5220dn.md
+- Notes: 2-bay 10GbE business backup appliance powered by Annapurna AL-524; zero media transcoding.
+
+### Buffalo TeraStation TS5420DN (`buffalo-ts5420dn`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ts5420dn.md
+- Notes: 4-bay 10GbE enterprise Japanese SMB NAS; Annapurna AL-524 ARM lacks iGPU transcoding.
+
+### Buffalo TeraStation TS6400DN (`buffalo-ts6400dn`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/buffalo-ts6400dn.md
+- Notes: Enterprise 4-bay ECC NAS with Atom C3538 and native 10GbE; headless server CPU with no iGPU.
+
+### LincPlus LincStation N1 (`lincplus-lincstation-n1`)
+- Bays: 0x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/lincplus-lincstation-n1.md
+- Notes: Compact Unraid-partnered 6-bay flash NAS (4x M.2 NVMe + 2x 2.5 SATA) with 2.5GbE.
+
+### LincPlus LincStation N2 (`lincplus-lincstation-n2`)
+- Bays: 0x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/lincplus-lincstation-n2.md
+- Notes: Upgrades LincStation N1 to Intel N100, LPDDR5, and native 10GbE RJ45.
+
+### Minisforum N5 NAS (`minisforum-n5`)
+- Bays: 5x 3.5" SATA (max 5, expansion: `none`) | M.2: S1:Gen4x4(os_and_pool), S2:Gen4x2(open_pool), S3:Gen4x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/minisforum-n5.md
+- Notes: 5-bay Zen 4 Ryzen 7 255 NAS with 10GbE + 5GbE, 3x M.2/U.2 slots, OCuLink, and slide-out tray.
+
+### Minisforum N5 Pro NAS (`minisforum-n5-pro`)
+- Bays: 5x 3.5" SATA (max 5, expansion: `none`) | M.2: S1:Gen4x2(os_and_pool), S2:Gen4x1(open_pool), S3:Gen4x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/minisforum-n5-pro.md
+- Notes: ECC-capable 12-core Zen 5 PRO AI NAS with 50 TOPS NPU, 10GbE + 5GbE, and 3x M.2/U.2 NVMe slots.
+
+### Minisforum N5 Pro AI / N5 MAX AI NAS (`minisforum-n5-pro-ai`)
+- Bays: 5x 3.5" SATA (max 5, expansion: `none`) | M.2: S1:Gen4x4(os_and_pool), S2:Gen4x4(open_pool), S3:Gen4x2(open_pool), S4:Gen4x2(open_pool), S5:Gen4x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/minisforum-n5-pro-ai.md
+- Notes: Flagship Strix Halo AI Max+ 395 tier (marketed regionally as N5 MAX AI NAS) with 5x SATA + 5x M.2 + dual 10GbE.
+
+### QNAP HS-264-8G (`qnap-hs-264`)
+- Bays: 2x 3.5" SATA (max 6, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-hs-264.md
+- Notes: Fanless living-room set-top NAS with dual 4K@60Hz HDMI 2.0 and N5105 QuickSync.
+
+### QNAP TBS-h574TX-i5-16G (`qnap-tbs-h574tx`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `usb_generic`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x2(open_pool), S3:Gen3x2(open_pool), S4:Gen3x2(open_pool), S5:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-tbs-h574tx.md
+- Notes: Compact Thunderbolt 4 all-flash NASbook with 5x E1.S / M.2 2280 PCIe Gen3 x2 bays (max 4.5mm heatsink height).
+
+### QNAP TS-216G (`qnap-ts-216g`)
+- Bays: 2x 3.5" SATA (max 6, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-216g.md
+- Notes: Upgrades TS-233 with 4GB RAM and 2.5GbE port at $239; ARM Cortex-A55 with NPU for QNAP photo recognition.
+
+### QNAP TS-233 (`qnap-ts-233`)
+- Bays: 2x 3.5" SATA (max 6, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-233.md
+- Notes: Entry ARM Cortex-A55 2-bay backup NAS with ultra-low 10.81W typical draw; no 4K hardware transcoding.
+
+### QNAP TS-253E-8G (`qnap-ts-253e`)
+- Bays: 2x 3.5" SATA (max 14, expansion: `usb_generic`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-253e.md
+- Notes: Long-lifecycle 2-bay Celeron J6412 NAS (note QNAP only manufactures TS-253E and TS-453E; no TS-653E exists officially).
+
+### QNAP TS-262-4G (`qnap-ts-262`)
+- Bays: 2x 3.5" SATA (max 14, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-262.md
+- Notes: Low-wattage 2-bay dual-core N4505 with QuickSync HDMI 2.1 and PCIe Gen3 x2 expandability.
+
+### QNAP TS-264-8G (`qnap-ts-264`)
+- Bays: 2x 3.5" SATA (max 14, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-264.md
+- Notes: 2-bay N5095 NAS with dual 2.5GbE, PCIe Gen3 x2 slot, and dual M.2 PCIe Gen3 x1 slots.
+
+### QNAP TS-364-8G (`qnap-ts-364`)
+- Bays: 3x 3.5" SATA (max 15, expansion: `usb_generic`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-364.md
+- Notes: Compact 3-bay RAID 5 design; notably upgrades both onboard M.2 slots to PCIe Gen3 x2 (faster than TS-264/TS-464).
+
+### QNAP TS-433-4G (`qnap-ts-433`)
+- Bays: 4x 3.5" SATA (max 8, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-433.md
+- Notes: Budget 4-bay ARM NAS adding 2.5GbE + 1GbE; low power backup node without 4K transcoding.
+
+### QNAP TS-435XeU-4G (`qnap-ts-435xeu`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-435xeu.md
+- Notes: Short-depth 1U rackmount ARM NAS with dual 10GbE SFP+ and ECC support; zero hardware video transcoding.
+
+### QNAP TS-453E-8G (`qnap-ts-453e`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-453e.md
+- Notes: Long-lifecycle 4-bay Celeron J6412 tower with dual PCIe Gen3 x2 M.2 slots and dual 2.5GbE.
+
+### QNAP TS-462-4G (`qnap-ts-462`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-462.md
+- Notes: 4-bay budget x86 alternative to TS-464 using dual-core N4505 and single 2.5GbE port.
+
+### QNAP TS-464-8G (`qnap-ts-464`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-464.md
+- Notes: Includes PCIe Gen3 x2 slot and generic USB-C TR-004 expansion; onboard M.2 slots are PCIe 3.0 x1.
+
+### QNAP TS-464eU-8G (`qnap-ts-464eu`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-464eu.md
+- Notes: Short-depth 1U rackmount version of TS-464 retaining N5095 QuickSync and dual M.2 PCIe Gen3 x1 slots.
+
+### QNAP TS-473A-8G (`qnap-ts-473a`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-473a.md
+- Notes: ECC-capable ZFS (QuTS hero) tower with dual PCIe Gen3 x4 slots; headless V1500B lacks iGPU and onboard M.2 slots are PCIe 3.0 x1.
+
+### QNAP TS-664-8G (`qnap-ts-664`)
+- Bays: 6x 3.5" SATA (max 18, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-664.md
+- Notes: 6-bay N5095 tower with dual 2.5GbE, PCIe Gen3 x2, and dual M.2 PCIe Gen3 x1 slots.
+
+### QNAP TS-673A-8G (`qnap-ts-673a`)
+- Bays: 6x 3.5" SATA (max 18, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-673a.md
+- Notes: 6-bay ECC ZFS (QuTS hero) tower with dual PCIe Gen3 x4 slots; no iGPU.
+
+### QNAP TS-855X-8G (`qnap-ts-855x`)
+- Bays: 6x 3.5" SATA (max 24, expansion: `usb_generic`) | M.2: S1:Gen3x4(open_pool), S2:Gen3x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-855x.md
+- Notes: 8-core Atom C5125 hybrid tower (6x 3.5" + 2x 2.5") with 128GB ECC support, 10GbE, and dual PCIe Gen3 x4 M.2 slots; no iGPU.
+
+### QNAP TS-873A-8G (`qnap-ts-873a`)
+- Bays: 8x 3.5" SATA (max 24, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-873a.md
+- Notes: 8-bay ECC ZFS (QuTS hero) value champion with dual PCIe Gen3 x4 expansion slots.
+
+### QNAP TS-h973AX-32G (`qnap-ts-h973ax`)
+- Bays: 5x 3.5" SATA (max 21, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-ts-h973ax.md
+- Notes: 9-bay compact hybrid ZFS powerhouse (5x 3.5" + 4x 2.5" incl. 2x U.2 NVMe) with 10GbE; no iGPU.
+
+### QNAP TVS-h474-PT-8G / i3-8G (`qnap-tvs-h474`)
+- Bays: 4x 3.5" SATA (max 16, expansion: `usb_generic`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-tvs-h474.md
+- Notes: Also offered with Pentium Gold G7400; M.2 slots on 4-bay TVS-h474 are PCIe Gen3 x2 (unlike Gen4 x4 on h674/h874).
+
+### QNAP TVS-h674-i5-32G (`qnap-tvs-h674`)
+- Bays: 6x 3.5" SATA (max 18, expansion: `usb_generic`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-tvs-h674.md
+- Notes: Flagship 6-bay ZFS workstation NAS with socketed i5-12400 (UHD 730 AV1 decode) and dual PCIe Gen4 x4 M.2 slots.
+
+### QNAP TVS-h874-i5-32G (`qnap-tvs-h874`)
+- Bays: 8x 3.5" SATA (max 24, expansion: `usb_generic`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/qnap-tvs-h874.md
+- Notes: 8-bay flagship QuTS hero ZFS tower with dual PCIe Gen4 x4 M.2 slots and LGA1700 CPU upgradability.
+
+### Synology DiskStation DS124 (`synology-ds124`)
+- Bays: 1x 3.5" SATA (max 1, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds124.md
+- Notes: Single-bay off-site Hyper Backup destination; no RAID redundancy.
+
+### Synology DiskStation DS1522+ (`synology-ds1522-plus`)
+- Bays: 5x 3.5" SATA (max 15, expansion: `esata_dx517`) | M.2: S1:Gen3x1(hcl_pool), S2:Gen3x1(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds1522-plus.md
+- Notes: 5-bay ECC NAS with 4x 1GbE + optional Mini 10GbE; succeeded by quad-core DS1525+.
+
+### Synology DiskStation DS1525+ (`synology-ds1525-plus`)
+- Bays: 5x 3.5" SATA (max 15, expansion: `usbc_proprietary_dx525`) | M.2: S1:Gen3x2(hcl_pool), S2:Gen3x2(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds1525-plus.md
+- Notes: Upgrades DS1522+ to quad-core V1500B and dual 2.5GbE; retains proprietary Mini 10GbE slot instead of standard PCIe.
+
+### Synology DiskStation DS1621+ (`synology-ds1621-plus`)
+- Bays: 6x 3.5" SATA (max 16, expansion: `esata_dx517`) | M.2: S1:Gen3x2(hcl_pool), S2:Gen3x2(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds1621-plus.md
+- Notes: Long-running 6-bay Ryzen V1500B workhorse with standard PCIe slot and ECC support.
+
+### Synology DiskStation DS1621xs+ (`synology-ds1621xs-plus`)
+- Bays: 6x 3.5" SATA (max 16, expansion: `esata_dx517`) | M.2: S1:Gen3x4(cache_only), S2:Gen3x4(cache_only)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds1621xs-plus.md
+- Notes: Classic Xeon D-1527 6-bay tower with built-in 10GbE and ECC RAM.
+
+### Synology DiskStation DS1821+ (`synology-ds1821-plus`)
+- Bays: 8x 3.5" SATA (max 18, expansion: `esata_dx517`) | M.2: S1:Gen3x2(hcl_pool), S2:Gen3x2(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds1821-plus.md
+- Notes: Beloved 8-bay baseline succeeded by DS1825+; uses legacy eSATA DX517 expansion.
+
+### Synology DiskStation DS1823xs+ (`synology-ds1823xs-plus`)
+- Bays: 8x 3.5" SATA (max 18, expansion: `esata_dx517`) | M.2: S1:Gen3x4(hcl_pool), S2:Gen3x4(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds1823xs-plus.md
+- Notes: Enterprise desktop 8-bay with built-in 10GbE and OOB management; remains HCL-locked under DSM 7.3.
+
+### Synology DiskStation DS1825+ (`synology-ds1825-plus`)
+- Bays: 8x 3.5" SATA (max 18, expansion: `usbc_proprietary_dx525`) | M.2: S1:Gen3x2(hcl_pool), S2:Gen3x2(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds1825-plus.md
+- Notes: 8-bay flagship Plus unit with standard PCIe Gen3 x8 (x4 electrical) slot vs DS1525+'s proprietary Mini 10GbE slot.
+
+### Synology DiskStation DS220+ (`synology-ds220-plus`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds220-plus.md
+- Notes: Classic discontinued 2-bay QuickSync starter NAS.
+
+### Synology DiskStation DS223 (`synology-ds223`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds223.md
+- Notes: Quiet ARM-based 2-bay home NAS with Btrfs support but no Docker/QuickSync parity with x86 Plus series.
+
+### Synology DiskStation DS223j (`synology-ds223j`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds223j.md
+- Notes: Entry-level 2-bay backup target with 1GB fixed RAM and Btrfs support.
+
+### Synology DiskStation DS224+ (`synology-ds224-plus`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds224-plus.md
+- Notes: Upgraded from DS220+'s dual-core J4025 to quad-core J4125 with QuickSync.
+
+### Synology DiskStation DS225+ (`synology-ds225-plus`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds225-plus.md
+- Notes: 2025 2-bay Plus refresh adds 1x 2.5GbE while keeping J4125 QuickSync and zero M.2 slots.
+
+### Synology DiskStation DS2422+ (`synology-ds2422-plus`)
+- Bays: 12x 3.5" SATA (max 24, expansion: `pcie_external`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds2422-plus.md
+- Notes: 12-bay desktop tower with no onboard M.2 slots; first major Plus tower to enforce SATA HCL validation.
+
+### Synology DiskStation DS423 (`synology-ds423`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds423.md
+- Notes: Budget 4-bay ARM Value model; lacks upgradeable RAM, M.2 slots, and x86 apps compared to DS423+.
+
+### Synology DiskStation DS423+ (`synology-ds423-plus`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x1(hcl_pool), S2:Gen3x1(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds423-plus.md
+- Notes: Retains Intel J4125 QuickSync for Plex/Jellyfin while omitting expansion port and 2.5GbE.
+
+### Synology DiskStation DS425+ (`synology-ds425-plus`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x1(hcl_pool), S2:Gen3x1(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds425-plus.md
+- Notes: Updates DS423+ with 1x 2.5GbE port while retaining legacy J4125 CPU and no expansion port.
+
+### Synology DiskStation DS720+ (`synology-ds720-plus`)
+- Bays: 2x 3.5" SATA (max 7, expansion: `esata_dx517`) | M.2: S1:Gen3x1(cache_only), S2:Gen3x1(cache_only)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds720-plus.md
+- Notes: Compact discontinued 2-bay J4125 QuickSync icon with dual M.2 slots and eSATA DX517 expansion.
+
+### Synology DiskStation DS723+ (`synology-ds723-plus`)
+- Bays: 2x 3.5" SATA (max 7, expansion: `esata_dx517`) | M.2: S1:Gen3x1(hcl_pool), S2:Gen3x1(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds723-plus.md
+- Notes: Compact 2-bay ECC NAS with Mini 10GbE slot; traded J4125 QuickSync from DS720+ for Ryzen R1600.
+
+### Synology DiskStation DS725+ (`synology-ds725-plus`)
+- Bays: 2x 3.5" SATA (max 7, expansion: `usbc_proprietary_dx525`) | M.2: S1:Gen3x1(hcl_pool), S2:Gen3x1(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds725-plus.md
+- Notes: 2025 2-bay Ryzen R1600 model with 2.5GbE + proprietary USB-C DX525 expansion; no iGPU and no 10GbE upgrade slot.
+
+### Synology DiskStation DS920+ (`synology-ds920-plus`)
+- Bays: 4x 3.5" SATA (max 9, expansion: `esata_dx517`) | M.2: S1:Gen3x1(cache_only), S2:Gen3x1(cache_only)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds920-plus.md
+- Notes: Classic Plex QuickSync baseline; upgrading to DS923+ or DS925+ removes the integrated GPU.
+
+### Synology DiskStation DS923+ (`synology-ds923-plus`)
+- Bays: 4x 3.5" SATA (max 9, expansion: `esata_dx517`) | M.2: S1:Gen3x1(hcl_pool), S2:Gen3x1(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds923-plus.md
+- Notes: No iGPU (cannot hardware-transcode 4K), supports ECC RAM and proprietary Mini 10GbE upgrade.
+
+### Synology DiskStation DS925+ (`synology-ds925-plus`)
+- Bays: 4x 3.5" SATA (max 9, expansion: `usbc_proprietary_dx525`) | M.2: S1:Gen3x2(hcl_pool), S2:Gen3x2(hcl_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/synology-ds925-plus.md
+- Notes: Upgrades to quad-core V1500B and dual 2.5GbE, omits iGPU and Mini 10GbE slot, uses proprietary USB-C DX525 expansion.
+
+### TerraMaster F2-212 (`terramaster-f2-212`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f2-212.md
+- Notes: Budget 2-bay ARM RTD1619B home backup NAS with 1GB fixed RAM.
+
+### TerraMaster F2-423 (`terramaster-f2-423`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f2-423.md
+- Notes: Previous-gen 2-bay N5095/N5105 NAS with dual DDR4 slots and dual 2.5GbE.
+
+### TerraMaster F2-424 (`terramaster-f2-424`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f2-424.md
+- Notes: 2-bay Alder Lake-N N95 NAS with single DDR5 slot and dual M.2 PCIe 3.0 x1 slots.
+
+### TerraMaster F4-212 (`terramaster-f4-212`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f4-212.md
+- Notes: Entry 4-bay ARM RTD1619B NAS with 2GB fixed RAM; Direct Play backup only.
+
+### TerraMaster F4-423 (`terramaster-f4-423`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f4-423.md
+- Notes: Popular budget 4-bay Unraid/TrueNAS box with dual DDR4 slots, dual 2.5GbE, and N5095/N5105 QuickSync.
+
+### TerraMaster F4-424 (`terramaster-f4-424`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f4-424.md
+- Notes: Value 4-bay N95 NAS with dual 2.5GbE, AV1 QuickSync decode, 1 DDR5 slot, and 2x M.2 PCIe 3.0 x1.
+
+### TerraMaster F4-424 Max (`terramaster-f4-424-max`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f4-424-max.md
+- Notes: Flagship 4-bay i5-1235U powerhouse: dual 10GbE RJ45, 2x DDR5 slots (64GB), and 2x full-speed PCIe 4.0 x4 M.2 slots.
+
+### TerraMaster F4-424 Pro (`terramaster-f4-424-pro`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f4-424-pro.md
+- Notes: 8-core i3-N305 with 32GB stock RAM; teardown confirms 1 DDR5 slot and PCIe 3.0 x1 M.2 lanes.
+
+### TerraMaster F6-424 (`terramaster-f6-424`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f6-424.md
+- Notes: 6-bay N95 NAS with single DDR5 slot and dual M.2 PCIe 3.0 x1 slots.
+
+### TerraMaster F6-424 Max (`terramaster-f6-424-max`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `usb_generic`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f6-424-max.md
+- Notes: 6-bay i5-1235U flagship with dual 10GbE RJ45, 2x DDR5 slots (64GB), and dual PCIe 4.0 x4 M.2 slots.
+
+### TerraMaster F8 SSD (All-Flash) (`terramaster-f8-ssd`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool), S5:Gen3x1(open_pool), S6:Gen3x1(open_pool), S7:Gen3x1(open_pool), S8:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f8-ssd.md
+- Notes: Pocket-sized 8-bay all-flash N95 NAS with 10GbE; all 8 M.2 slots share PCIe 3.0 x1 links.
+
+### TerraMaster F8 SSD Plus (All-Flash) (`terramaster-f8-ssd-plus`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool), S5:Gen3x1(open_pool), S6:Gen3x1(open_pool), S7:Gen3x1(open_pool), S8:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-f8-ssd-plus.md
+- Notes: 8-core i3-N305 pocket all-flash 8-bay NVMe NAS with 10GbE; each M.2 slot is wired to PCIe 3.0 x1.
+
+### TerraMaster T12-450 (`terramaster-t12-450`)
+- Bays: 12x 3.5" SATA (max 12, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-t12-450.md
+- Notes: 12-bay SMB tower with Atom C3558R, dual 10GbE SFP+, and dual 2.5GbE; headless CPU without iGPU.
+
+### TerraMaster T6-423 (`terramaster-t6-423`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-t6-423.md
+- Notes: Compact 6-bay aluminum SMB tower with N5095/N5105, dual DDR4 slots, and dual 2.5GbE.
+
+### TerraMaster T9-450 (`terramaster-t9-450`)
+- Bays: 9x 3.5" SATA (max 9, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/terramaster-t9-450.md
+- Notes: 9-bay SMB tower with Atom C3558R (mapped to C3558 profile), dual 10GbE SFP+, and dual 2.5GbE; zero iGPU transcoding.
+
+### iXsystems TrueNAS Mini E+ (`truenas-mini-e-plus`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/truenas-mini-e-plus.md
+- Notes: Entry 4-bay ECC OpenZFS appliance with dedicated IPMI; headless Atom C3558 has zero hardware video transcoding.
+
+### iXsystems TrueNAS Mini R (2U Rackmount) (`truenas-mini-r`)
+- Bays: 12x 3.5" SATA (max 12, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/truenas-mini-r.md
+- Notes: 12-bay 2U short-rack OpenZFS appliance with ECC memory, dual 10GbE, and included short rail kit.
+
+### iXsystems TrueNAS Mini X+ (`truenas-mini-x-plus`)
+- Bays: 5x 3.5" SATA (max 7, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/truenas-mini-x-plus.md
+- Notes: Compact 5x 3.5" + 2x 2.5" OpenZFS box with 8-core Atom C3758, ECC DDR4, dual 10GbE, and IPMI.
+
+### iXsystems TrueNAS Mini XL+ (`truenas-mini-xl-plus`)
+- Bays: 8x 3.5" SATA (max 9, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/truenas-mini-xl-plus.md
+- Notes: 8-bay tower OpenZFS flagship (plus 1x internal 2.5" SSD bay) with ECC memory and dual 10GbE.
+
+### Ubiquiti UniFi UNAS 2 (`ubiquiti-unas-2`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/ubiquiti-unas-2.md
+- Notes: PoE++ powered compact 2-bay UniFi desktop NAS with 2.5GbE; pure SMB/NFS file storage without transcoding.
+
+### Ubiquiti UniFi UNAS 4 (`ubiquiti-unas-4`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x1(cache_only), S2:Gen3x1(cache_only)
+- Markdown Sheet: https://naswiki.com/md/nas/ubiquiti-unas-4.md
+- Notes: PoE+++ powered 4-bay desktop UniFi NAS adding RAID 5/6/10 and 2x M.2 NVMe cache.
+
+### Ubiquiti UniFi UNAS Pro (`ubiquiti-unas-pro`)
+- Bays: 7x 3.5" SATA (max 7, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/ubiquiti-unas-pro.md
+- Notes: Aggressive $499 7-bay 2U rackmount with 10G SFP+ and UniFi Drive; ARM headless CPU (no Plex/Docker).
+
+### Ubiquiti UniFi UNAS Pro 4 (`ubiquiti-unas-pro-4`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x2(cache_only), S2:Gen3x2(cache_only)
+- Markdown Sheet: https://naswiki.com/md/nas/ubiquiti-unas-pro-4.md
+- Notes: 1U 4-bay rackmount with dual 10G SFP+ and 2x M.2 NVMe cache; pure ARM file server.
+
+### Ubiquiti UniFi UNAS Pro 8 (`ubiquiti-unas-pro-8`)
+- Bays: 8x 3.5" SATA (max 8, expansion: `none`) | M.2: S1:Gen3x2(cache_only), S2:Gen3x2(cache_only)
+- Markdown Sheet: https://naswiki.com/md/nas/ubiquiti-unas-pro-8.md
+- Notes: Enterprise 2U 8-bay rackmount with dual 10G SFP+ + 10G RJ45, dual hot-swap PSUs, and 2x M.2 NVMe cache.
+
+### UGREEN NASync DH4300 Plus (`ugreen-dh4300-plus`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dh4300-plus.md
+- Notes: Value 4-bay ARM RK3588C NAS with 2.5GbE, Docker support, and 6 TOPS NPU; lacks M.2 slots and VM support.
+
+### UGREEN DX4600 Pro (`ugreen-dx4600-pro`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dx4600-pro.md
+- Notes: First-generation China-market 4-bay Celeron N5105 predecessor to the NASync DXP4800 line.
+
+### UGREEN NASync DXP2800 (`ugreen-dxp2800`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp2800.md
+- Notes: Low-wattage 2-bay N100 NAS with dual M.2 PCIe 3.0 slots and aluminum chassis.
+
+### UGREEN NASync DXP4800 (`ugreen-dxp4800`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp4800.md
+- Notes: Dual 2.5GbE 4-bay N100 NAS with AV1 decode QuickSync.
+
+### UGREEN NASync DXP4800 Plus (`ugreen-dxp4800-plus`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen4x4(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp4800-plus.md
+- Notes: Watch asymmetric M.2 wiring: Slot 1 is PCIe 4.0 x4 while Slot 2 drops to PCIe 3.0 x2.
+
+### UGREEN NASync DXP4800 Pro (`ugreen-dxp4800-pro`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp4800-pro.md
+- Notes: Upgrades DXP4800 Plus from Pentium 8505 to 6-core Core i3-1315U with dual PCIe 4.0 x4 M.2 slots.
+
+### UGREEN NASync DXP480T Plus (`ugreen-dxp480t-plus`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `none`) | M.2: S1:Gen4x4(open_pool), S2:Gen4x4(open_pool), S3:Gen3x2(open_pool), S4:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp480t-plus.md
+- Notes: 4-bay all-flash NAS with asymmetric M.2 wiring: Slots 1-2 run PCIe 4.0 x4, Slots 3-4 drop to PCIe 3.0 x2.
+
+### UGREEN NASync DXP6800 Pro (`ugreen-dxp6800-pro`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `none`) | M.2: S1:Gen4x4(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp6800-pro.md
+- Notes: Dual 10GbE and Thunderbolt 4; shares asymmetric M.2 wiring (Slot 1 Gen4x4, Slot 2 Gen3x2).
+
+### UGREEN NASync DXP8800 Plus (`ugreen-dxp8800-plus`)
+- Bays: 8x 3.5" SATA (max 8, expansion: `none`) | M.2: S1:Gen4x4(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp8800-plus.md
+- Notes: 8-bay flagship with dual 10GbE and Thunderbolt 4; exhibits asymmetric M.2 wiring (Slot 1 Gen4x4, Slot 2 Gen3x2).
+
+### UGREEN NASync DXP8800 Pro (`ugreen-dxp8800-pro`)
+- Bays: 8x 3.5" SATA (max 8, expansion: `none`) | M.2: S1:Gen4x4(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/ugreen-dxp8800-pro.md
+- Notes: Regional/CN flagship SKU upgrading DXP8800 Plus CPU to Core i7-1255U (96 EU Iris Xe); retains asymmetric M.2 wiring.
+
+### WD My Cloud EX2 Ultra (`wd-my-cloud-ex2-ultra`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/wd-my-cloud-ex2-ultra.md
+- Notes: Legacy 2-bay consumer/SOHO baseline running My Cloud OS 5; slow dual-core ARMv7 CPU.
+
+### WD My Cloud Home 4TB (`wd-my-cloud-home-4tb`)
+- Bays: 1x 3.5" SATA (max 1, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/wd-my-cloud-home-4tb.md
+- Notes: Cautionary baseline: sealed cloud-dependent consumer drive lacking local admin UI and proper RAID.
+
+### WD My Cloud Home Duo (`wd-my-cloud-home-duo`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/wd-my-cloud-home-duo.md
+- Notes: 2-bay mirrored consumer reference baseline; limited compared to modern open-OS NAS units.
+
+### WD My Cloud Pro PR2100 (`wd-my-cloud-pr2100`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/wd-my-cloud-pr2100.md
+- Notes: Classic legacy 2-bay Intel Braswell Plex baseline; lacks HEVC 10-bit hardware decode.
+
+### WD My Cloud Pro PR4100 (`wd-my-cloud-pr4100`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/wd-my-cloud-pr4100.md
+- Notes: Classic legacy 4-bay WD Pro unit often cited as upgrade-comparison baseline.
+
+### ZimaSpace ZimaBoard 2 (1664) Mini NAS Kit (`zimaspace-zimaboard-2-nas-kit`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x4(os_and_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zimaspace-zimaboard-2-nas-kit.md
+- Notes: Fanless N150 maker NAS kit (2x SATA tray + dual 2.5GbE + PCIe M.2 adapter).
+
+### ZimaSpace ZimaCube (`zimaspace-zimacube`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `none`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool), S3:Gen3x1(open_pool), S4:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zimaspace-zimacube.md
+- Notes: 6+4 bay creator NAS (6x SATA + 4x M.2 '7th bay' cartridge sharing ~800 MB/s bandwidth on standard model).
+
+### ZimaSpace ZimaCube Creator Pack (`zimaspace-zimacube-creator`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `none`) | M.2: S1:Gen3x4(open_pool), S2:Gen3x4(open_pool), S3:Gen3x4(open_pool), S4:Gen3x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zimaspace-zimacube-creator.md
+- Notes: Turnkey local AI & media NAS bundling 64GB DDR5, 1TB OS SSD, and RTX 2000 GPU.
+
+### ZimaSpace ZimaCube Pro (`zimaspace-zimacube-pro`)
+- Bays: 6x 3.5" SATA (max 6, expansion: `none`) | M.2: S1:Gen3x4(open_pool), S2:Gen3x4(open_pool), S3:Gen3x4(open_pool), S4:Gen3x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zimaspace-zimacube-pro.md
+- Notes: Adds Core i5-1235U, 10GbE AQC113, dual Thunderbolt 4, and higher-bandwidth 4x M.2 '7th bay' cartridge.
+
+### ZSpace (极空间) Q2C (`zspace-q2c`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: none
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-q2c.md
+- Notes: Entry-level 2-bay consumer backup box with 1GbE and zero M.2 slots.
+
+### ZSpace (极空间) Q4 (`zspace-q4`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `none`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-q4.md
+- Notes: Value 4-bay Intel N95 NAS uniquely offering 2x U.2/SATA hybrid bays + 2x SATA + 2x M.2 NVMe.
+
+### ZSpace (极空间) T2 (`zspace-t2`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `none`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-t2.md
+- Notes: Pocket-sized travel all-flash NAS with built-in SD backup, Wi-Fi 6, and dual M.2 NVMe.
+
+### ZSpace (极空间) T2S (`zspace-t2s`)
+- Bays: 0x 3.5" SATA (max 0, expansion: `none`) | M.2: S1:Gen3x2(open_pool), S2:Gen3x2(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-t2s.md
+- Notes: Upgrades T2 to octa-core Rockchip RK3588C with 8GB RAM, 6 TOPS NPU, and 2.5GbE.
+
+### ZSpace (极空间) Z2Pro (`zspace-z2pro`)
+- Bays: 2x 3.5" SATA (max 2, expansion: `none`) | M.2: S1:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-z2pro.md
+- Notes: Popular China consumer 2-bay NAS with 2.5GbE, 1x M.2, HDMI, and beginner-friendly ZOS apps.
+
+### ZSpace (极空间) Z423 旗舰版 (`zspace-z423-flagship`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x4(open_pool), S2:Gen3x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-z423-flagship.md
+- Notes: Flagship Ryzen 7 5825U consumer NAS with 10GbE, 32GB stock RAM, and bundled UPS accessory on select SKUs.
+
+### ZSpace (极空间) Z423 标准版 (`zspace-z423-standard`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x4(open_pool), S2:Gen3x4(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-z423-standard.md
+- Notes: High-CPU-performance 4+2 bay consumer NAS using 6-core AMD Ryzen 5 5625U.
+
+### ZSpace (极空间) Z4Pro 性能版 16G (`zspace-z4pro-16g-perf`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-z4pro-16g-perf.md
+- Notes: 8-core i3-N305 performance edition with 32 EU QuickSync, Docker, and VM support in ZOS.
+
+### ZSpace (极空间) Z4Pro 标准版 8G (`zspace-z4pro-8g`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-z4pro-8g.md
+- Notes: Mainstream 4-bay Intel N97 consumer NAS with DDR5, dual 2.5GbE, and dual M.2 slots.
+
+### ZSpace (极空间) Z4S (`zspace-z4s`)
+- Bays: 4x 3.5" SATA (max 4, expansion: `usb_generic`) | M.2: S1:Gen3x1(open_pool), S2:Gen3x1(open_pool)
+- Markdown Sheet: https://naswiki.com/md/nas/zspace-z4s.md
+- Notes: Classic discontinued 4-bay Celeron N5105/N6005 ZSpace flagship replaced by Z4Pro.
