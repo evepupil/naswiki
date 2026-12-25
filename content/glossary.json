@@ -509,7 +509,7 @@
         "ja": "火災・電源故障・誤削除・ランサムウェアは単一筐体RAIDを一瞬で破壊する。ブランド移行前は必ず外付け冷備を確保しよう。",
         "fr": "Incendie, surtension, suppression accidentelle ou rançongiciel détruisent un RAID unique instantanément. Préparez toujours une sauvegarde externe avant migration.",
         "es": "Incendios, picos eléctricos, borrados o ransomware destruyen un RAID único al instante. Prepara siempre una copia externa antes de migrar.",
-        "zh": "火灾、电源浪涌、误删或勒索软件会瞬间摧毁单机阵列。跨品牌迁徙前务必先准备好离线冷备盘。"
+        "zh": "火灾、电源浪涌、误删或勒索软件会瞬间摧毁单机阵列。跨品牌换机前务必先准备好离线冷备盘。"
       }
     },
     {

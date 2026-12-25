@@ -38,7 +38,13 @@
       "ram_ecc_supported": false,
       "ram_confidence": "community_consensus",
       "ram_notes": "Single DDR5-4800 SO-DIMM slot under bottom cover; officially rated 16GB, community widely verifies 32GB (1x32GB Crucial DDR5).",
-      "lan_ports": [{ "speed_gbps": 2.5, "count": 1, "connector": "rj45" }],
+      "lan_ports": [
+        {
+          "speed_gbps": 2.5,
+          "count": 1,
+          "connector": "rj45"
+        }
+      ],
       "max_native_lan_gbps": 2.5,
       "pcie_expansion_slot": "none",
       "pcie_expansion_notes": "No internal PCIe expansion slot.",
@@ -50,11 +56,15 @@
       "power_psu_w": 65,
       "power_confidence": "teardown_verified",
       "power_missing_reason": null,
-      "noise_idle_dba": 21.0,
-      "noise_load_dba": 25.0,
+      "noise_idle_dba": 21,
+      "noise_load_dba": 25,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 109, "height": 178, "depth": 231 },
-      "weight_kg": 3.0,
+      "dimensions_mm": {
+        "width": 109,
+        "height": 178,
+        "depth": 231
+      },
+      "weight_kg": 3,
       "msrp_usd": 349,
       "msrp_eur": 349,
       "msrp_jpy": 55880,
@@ -63,7 +73,7 @@
       "confidence": "teardown_verified",
       "source_urls": [
         "https://nas.ugreen.com/products/ugreen-nasync-dxp2800-nas-storage",
-        "https://www.ugnas.com/sitemap.xml"
+        "https://www.ugnas.com/products-detail/id-41.html"
       ],
       "verified_date": "2026-12-24",
       "notes": "Low-wattage 2-bay N100 NAS with dual M.2 PCIe 3.0 slots and aluminum chassis."
@@ -103,22 +113,32 @@
       "ram_ecc_supported": false,
       "ram_confidence": "community_consensus",
       "ram_notes": "Single DDR5-4800 SO-DIMM slot (N100 single-channel limit); officially 16GB, community verified 32GB.",
-      "lan_ports": [{ "speed_gbps": 2.5, "count": 2, "connector": "rj45" }],
+      "lan_ports": [
+        {
+          "speed_gbps": 2.5,
+          "count": 2,
+          "connector": "rj45"
+        }
+      ],
       "max_native_lan_gbps": 2.5,
       "pcie_expansion_slot": "none",
       "pcie_expansion_notes": "No internal PCIe expansion slot.",
       "usb_ports_summary": "1x USB-C 10Gbps, 1x USB-A 10Gbps, 1x USB-A 5Gbps, 2x USB 2.0, SD 3.0 reader",
       "hdmi_port": "HDMI 2.0 (4K@60Hz)",
-      "power_sleep_w": 9.0,
+      "power_sleep_w": 9,
       "power_idle_w": 20.5,
-      "power_load_w": 36.0,
+      "power_load_w": 36,
       "power_psu_w": 120,
       "power_confidence": "teardown_verified",
       "power_missing_reason": null,
-      "noise_idle_dba": 22.0,
+      "noise_idle_dba": 22,
       "noise_load_dba": 26.5,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 178, "height": 178, "depth": 257.5 },
+      "dimensions_mm": {
+        "width": 178,
+        "height": 178,
+        "depth": 257.5
+      },
       "weight_kg": 4.7,
       "msrp_usd": 549,
       "msrp_eur": 549,
@@ -128,7 +148,7 @@
       "confidence": "teardown_verified",
       "source_urls": [
         "https://nas.ugreen.com/products/ugreen-nasync-dxp4800-nas-storage",
-        "https://www.ugnas.com/sitemap.xml"
+        "https://www.ugnas.com/products-detail/id-40.html"
       ],
       "verified_date": "2026-12-24",
       "notes": "Dual 2.5GbE 4-bay N100 NAS with AV1 decode QuickSync."
@@ -169,8 +189,16 @@
       "ram_confidence": "community_consensus",
       "ram_notes": "2 DDR5 SO-DIMM slots; official max 64GB, community tested up to 96GB (2x48GB non-binary DDR5).",
       "lan_ports": [
-        { "speed_gbps": 10, "count": 1, "connector": "rj45" },
-        { "speed_gbps": 2.5, "count": 1, "connector": "rj45" }
+        {
+          "speed_gbps": 10,
+          "count": 1,
+          "connector": "rj45"
+        },
+        {
+          "speed_gbps": 2.5,
+          "count": 1,
+          "connector": "rj45"
+        }
       ],
       "max_native_lan_gbps": 10,
       "pcie_expansion_slot": "none",
@@ -178,24 +206,28 @@
       "usb_ports_summary": "1x USB-C 10Gbps, 2x USB-A 10Gbps, 1x USB-A 5Gbps, 2x USB 2.0, SD 3.0 reader",
       "hdmi_port": "HDMI 2.1 (4K@60Hz)",
       "power_sleep_w": 12.5,
-      "power_idle_w": 26.0,
-      "power_load_w": 52.0,
+      "power_idle_w": 26,
+      "power_load_w": 52,
       "power_psu_w": 120,
       "power_confidence": "community_consensus",
       "power_missing_reason": null,
-      "noise_idle_dba": 23.0,
-      "noise_load_dba": 28.0,
+      "noise_idle_dba": 23,
+      "noise_load_dba": 28,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 178, "height": 178, "depth": 257.5 },
+      "dimensions_mm": {
+        "width": 178,
+        "height": 178,
+        "depth": 257.5
+      },
       "weight_kg": 4.95,
       "msrp_usd": 799,
       "msrp_eur": 829,
       "msrp_jpy": 134800,
-      "official_product_url": "https://www.ugnas.com/sitemap.xml",
+      "official_product_url": "https://www.ugnas.com/products-detail/id-48.html",
       "image_url": null,
       "confidence": "community_consensus",
       "source_urls": [
-        "https://www.ugnas.com/sitemap.xml",
+        "https://www.ugnas.com/products-detail/id-48.html",
         "https://nas.ugreen.com/products/ugreen-nasync-dxp4800-plus-nas-storage"
       ],
       "verified_date": "2026-12-24",
@@ -236,22 +268,32 @@
       "ram_ecc_supported": false,
       "ram_confidence": "teardown_verified",
       "ram_notes": "2 DDR5-4800 SO-DIMM slots under bottom cover; ships with 1x8GB.",
-      "lan_ports": [{ "speed_gbps": 10, "count": 2, "connector": "rj45" }],
+      "lan_ports": [
+        {
+          "speed_gbps": 10,
+          "count": 2,
+          "connector": "rj45"
+        }
+      ],
       "max_native_lan_gbps": 10,
       "pcie_expansion_slot": "pcie_gen4_x4_half",
       "pcie_expansion_notes": "1x half-height PCIe Gen4 x4 expansion slot (open-ended x8 connector on some revisions).",
       "usb_ports_summary": "2x Thunderbolt 4, 2x USB-A 10Gbps, 2x USB 2.0, SD 4.0 reader",
       "hdmi_port": "HDMI 2.1 (8K@60Hz)",
-      "power_sleep_w": 20.0,
-      "power_idle_w": 42.0,
-      "power_load_w": 84.0,
+      "power_sleep_w": 20,
+      "power_idle_w": 42,
+      "power_load_w": 84,
       "power_psu_w": 300,
       "power_confidence": "teardown_verified",
       "power_missing_reason": null,
       "noise_idle_dba": 26.5,
-      "noise_load_dba": 32.0,
+      "noise_load_dba": 32,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 357, "height": 200, "depth": 257 },
+      "dimensions_mm": {
+        "width": 357,
+        "height": 200,
+        "depth": 257
+      },
       "weight_kg": 8.2,
       "msrp_usd": 1499,
       "msrp_eur": 1499,
@@ -261,7 +303,7 @@
       "confidence": "teardown_verified",
       "source_urls": [
         "https://nas.ugreen.com/products/ugreen-nasync-dxp8800-plus-nas-storage",
-        "https://www.ugnas.com/sitemap.xml"
+        "https://www.ugnas.com/products-detail/id-35.html"
       ],
       "verified_date": "2026-12-24",
       "notes": "8-bay flagship with dual 10GbE and Thunderbolt 4; exhibits asymmetric M.2 wiring (Slot 1 Gen4x4, Slot 2 Gen3x2)."
@@ -301,31 +343,41 @@
       "ram_ecc_supported": false,
       "ram_confidence": "teardown_verified",
       "ram_notes": "2 DDR5-4800 SO-DIMM slots; ships with 1x8GB.",
-      "lan_ports": [{ "speed_gbps": 10, "count": 2, "connector": "rj45" }],
+      "lan_ports": [
+        {
+          "speed_gbps": 10,
+          "count": 2,
+          "connector": "rj45"
+        }
+      ],
       "max_native_lan_gbps": 10,
       "pcie_expansion_slot": "pcie_gen4_x4_half",
       "pcie_expansion_notes": "1x half-height PCIe Gen4 x4 expansion slot.",
       "usb_ports_summary": "2x Thunderbolt 4, 2x USB-A 10Gbps, 2x USB 2.0, SD 4.0 reader",
       "hdmi_port": "HDMI 2.1 (8K@60Hz)",
-      "power_sleep_w": 21.0,
+      "power_sleep_w": 21,
       "power_idle_w": 43.5,
-      "power_load_w": 88.0,
+      "power_load_w": 88,
       "power_psu_w": 300,
       "power_confidence": "community_consensus",
       "power_missing_reason": null,
       "noise_idle_dba": 26.5,
       "noise_load_dba": 32.5,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 357, "height": 200, "depth": 257 },
+      "dimensions_mm": {
+        "width": 357,
+        "height": 200,
+        "depth": 257
+      },
       "weight_kg": 8.2,
       "msrp_usd": 1699,
       "msrp_eur": 1699,
       "msrp_jpy": 269800,
-      "official_product_url": "https://www.ugnas.com/sitemap.xml",
+      "official_product_url": "https://www.ugnas.com/products-detail/id-34.html",
       "image_url": null,
       "confidence": "community_consensus",
       "source_urls": [
-        "https://www.ugnas.com/sitemap.xml",
+        "https://www.ugnas.com/products-detail/id-34.html",
         "https://nas.ugreen.com/products/ugreen-nasync-dxp8800-plus-nas-storage"
       ],
       "verified_date": "2026-12-24",
@@ -366,22 +418,32 @@
       "ram_ecc_supported": false,
       "ram_confidence": "teardown_verified",
       "ram_notes": "2 DDR5-4800 SO-DIMM slots inside bottom assembly; requires full baseplate removal.",
-      "lan_ports": [{ "speed_gbps": 10, "count": 1, "connector": "rj45" }],
+      "lan_ports": [
+        {
+          "speed_gbps": 10,
+          "count": 1,
+          "connector": "rj45"
+        }
+      ],
       "max_native_lan_gbps": 10,
       "pcie_expansion_slot": "none",
       "pcie_expansion_notes": "Built-in 10GbE AQC107 + Wi-Fi 6E; no internal PCIe slot.",
       "usb_ports_summary": "2x Thunderbolt 4, 1x USB-A 10Gbps",
       "hdmi_port": "HDMI 2.1 (8K@60Hz)",
       "power_sleep_w": 7.5,
-      "power_idle_w": 16.0,
-      "power_load_w": 42.0,
+      "power_idle_w": 16,
+      "power_load_w": 42,
       "power_psu_w": 140,
       "power_confidence": "teardown_verified",
       "power_missing_reason": null,
-      "noise_idle_dba": 24.0,
-      "noise_load_dba": 31.0,
+      "noise_idle_dba": 24,
+      "noise_load_dba": 31,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 178.7, "height": 52, "depth": 142.3 },
+      "dimensions_mm": {
+        "width": 178.7,
+        "height": 52,
+        "depth": 142.3
+      },
       "weight_kg": 0.9,
       "msrp_usd": 799,
       "msrp_eur": 799,
@@ -391,7 +453,7 @@
       "confidence": "teardown_verified",
       "source_urls": [
         "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
-        "https://www.ugnas.com/sitemap.xml"
+        "https://www.ugnas.com/products-detail/id-33.html"
       ],
       "verified_date": "2026-12-24",
       "notes": "4-bay all-flash NAS with asymmetric M.2 wiring: Slots 1-2 run PCIe 4.0 x4, Slots 3-4 drop to PCIe 3.0 x2."
@@ -431,7 +493,13 @@
       "ram_ecc_supported": false,
       "ram_confidence": "official",
       "ram_notes": "8GB LPDDR4X soldered onboard; non-upgradeable.",
-      "lan_ports": [{ "speed_gbps": 2.5, "count": 1, "connector": "rj45" }],
+      "lan_ports": [
+        {
+          "speed_gbps": 2.5,
+          "count": 1,
+          "connector": "rj45"
+        }
+      ],
       "max_native_lan_gbps": 2.5,
       "pcie_expansion_slot": "none",
       "pcie_expansion_notes": "No PCIe expansion slot.",
@@ -439,22 +507,26 @@
       "hdmi_port": "HDMI 2.0 (4K@60Hz)",
       "power_sleep_w": 6.5,
       "power_idle_w": 16.5,
-      "power_load_w": 30.0,
+      "power_load_w": 30,
       "power_psu_w": 90,
       "power_confidence": "community_consensus",
       "power_missing_reason": null,
-      "noise_idle_dba": 21.0,
+      "noise_idle_dba": 21,
       "noise_load_dba": 24.5,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 155, "height": 215, "depth": 155 },
+      "dimensions_mm": {
+        "width": 155,
+        "height": 215,
+        "depth": 155
+      },
       "weight_kg": 2.8,
       "msrp_usd": 399,
       "msrp_eur": 399,
       "msrp_jpy": 59800,
-      "official_product_url": "https://www.ugnas.com/sitemap.xml",
+      "official_product_url": "https://www.ugnas.com/products-detail/id-43.html",
       "image_url": null,
       "confidence": "official",
-      "source_urls": ["https://www.ugnas.com/sitemap.xml", "https://nas.ugreen.com"],
+      "source_urls": ["https://www.ugnas.com/products-detail/id-43.html", "https://nas.ugreen.com"],
       "verified_date": "2026-12-24",
       "notes": "Value 4-bay ARM RK3588C NAS with 2.5GbE, Docker support, and 6 TOPS NPU; lacks M.2 slots and VM support."
     },
@@ -493,30 +565,40 @@
       "ram_ecc_supported": false,
       "ram_confidence": "community_consensus",
       "ram_notes": "2 DDR4-2933 SO-DIMM slots; 16GB official max, 32GB community verified.",
-      "lan_ports": [{ "speed_gbps": 2.5, "count": 2, "connector": "rj45" }],
+      "lan_ports": [
+        {
+          "speed_gbps": 2.5,
+          "count": 2,
+          "connector": "rj45"
+        }
+      ],
       "max_native_lan_gbps": 2.5,
       "pcie_expansion_slot": "none",
       "pcie_expansion_notes": "No internal PCIe slot.",
       "usb_ports_summary": "1x USB-C 10Gbps, 1x USB-A 10Gbps, 2x USB-A 5Gbps",
       "hdmi_port": "HDMI 2.0 (4K@60Hz)",
       "power_sleep_w": 9.5,
-      "power_idle_w": 22.0,
-      "power_load_w": 38.0,
+      "power_idle_w": 22,
+      "power_load_w": 38,
       "power_psu_w": 120,
       "power_confidence": "community_consensus",
       "power_missing_reason": null,
-      "noise_idle_dba": 23.0,
-      "noise_load_dba": 27.0,
+      "noise_idle_dba": 23,
+      "noise_load_dba": 27,
       "noise_missing_reason": null,
-      "dimensions_mm": { "width": 178, "height": 177, "depth": 257 },
+      "dimensions_mm": {
+        "width": 178,
+        "height": 177,
+        "depth": 257
+      },
       "weight_kg": 4.3,
       "msrp_usd": 499,
       "msrp_eur": 499,
       "msrp_jpy": 78000,
-      "official_product_url": "https://www.ugnas.com/sitemap.xml",
+      "official_product_url": "https://www.ugnas.com/products-detail/id-29.html",
       "image_url": null,
       "confidence": "community_consensus",
-      "source_urls": ["https://www.ugnas.com/sitemap.xml"],
+      "source_urls": ["https://www.ugnas.com/products-detail/id-29.html"],
       "verified_date": "2026-12-24",
       "notes": "First-generation China-market 4-bay Celeron N5105 predecessor to the NASync DXP4800 line."
     }
@@ -598,7 +680,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 2.5,
       "confidence": "community_consensus",
-      "source_url": "https://www.ugnas.com/sitemap.xml",
+      "source_url": "https://www.ugnas.com/products-detail/id-48.html",
       "verified_date": "2026-12-24",
       "notes": "Full-speed PCIe 4.0 x4 slot on i3-1315U revision."
     },
@@ -614,7 +696,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 2.5,
       "confidence": "community_consensus",
-      "source_url": "https://www.ugnas.com/sitemap.xml",
+      "source_url": "https://www.ugnas.com/products-detail/id-48.html",
       "verified_date": "2026-12-24",
       "notes": "Second PCIe 4.0 x4 slot on DXP4800 Pro."
     },
@@ -662,7 +744,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 2.5,
       "confidence": "teardown_verified",
-      "source_url": "https://www.ugnas.com/sitemap.xml",
+      "source_url": "https://www.ugnas.com/products-detail/id-34.html",
       "verified_date": "2026-12-24",
       "notes": "Primary PCIe 4.0 x4 slot."
     },
@@ -678,7 +760,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 2.5,
       "confidence": "teardown_verified",
-      "source_url": "https://www.ugnas.com/sitemap.xml",
+      "source_url": "https://www.ugnas.com/products-detail/id-34.html",
       "verified_date": "2026-12-24",
       "notes": "Asymmetric secondary slot wired to PCIe 3.0 x2."
     },
@@ -692,7 +774,7 @@
       "pcie_lanes": 4,
       "effective_max_mbps": 7000,
       "allowed_usage": "open_pool",
-      "heatsink_clearance_mm": 3.0,
+      "heatsink_clearance_mm": 3,
       "confidence": "teardown_verified",
       "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
       "verified_date": "2026-12-24",
@@ -708,7 +790,7 @@
       "pcie_lanes": 4,
       "effective_max_mbps": 7000,
       "allowed_usage": "open_pool",
-      "heatsink_clearance_mm": 3.0,
+      "heatsink_clearance_mm": 3,
       "confidence": "teardown_verified",
       "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
       "verified_date": "2026-12-24",
@@ -724,7 +806,7 @@
       "pcie_lanes": 2,
       "effective_max_mbps": 1700,
       "allowed_usage": "open_pool",
-      "heatsink_clearance_mm": 3.0,
+      "heatsink_clearance_mm": 3,
       "confidence": "teardown_verified",
       "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
       "verified_date": "2026-12-24",
@@ -740,7 +822,7 @@
       "pcie_lanes": 2,
       "effective_max_mbps": 1700,
       "allowed_usage": "open_pool",
-      "heatsink_clearance_mm": 3.0,
+      "heatsink_clearance_mm": 3,
       "confidence": "teardown_verified",
       "source_url": "https://nas.ugreen.com/products/ugreen-nasync-dxp480t-plus-nas-storage",
       "verified_date": "2026-12-24",
@@ -756,9 +838,9 @@
       "pcie_lanes": 1,
       "effective_max_mbps": 900,
       "allowed_usage": "open_pool",
-      "heatsink_clearance_mm": 3.0,
+      "heatsink_clearance_mm": 3,
       "confidence": "community_consensus",
-      "source_url": "https://www.ugnas.com/sitemap.xml",
+      "source_url": "https://www.ugnas.com/products-detail/id-29.html",
       "verified_date": "2026-12-24",
       "notes": "PCIe 3.0 x1 on Celeron N5105 platform."
     },
@@ -772,9 +854,9 @@
       "pcie_lanes": 1,
       "effective_max_mbps": 900,
       "allowed_usage": "open_pool",
-      "heatsink_clearance_mm": 3.0,
+      "heatsink_clearance_mm": 3,
       "confidence": "community_consensus",
-      "source_url": "https://www.ugnas.com/sitemap.xml",
+      "source_url": "https://www.ugnas.com/products-detail/id-29.html",
       "verified_date": "2026-12-24",
       "notes": "PCIe 3.0 x1."
     }

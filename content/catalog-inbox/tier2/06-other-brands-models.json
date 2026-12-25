@@ -503,10 +503,10 @@
       "msrp_usd": 499,
       "msrp_eur": 539,
       "msrp_jpy": 72000,
-      "official_product_url": "https://www.westerndigital.com/products/network-attached-storage/wd-my-cloud-pro-series-pr4100",
+      "official_product_url": "https://support-en.wd.com/app/products/product-detailweb/p/139",
       "image_url": null,
       "confidence": "official",
-      "source_urls": ["https://www.westerndigital.com/products/network-attached-storage/wd-my-cloud-pro-series-pr4100"],
+      "source_urls": ["https://support-en.wd.com/app/products/product-detailweb/p/139"],
       "verified_date": "2026-12-24",
       "notes": "Classic legacy 4-bay WD Pro unit often cited as upgrade-comparison baseline."
     },
@@ -1011,10 +1011,10 @@
       "msrp_usd": 1099,
       "msrp_eur": 1149,
       "msrp_jpy": 175000,
-      "official_product_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "official_product_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "image_url": null,
       "confidence": "official",
-      "source_urls": ["https://www.minisforum.com/pages/n5-pro-ai-nas"],
+      "source_urls": ["https://store.minisforum.com/products/minisforum-n5-pro-ai-nas"],
       "verified_date": "2026-12-24",
       "notes": "ECC-capable 12-core Zen 5 PRO AI NAS with 50 TOPS NPU, 10GbE + 5GbE, and 3x M.2/U.2 NVMe slots."
     },
@@ -1073,10 +1073,13 @@
       "msrp_usd": 2499,
       "msrp_eur": 2599,
       "msrp_jpy": 398000,
-      "official_product_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "official_product_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "image_url": null,
       "confidence": "community_consensus",
-      "source_urls": ["https://www.minisforum.com/pages/n5-pro-ai-nas", "https://www.servethehome.com/"],
+      "source_urls": [
+        "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
+        "https://www.servethehome.com/"
+      ],
       "verified_date": "2026-12-24",
       "notes": "Flagship Strix Halo AI Max+ 395 tier (marketed regionally as N5 MAX AI NAS) with 5x SATA + 5x M.2 + dual 10GbE."
     },
@@ -1698,14 +1701,14 @@
       "form_factors": ["2230", "2280", "22110"],
       "interface_type": "nvme_pcie",
       "pcie_gen": 4,
-      "pcie_lanes": 4,
-      "effective_max_mbps": 7000,
+      "pcie_lanes": 2,
+      "effective_max_mbps": 3500,
       "allowed_usage": "os_and_pool",
       "heatsink_clearance_mm": 5.0,
       "confidence": "official",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
-      "notes": "Primary PCIe 4.0 x4 slot (supports M.2 22110 or U.2 converter)."
+      "notes": "Official Slot 1 wired at PCIe 4.0 x2 (~3500 MB/s; supports M.2 22110 or U.2 converter)."
     },
     {
       "id": "minisforum-n5-pro-m2-2",
@@ -1714,14 +1717,14 @@
       "form_factors": ["2230", "2280", "22110"],
       "interface_type": "nvme_pcie",
       "pcie_gen": 4,
-      "pcie_lanes": 2,
-      "effective_max_mbps": 3500,
+      "pcie_lanes": 1,
+      "effective_max_mbps": 1750,
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 5.0,
-      "confidence": "community_consensus",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "confidence": "official",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
-      "notes": "PCIe 4.0 x2 lane allocation."
+      "notes": "Official Slot 2 wired at PCIe 4.0 x1 (~1750 MB/s)."
     },
     {
       "id": "minisforum-n5-pro-m2-3",
@@ -1734,10 +1737,10 @@
       "effective_max_mbps": 1750,
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 5.0,
-      "confidence": "community_consensus",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "confidence": "official",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
-      "notes": "PCIe 4.0 x1 lane allocation."
+      "notes": "Official Slot 3 wired at PCIe 4.0 x1 (~1750 MB/s)."
     },
 
     {
@@ -1752,7 +1755,7 @@
       "allowed_usage": "os_and_pool",
       "heatsink_clearance_mm": 5.0,
       "confidence": "community_consensus",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
       "notes": "PCIe 4.0 x4 slot (5 total M.2 bays on MAX chassis)."
     },
@@ -1768,7 +1771,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 5.0,
       "confidence": "community_consensus",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
       "notes": "PCIe 4.0 x4 slot."
     },
@@ -1784,7 +1787,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 5.0,
       "confidence": "community_consensus",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
       "notes": "PCIe 4.0 x2 slot."
     },
@@ -1800,7 +1803,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 5.0,
       "confidence": "community_consensus",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
       "notes": "PCIe 4.0 x2 slot."
     },
@@ -1816,7 +1819,7 @@
       "allowed_usage": "open_pool",
       "heatsink_clearance_mm": 5.0,
       "confidence": "community_consensus",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
       "notes": "PCIe 4.0 x1 slot."
     },

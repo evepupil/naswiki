@@ -1,0 +1,286 @@
+{
+  "aoostar-r1-n100": {
+    "notes": "紧凑型 2 盘位 N100 NAS，配备双 Intel i226-V 2.5G 网口与 1 个 M.2 2280 NVMe 槽（另带 1 个独立的 M.2 2230 无线网卡槽）。"
+  },
+  "aoostar-r7-5700u": {
+    "notes": "紧凑型 8 核 16 线程 2 盘位家用实验 NAS，带双 M.2 2280 PCIe 3.0 x4 槽与双 DDR4 内存槽。"
+  },
+  "aoostar-wtr-max": {
+    "notes": "6 个 3.5 寸 SATA + 5 个 M.2 NVMe 的 11 盘位混合 NAS，M.2 通道不对称（3 槽 PCIe 4.0 x2 + 2 槽 PCIe 4.0 x1），OCuLink 保留独立 PCIe 4.0 x4。"
+  },
+  "aoostar-wtr-pro-5825u": {
+    "notes": "8 核 16 线程 Zen 3 强算力 4 盘位机型，带双 M.2 2280 PCIe 3.0 x4 槽；满载插 4 块 7200 转企业盘并高负载重建时，需留意 120W 电源余量。"
+  },
+  "aoostar-wtr-pro-n100": {
+    "notes": "相比 Ryzen 5825U 版（双 M.2），Intel N100 版仅配备 1 个 M.2 2280 NVMe 存储槽（另含 1 个 M.2 2230 无线槽）。"
+  },
+  "aoostar-wtr-pro-n150": {
+    "notes": "4 盘位 WTR Pro 的 Twin Lake N150 升级版，CPU 与核显主频略高于 N100，配备 1 个 M.2 2280 NVMe 槽。"
+  },
+  "asustor-drivestor-2-lite-as1102tl": {
+    "notes": "入门级 2 盘位 Realtek ARM 架构 NAS，配备千兆网口，支持 Btrfs 快照。"
+  },
+  "asustor-drivestor-2-pro-gen2-as3302t-v2": {
+    "notes": "支持热插拔的 2 盘位 2.5G 网口 ARM NAS，支持 Btrfs 快照与外网唤醒（Wake on WAN）。"
+  },
+  "asustor-drivestor-4-pro-gen2-as3304t-v2": {
+    "notes": "高性价比 4 盘位 2.5G ARM NAS，采用免工具硬盘架并支持 Btrfs 快照。"
+  },
+  "asustor-flashstor-12-pro-fs6712x": {
+    "notes": "12 盘位纯 M.2 全闪 NAS，配万兆网口；N5105 处理器总共 8 条 PCIe 通道经由 ASM2806/ASM2812 交换芯片复用给 12 个槽位。"
+  },
+  "asustor-flashstor-6-fs6706t": { "notes": "主机造型静音 6 盘位全闪 M.2 NVMe NAS，全部槽位均为 PCIe 3.0 x1 通道。" },
+  "asustor-lockerstor-2-gen2-as6702t": {
+    "notes": "金属机身 2 盘位 Lockerstor 机型，自带 4 个 M.2 NVMe PCIe 3.0 x1 槽位。"
+  },
+  "asustor-lockerstor-4-gen2-as6704t": {
+    "notes": "4 盘位金属机身 NAS，配 4 个 M.2 PCIe 3.0 x1 槽；可选装 AS-T10G3 网卡，但安装后会占用 M.2 扩展板位置。"
+  },
+  "asustor-lockerstor-4-gen3-as6804t": {
+    "notes": "重装网络与全闪性能机：AMD Zen 3 V3C14（无核显）、DDR5 ECC 内存、4 个满速 PCIe 4.0 x4 M.2、双万兆 + 双 5G + 双 USB4。"
+  },
+  "asustor-lockerstor-6-gen2-as6706t": {
+    "notes": "6 盘位金属机身 NAS，配备 4 个 M.2 PCIe 3.0 x1 槽与支持 QuickSync 硬解的 N5105 处理器。"
+  },
+  "asustor-lockerstor-6-gen3-as6806t": {
+    "notes": "6 盘位 Zen 3 ECC 旗舰机，配备 4 个 PCIe 4.0 x4 M.2、双万兆 + 双 5G 网口；纯计算芯片无核显。"
+  },
+  "asustor-nimbustor-2-gen2-as5402t": {
+    "notes": "少见的 2 盘位大扩展机型，塞入 4 个 M.2 NVMe PCIe 3.0 x1 槽与双 2.5G 网口。"
+  },
+  "asustor-nimbustor-4-gen2-as5404t": {
+    "notes": "4 盘位 SATA + 4 个 M.2 NVMe（均为 PCIe 3.0 x1），搭载支持 QuickSync 的 N5105 与双 2.5G 网口。"
+  },
+  "beelink-me-mini": {
+    "notes": "99mm 迷你立方体机身，内置电源与 6 个 M.2 槽；N150 的 9 条 PCIe 通道拆分为 1 槽 Gen3x2 + 5 槽 Gen3x1 + 双网口。"
+  },
+  "beelink-me-pro": { "notes": "一体金属机身 2 盘位 SATA + 3 个 M.2 NVMe 混合 NAS，配备 5G + 2.5G 双网口。" },
+  "buffalo-ls220d": {
+    "notes": "经典日本市场入门 2 盘位基准机型（256MB 内存、单千兆口、Armada 370 ARMv7），仅适合原盘直连与 SMB 备份。"
+  },
+  "buffalo-ls710d": { "notes": "日本家用单盘位 2.5G 网口参考机型，ARM 架构，无 Plex/Jellyfin 硬件转码能力。" },
+  "buffalo-ls720d": { "notes": "日本家用 2 盘位 2.5G 参考机型，不支持 Docker 与 4K 硬件转码。" },
+  "buffalo-ts3220dn": { "notes": "面向小微办公的 2 盘位成品机，出厂通常预装西数或希捷 NAS 硬盘，无硬件视频转码。" },
+  "buffalo-ts3420dn": { "notes": "日本小微办公 4 盘位参考机型，搭载 Annapurna AL-214 ARMv7 芯片，不支持硬件转码。" },
+  "buffalo-ts5220dn": { "notes": "搭载 Annapurna AL-524 与万兆网口的 2 盘位商用备份机，不支持影音硬件转码。" },
+  "buffalo-ts5420dn": { "notes": "日本小微商用 4 盘位万兆 NAS，Annapurna AL-524 ARM 芯片无核显转码。" },
+  "buffalo-ts6400dn": { "notes": "企业级 4 盘位 ECC 内存 NAS，搭载 Atom C3538 与原生万兆网口，纯服务器处理器无核显。" },
+  "lincplus-lincstation-n1": {
+    "notes": "与 Unraid 官方合作的紧凑型 6 盘位全闪/半闪 NAS（4 个 M.2 NVMe + 2 个 2.5 寸 SATA），配备 2.5G 网口。"
+  },
+  "lincplus-lincstation-n2": { "notes": "LincStation N1 的升级版，换装 Intel N100、LPDDR5 内存并升级为原生万兆电口。" },
+  "minisforum-n5": {
+    "notes": "5 盘位 Zen 4 Ryzen 7 255 NAS，配 10G + 5G 网口、3 个 M.2/U.2 槽、OCuLink 接口与抽拉式主板托盘。"
+  },
+  "minisforum-n5-pro": {
+    "notes": "支持 ECC 内存的 12 核 Zen 5 PRO AI NAS，配 50 TOPS NPU、10G + 5G 网口，3 个 M.2 槽官方通道为 Gen4x2 + Gen4x1 + Gen4x1。"
+  },
+  "minisforum-n5-pro-ai": {
+    "notes": "旗舰 Strix Halo AI Max+ 395 机型（部分地区称 N5 MAX AI NAS），配 5 SATA + 5 M.2 与双万兆网口。"
+  },
+  "qnap-hs-264": { "notes": "无风扇客厅机顶盒形态 NAS，配双 4K@60Hz HDMI 2.0 输出与 N5105 QuickSync 硬解。" },
+  "qnap-tbs-h574tx": {
+    "notes": "紧凑型雷电 4 全闪 NASbook，配备 5 个 E1.S / M.2 2280 PCIe Gen3 x2 槽（散热片限高 4.5mm）。"
+  },
+  "qnap-ts-216g": { "notes": "TS-233 升级版，配备 4GB 内存与 2.5G 网口；ARM Cortex-A55 内置 NPU 用于威联通相册识别。" },
+  "qnap-ts-233": { "notes": "入门级 ARM Cortex-A55 2 盘位备份 NAS，典型功耗低至 10.81W，不支持 4K 硬件转码。" },
+  "qnap-ts-253e": {
+    "notes": "长生命周期 2 盘位赛扬 J6412 NAS（注：威联通官方仅生产 TS-253E 与 TS-453E，并无 TS-653E）。"
+  },
+  "qnap-ts-262": { "notes": "低功耗 2 盘位双核 N4505 机型，带 QuickSync HDMI 2.1 与 PCIe Gen3 x2 扩展槽。" },
+  "qnap-ts-264": { "notes": "2 盘位 N5095 NAS，配双 2.5G 网口、PCIe Gen3 x2 扩展槽与双 M.2 PCIe Gen3 x1 槽。" },
+  "qnap-ts-364": {
+    "notes": "紧凑 3 盘位 RAID 5 设计，亮点在于板载双 M.2 槽升级为 PCIe Gen3 x2（速率高于 TS-264/TS-464）。"
+  },
+  "qnap-ts-433": { "notes": "入门 4 盘位 ARM NAS，提供 2.5G + 1G 双网口，适合低功耗备份，无 4K 硬解。" },
+  "qnap-ts-435xeu": { "notes": "短机身 1U 机架式 ARM NAS，配双万兆 SFP+ 与 ECC 内存支持，无硬件视频转码。" },
+  "qnap-ts-453e": { "notes": "长生命周期 4 盘位赛扬 J6412 塔式机，配双 PCIe Gen3 x2 M.2 槽与双 2.5G 网口。" },
+  "qnap-ts-462": { "notes": "TS-464 的入门 x86 替代款，采用双核 N4505 与单 2.5G 网口。" },
+  "qnap-ts-464": { "notes": "配备 PCIe Gen3 x2 扩展槽并支持通用 USB-C TR-004 扩展柜；板载双 M.2 槽均为 PCIe 3.0 x1。" },
+  "qnap-ts-464eu": { "notes": "TS-464 的短机身 1U 机架版本，保留 N5095 QuickSync 硬解与双 M.2 PCIe Gen3 x1 槽。" },
+  "qnap-ts-473a": {
+    "notes": "支持 ECC 与 ZFS（QuTS hero）的 4 盘位塔式机，带双 PCIe Gen3 x4 槽；V1500B 无核显，板载 M.2 槽为 PCIe 3.0 x1。"
+  },
+  "qnap-ts-664": { "notes": "6 盘位 N5095 塔式机，配双 2.5G 网口、PCIe Gen3 x2 扩展槽与双 M.2 PCIe Gen3 x1 槽。" },
+  "qnap-ts-673a": { "notes": "6 盘位 ECC ZFS（QuTS hero）塔式机，配备双 PCIe Gen3 x4 扩展槽，无核显。" },
+  "qnap-ts-855x": {
+    "notes": "8 核 Atom C5125 混合塔式机（6 个 3.5 寸 + 2 个 2.5 寸），支持 128GB ECC 内存、万兆口与双 PCIe Gen3 x4 M.2 槽，无核显。"
+  },
+  "qnap-ts-873a": { "notes": "高性价比 8 盘位 ECC ZFS（QuTS hero）塔式机，配备双 PCIe Gen3 x4 扩展槽。" },
+  "qnap-ts-h973ax": {
+    "notes": "紧凑型 9 盘位混合 ZFS 性能机（5 个 3.5 寸 + 4 个 2.5 寸，含 2 个 U.2 NVMe），自带万兆网口，无核显。"
+  },
+  "qnap-tvs-h474": {
+    "notes": "另有奔腾金牌 G7400 配置；注意 4 盘位 TVS-h474 的 M.2 槽为 PCIe Gen3 x2（低于 h674/h874 的 Gen4 x4）。"
+  },
+  "qnap-tvs-h674": {
+    "notes": "旗舰 6 盘位 ZFS 工作站级 NAS，采用可更换底座 i5-12400（UHD 730 支持 AV1 解码）与双 PCIe Gen4 x4 M.2 槽。"
+  },
+  "qnap-tvs-h874": {
+    "notes": "8 盘位旗舰 QuTS hero ZFS 塔式机，配双 PCIe Gen4 x4 M.2 槽，支持 LGA1700 桌面级 CPU 升级。"
+  },
+  "synology-ds124": { "notes": "单盘位异地 Hyper Backup 备份节点，无多盘 RAID 冗余保护。" },
+  "synology-ds1522-plus": {
+    "notes": "5 盘位 ECC 内存 NAS，配 4 个千兆网口及可选 Mini 万兆扩展卡，后续由四核 DS1525+ 接任。"
+  },
+  "synology-ds1525-plus": {
+    "notes": "相比 DS1522+ 升级为四核 V1500B 与双 2.5G 网口，保留专有 Mini 万兆槽，未改用标准 PCIe 槽。"
+  },
+  "synology-ds1621-plus": { "notes": "口碑极佳的 6 盘位 Ryzen V1500B 主力机，配备标准 PCIe 扩展槽并支持 ECC 内存。" },
+  "synology-ds1621xs-plus": { "notes": "经典 Xeon D-1527 6 盘位塔式机，原生集成万兆网口与 ECC 内存。" },
+  "synology-ds1821-plus": {
+    "notes": "广受欢迎的 8 盘位经典基准机（现由 DS1825+ 接棒），采用传统 eSATA DX517 扩展柜接口。"
+  },
+  "synology-ds1823xs-plus": {
+    "notes": "企业级桌面 8 盘位机型，自带万兆网口与带外管理（OOB）；即便在 DSM 7.3 下仍维持严格白名单盘锁。"
+  },
+  "synology-ds1825-plus": {
+    "notes": "8 盘位 Plus 旗舰机，配备标准 PCIe Gen3 x8（x4 电气速率）扩展槽，扩展能力强于 DS1525+ 的专有 Mini 万兆槽。"
+  },
+  "synology-ds220-plus": { "notes": "已停产的经典 2 盘位 QuickSync 硬解入门 NAS。" },
+  "synology-ds223": {
+    "notes": "安静低功耗的 2 盘位 ARM 家用 NAS，支持 Btrfs，但缺乏 x86 Plus 系列的 Docker 与 QuickSync 生态。"
+  },
+  "synology-ds223j": { "notes": "入门级 2 盘位备份机，板载 1GB 不可扩展内存，支持 Btrfs 文件系统。" },
+  "synology-ds224-plus": { "notes": "相比 DS220+ 的双核 J4025 升级为四核 J4125，保留 QuickSync 硬件转码能力。" },
+  "synology-ds225-plus": {
+    "notes": "2025 款 2 盘位 Plus 小改款，新增 1 个 2.5G 网口，继续沿用 J4125 核显平台且无 M.2 槽。"
+  },
+  "synology-ds2422-plus": {
+    "notes": "12 盘位桌面巨塔，无板载 M.2 槽，是最早严格强制执行 SATA 硬盘白名单校验的 Plus 机型之一。"
+  },
+  "synology-ds423": {
+    "notes": "入门 4 盘位 ARM Value 系列机型，相比 DS423+ 缺少可升级内存槽、M.2 槽与完整 x86 应用生态。"
+  },
+  "synology-ds423-plus": {
+    "notes": "保留 Intel J4125 QuickSync 硬件转码，适合 Plex/Jellyfin，但未配扩展柜接口与 2.5G 网口。"
+  },
+  "synology-ds425-plus": {
+    "notes": "在 DS423+ 基础上升级 1 个 2.5G 网口，继续沿用老款 J4125 处理器且依然无扩展柜接口。"
+  },
+  "synology-ds720-plus": { "notes": "已停产的经典 2 盘位 J4125 QuickSync 小钢炮，带双 M.2 槽与 eSATA DX517 扩展口。" },
+  "synology-ds723-plus": {
+    "notes": "紧凑 2 盘位 ECC 机型，带 Mini 万兆槽；相比 DS720+ 放弃 J4125 核显改用无核显 Ryzen R1600。"
+  },
+  "synology-ds725-plus": {
+    "notes": "2025 款 2 盘位 Ryzen R1600 机型，提供 2.5G 网口与专有 USB-C DX525 扩展口，无核显且取消了万兆扩展槽。",
+    "pcie_expansion_notes": "本代 DS725+ 已取消 DS723+ 配备的专有 Mini 万兆扩展槽，无法加装官方万兆网卡。"
+  },
+  "synology-ds920-plus": {
+    "notes": "经典 Plex QuickSync 4 盘位标杆；如果直接换购 DS923+ 或 DS925+ 会失去核显硬件转码能力。"
+  },
+  "synology-ds923-plus": { "notes": "无核显（无法硬解 4K），支持 ECC 内存与专有 Mini 万兆网卡升级。" },
+  "synology-ds925-plus": {
+    "notes": "升级为四核 V1500B 与双 2.5G 网口，但既无核显又砍掉了 Mini 万兆扩展槽，并改用专有 USB-C DX525 扩展柜接口。",
+    "pcie_expansion_notes": "相比 DS923+ 取消了专有 Mini 万兆扩展槽，仅依赖板载双 2.5GbE 网口，无法再加装万兆网卡。"
+  },
+  "terramaster-f2-212": { "notes": "入门级 2 盘位 ARM RTD1619B 家用备份机，板载 1GB 固定内存。" },
+  "terramaster-f2-423": { "notes": "上代 2 盘位 N5095/N5105 NAS，带双 DDR4 内存槽与双 2.5G 网口。" },
+  "terramaster-f2-424": { "notes": "2 盘位 Alder Lake-N N95 机型，配单 DDR5 内存槽与双 M.2 PCIe 3.0 x1 槽。" },
+  "terramaster-f4-212": { "notes": "入门 4 盘位 ARM RTD1619B NAS，2GB 固定内存，仅适合原盘直连与备份。" },
+  "terramaster-f4-423": {
+    "notes": "广受折腾党欢迎的高性价比 4 盘位 Unraid/TrueNAS 宿主，双 DDR4 槽、双 2.5G 与 N5095/N5105 QuickSync。"
+  },
+  "terramaster-f4-424": {
+    "notes": "高性价比 4 盘位 N95 NAS，带双 2.5G、AV1 硬件解码、单 DDR5 槽与双 M.2 PCIe 3.0 x1 槽。"
+  },
+  "terramaster-f4-424-max": {
+    "notes": "4 盘位 i5-1235U 旗舰性能机：双万兆电口、双 DDR5 槽（最高 64GB）与双满速 PCIe 4.0 x4 M.2 槽。"
+  },
+  "terramaster-f4-424-pro": {
+    "notes": "8 核 i3-N305 标配 32GB 内存；实机拆解确认仅 1 条 DDR5 内存槽（出厂已插满），双 M.2 为对称 PCIe 3.0 x1。"
+  },
+  "terramaster-f6-424": { "notes": "6 盘位 N95 NAS，配单 DDR5 槽与双 M.2 PCIe 3.0 x1 槽。" },
+  "terramaster-f6-424-max": {
+    "notes": "6 盘位 i5-1235U 旗舰机，带双万兆电口、双 DDR5 槽（64GB）与双满速 PCIe 4.0 x4 M.2 槽。"
+  },
+  "terramaster-f8-ssd": { "notes": "掌心尺寸 8 盘位全闪 N95 NAS，配万兆口，8 个 M.2 槽均为 PCIe 3.0 x1 通道。" },
+  "terramaster-f8-ssd-plus": {
+    "notes": "8 核 i3-N305 迷你 8 盘位全闪 NVMe NAS，自带万兆网口，每个 M.2 槽为 PCIe 3.0 x1。"
+  },
+  "terramaster-t12-450": { "notes": "12 盘位小微企业塔式机，配 Atom C3558R、双万兆 SFP+ 与双 2.5G 网口，无核显。" },
+  "terramaster-t6-423": { "notes": "紧凑 6 盘位铝合金商用塔式机，配 N5095/N5105、双 DDR4 槽与双 2.5G 网口。" },
+  "terramaster-t9-450": {
+    "notes": "9 盘位小微商用塔式机，搭载 Atom C3558R、双万兆 SFP+ 与双 2.5G 网口，无核显硬件转码。"
+  },
+  "truenas-mini-e-plus": {
+    "notes": "入门 4 盘位 ECC OpenZFS 整机，自带独立 IPMI 带外管理；无核显 Atom C3558 不支持硬件视频转码。"
+  },
+  "truenas-mini-r": { "notes": "12 盘位 2U 短机架 OpenZFS 整机，支持 ECC 内存、双万兆网口并附带短导轨。" },
+  "truenas-mini-x-plus": {
+    "notes": "紧凑 5 个 3.5 寸 + 2 个 2.5 寸 OpenZFS 主机，配 8 核 Atom C3758、ECC DDR4、双万兆与 IPMI。"
+  },
+  "truenas-mini-xl-plus": {
+    "notes": "8 盘位塔式 OpenZFS 旗舰（另内置 1 个 2.5 寸 SSD 位），支持 ECC 内存与双万兆网口。"
+  },
+  "ubiquiti-unas-2": {
+    "notes": "支持 PoE++ 供电的紧凑 2 盘位 UniFi 桌面 NAS，配备 2.5G 网口，专注纯 SMB/NFS 文件存储，无转码功能。"
+  },
+  "ubiquiti-unas-4": { "notes": "支持 PoE+++ 供电的 4 盘位 UniFi 桌面 NAS，支持 RAID 5/6/10 与双 M.2 NVMe 缓存。" },
+  "ubiquiti-unas-pro": {
+    "notes": "售价极具侵略性的 7 盘位 2U 机架 NAS，带万兆 SFP+ 与 UniFi Drive 系统；ARM 无核显芯片，不支持 Plex/Docker。"
+  },
+  "ubiquiti-unas-pro-4": { "notes": "1U 4 盘位机架式存储，配双万兆 SFP+ 与双 M.2 NVMe 缓存，纯 ARM 文件服务器。" },
+  "ubiquiti-unas-pro-8": {
+    "notes": "企业级 2U 8 盘位机架机，配双万兆 SFP+ 与万兆电口、双热插拔冗余电源以及双 M.2 NVMe 缓存。"
+  },
+  "ugreen-dh4300-plus": {
+    "notes": "高性价比 4 盘位 ARM RK3588C NAS，带 2.5G 网口、Docker 支持与 6 TOPS NPU，无 M.2 槽也不支持虚拟机。"
+  },
+  "ugreen-dx4600-pro": { "notes": "绿联初代国内主力 4 盘位赛扬 N5105 机型，是 NASync DXP4800 系列的前代产品。" },
+  "ugreen-dxp2800": { "notes": "低功耗 2 盘位 Intel N100 NAS，采用铝合金机身并配备双 M.2 PCIe 3.0 槽。" },
+  "ugreen-dxp4800": { "notes": "双 2.5G 网口 4 盘位 Intel N100 NAS，支持 AV1 硬件解码与 QuickSync 硬转。" },
+  "ugreen-dxp4800-plus": { "notes": "注意 M.2 通道不对称：1 号槽为满速 PCIe 4.0 x4，2 号槽降速为 PCIe 3.0 x2。" },
+  "ugreen-dxp4800-pro": {
+    "notes": "在 DXP4800 Plus 基础上由奔腾 8505 升级为 6 核酷睿 i3-1315U，双 M.2 均为满速 PCIe 4.0 x4。"
+  },
+  "ugreen-dxp480t-plus": {
+    "notes": "4 盘位全闪 NVMe NAS，M.2 通道不对称：1–2 号槽为 PCIe 4.0 x4，3–4 号槽降为 PCIe 3.0 x2。"
+  },
+  "ugreen-dxp6800-pro": {
+    "notes": "配备双万兆网口与双雷电 4 接口，同样存在 M.2 通道不对称（1 号槽 Gen4x4，2 号槽 Gen3x2）。"
+  },
+  "ugreen-dxp8800-plus": {
+    "notes": "8 盘位旗舰机，配双万兆网口与双雷电 4；M.2 通道不对称（1 号槽 Gen4x4，2 号槽 Gen3x2）。"
+  },
+  "ugreen-dxp8800-pro": {
+    "notes": "国内/区域旗舰版，将 DXP8800 Plus 处理器升级为酷睿 i7-1255U（96 EU Iris Xe），沿用不对称 M.2 通道设计。"
+  },
+  "wd-my-cloud-ex2-ultra": { "notes": "老款 2 盘位入门/SOHO 基准机，运行 My Cloud OS 5，双核 ARMv7 处理器性能较弱。" },
+  "wd-my-cloud-home-4tb": {
+    "notes": "避坑警示样本：封闭式强依赖云端账号的家用盘，缺少完整本地管理后台与规范 RAID 功能。"
+  },
+  "wd-my-cloud-home-duo": { "notes": "2 盘位镜像家用参考机型，可玩性与本地控制能力明显弱于现代开放系统 NAS。" },
+  "wd-my-cloud-pr2100": { "notes": "经典老款 2 盘位 Intel Braswell Plex 参考机型，不支持 10-bit HEVC 硬件解码。" },
+  "wd-my-cloud-pr4100": { "notes": "经典老款 4 盘位西数 Pro 机型，常被用作旧机换新对比基准。" },
+  "zimaspace-zimaboard-2-nas-kit": {
+    "notes": "无风扇 Intel N150 创客 NAS 套件，含双盘位 SATA 支架、双 2.5G 网口与 PCIe M.2 转接板。"
+  },
+  "zimaspace-zimacube": {
+    "notes": "6+4 盘位创作者 NAS（6 个 SATA + 4 个 M.2“第 7 盘位”扩展盒，标准版该扩展盒共享约 800 MB/s 带宽）。"
+  },
+  "zimaspace-zimacube-creator": {
+    "notes": "开箱即用的本地 AI 与影音 NAS 套装，预装 64GB DDR5、1TB 系统盘与 RTX 2000 独立显卡。"
+  },
+  "zimaspace-zimacube-pro": {
+    "notes": "升级酷睿 i5-1235U、万兆 AQC113 网口、双雷电 4 以及更高带宽的 4 槽 M.2“第 7 盘位”扩展盒。"
+  },
+  "zspace-q2c": { "notes": "入门级 2 盘位家用备份机，配备单千兆网口，无 M.2 槽位。" },
+  "zspace-q4": {
+    "notes": "高性价比 4 盘位 Intel N95 NAS，少见地提供 2 个 U.2/SATA 兼容盘位 + 2 个 SATA + 2 个 M.2 NVMe。"
+  },
+  "zspace-t2": { "notes": "便携口袋全闪旅行 NAS，内置 SD 卡一键备份、Wi-Fi 6 与双 M.2 NVMe 槽。" },
+  "zspace-t2s": { "notes": "T2 升级版，换装八核瑞芯微 RK3588C、8GB 内存、6 TOPS NPU 与 2.5G 网口。" },
+  "zspace-z2pro": {
+    "notes": "国内热门消费级 2 盘位 NAS，配 2.5G 网口、1 个 M.2 槽、HDMI 输出与上手门槛极低的极空间系统。"
+  },
+  "zspace-z423-flagship": {
+    "notes": "旗舰 Ryzen 7 5825U 消费级 NAS，配万兆网口与 32GB 标配内存，部分套装附带原厂小 UPS。"
+  },
+  "zspace-z423-standard": { "notes": "高性能 4+2 盘位消费级 NAS，搭载 6 核 AMD Ryzen 5 5625U 处理器。" },
+  "zspace-z4pro-16g-perf": {
+    "notes": "8 核 i3-N305 性能版，具备 32 EU QuickSync 硬解能力，在 ZOS 下支持 Docker 与虚拟机。"
+  },
+  "zspace-z4pro-8g": { "notes": "主流 4 盘位 Intel N97 消费级 NAS，配 DDR5 内存、双 2.5G 网口与双 M.2 槽。" },
+  "zspace-z4s": { "notes": "已停产的经典 4 盘位赛扬 N5105/N6005 极空间主力机，现由 Z4Pro 接替。" }
+}

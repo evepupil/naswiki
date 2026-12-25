@@ -10,7 +10,7 @@
       "default_os": "DSM",
       "scrape_tier": "tier1_api",
       "official_url": "https://www.synology.com",
-      "compat_api_url": "https://www.synology.cn/sitemap.xml",
+      "compat_api_url": "https://www.synology.com/en-global/compatibility",
       "affiliate_program": "retailer_only",
       "notes": "DSM 7.3 (2025-10-08) reopened 3.5/2.5 SATA bays on 2025+ Plus models while keeping M.2 NVMe pools HCL-locked.",
       "verified_date": "2026-12-24"
@@ -22,7 +22,7 @@
       "default_os": "UGOS Pro",
       "scrape_tier": "tier2_html",
       "official_url": "https://nas.ugreen.com",
-      "compat_api_url": "https://www.ugnas.com/sitemap.xml",
+      "compat_api_url": "https://www.ugnas.com/products",
       "affiliate_program": "ugreen_awin",
       "notes": "NASync DXP series supports third-party OS installation (TrueNAS / Unraid) with no drive lock.",
       "verified_date": "2026-12-24"

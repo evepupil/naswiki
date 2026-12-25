@@ -326,7 +326,7 @@
       "confidence": "teardown_verified",
       "source_urls": [
         "https://nas.ugreen.com/products/ugreen-nasync-dxp4800-plus-nas-storage",
-        "https://www.ugnas.com/sitemap.xml"
+        "https://www.ugnas.com/products-detail/id-39.html"
       ],
       "verified_date": "2026-12-24",
       "notes": "Watch asymmetric M.2 wiring: Slot 1 is PCIe 4.0 x4 while Slot 2 drops to PCIe 3.0 x2."
@@ -391,7 +391,7 @@
       "confidence": "teardown_verified",
       "source_urls": [
         "https://nas.ugreen.com/products/ugreen-nasync-dxp6800-pro-nas-storage",
-        "https://www.ugnas.com/sitemap.xml"
+        "https://www.ugnas.com/products-detail/id-37.html"
       ],
       "verified_date": "2026-12-24",
       "notes": "Dual 10GbE and Thunderbolt 4; shares asymmetric M.2 wiring (Slot 1 Gen4x4, Slot 2 Gen3x2)."

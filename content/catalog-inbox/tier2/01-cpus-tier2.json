@@ -279,7 +279,7 @@
       "codec_hevc_10bit": false,
       "codec_av1_decode": false,
       "codec_av1_encode": false,
-      "hdr_tone_mapping_tier": "quicksync_basic",
+      "hdr_tone_mapping_tier": "none",
       "est_4k_streams": 0,
       "immich_accel": "cpu_only",
       "ecc_supported": false,
@@ -389,7 +389,7 @@
       "ecc_supported": true,
       "passmark_score": 38500,
       "confidence": "official",
-      "source_url": "https://www.minisforum.com/pages/n5-pro-ai-nas",
+      "source_url": "https://store.minisforum.com/products/minisforum-n5-pro-ai-nas",
       "verified_date": "2026-12-24",
       "notes": "12-core Zen 5 PRO APU with 50 TOPS XDNA 2 NPU, Radeon 890M, and DDR5 ECC support used in Minisforum N5 Pro."
     },

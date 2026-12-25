@@ -113,9 +113,9 @@
       "msrp_jpy": 22800,
       "recommended_cmr_replacement_id": "wd-red-plus-8tb-wd80efpx",
       "affiliate_brand_key": null,
-      "official_url": "https://www.westerndigital.com/products/internal-drives/wd-red-sata-hdd",
+      "official_url": "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-red-hdd/product-brief-western-digital-wd-red-hdd.pdf",
       "confidence": "official",
-      "source_url": "https://www.westerndigital.com/products/internal-drives/wd-red-sata-hdd",
+      "source_url": "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-red-hdd/product-brief-western-digital-wd-red-hdd.pdf",
       "verified_date": "2026-12-24",
       "notes": "WARNING: Device-managed SMR (DM-SMR). Unsafe for RAID/SHR/ZFS resilvering; replace with WD Red Plus CMR."
     },
@@ -142,9 +142,9 @@
       "msrp_jpy": 16800,
       "recommended_cmr_replacement_id": "wd-red-plus-4tb-wd40efpx",
       "affiliate_brand_key": null,
-      "official_url": "https://www.westerndigital.com/products/internal-drives/wd-red-sata-hdd",
+      "official_url": "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-red-hdd/product-brief-western-digital-wd-red-hdd.pdf",
       "confidence": "official",
-      "source_url": "https://www.westerndigital.com/products/internal-drives/wd-red-sata-hdd",
+      "source_url": "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-red-hdd/product-brief-western-digital-wd-red-hdd.pdf",
       "verified_date": "2026-12-24",
       "notes": "WARNING: DM-SMR 4TB EFAX model; unsafe in multi-bay RAID arrays."
     },

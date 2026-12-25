@@ -253,13 +253,10 @@
       "msrp_usd": 339,
       "msrp_eur": 349,
       "msrp_jpy": 54800,
-      "official_product_url": "https://aoostar.com/products/aoostar-wtr-pro-4-bay-intel-n150-nas-mini-pc",
+      "official_product_url": "https://aoostar.com/pages/drives-systems",
       "image_url": null,
       "confidence": "community_consensus",
-      "source_urls": [
-        "https://aoostar.com/products/aoostar-wtr-pro-4-bay-intel-n150-nas-mini-pc",
-        "https://www.techpowerup.com/"
-      ],
+      "source_urls": ["https://aoostar.com/pages/drives-systems", "https://www.techpowerup.com/"],
       "verified_date": "2026-12-24",
       "notes": "Twin Lake N150 refresh of the 4-bay WTR Pro with slightly higher CPU/iGPU clocks and 1x M.2 2280 NVMe slot."
     },
@@ -474,7 +471,7 @@
       "allowed_usage": "os_and_pool",
       "heatsink_clearance_mm": 5.0,
       "confidence": "community_consensus",
-      "source_url": "https://aoostar.com/products/aoostar-wtr-pro-4-bay-intel-n150-nas-mini-pc",
+      "source_url": "https://aoostar.com/pages/drives-systems",
       "verified_date": "2026-12-24",
       "notes": "Sole M.2 2280 NVMe slot on the Twin Lake N150 variant."
     },

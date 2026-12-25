@@ -3,7 +3,7 @@
   "retailers": [
     {
       "id": "ugreen-direct-awin",
-      "name": "UGREEN NAS Official Store (Awin / Impact)",
+      "name": "UGREEN NAS Official Store",
       "tier": "nas_direct_high_comm",
       "network": "awin",
       "program_id": "90851",
@@ -15,13 +15,13 @@
       "priority": 1,
       "domains": ["nas.ugreen.com", "nas-eu.ugreen.com", "nas-uk.ugreen.com", "nas.ugreen.jp"],
       "search_url_template": "https://nas.ugreen.com/search?q={query}",
-      "affiliate_param_name": "utm_source",
+      "affiliate_param_name": "ref",
       "affiliate_tag_env_var": "HOMENAS_AFF_UGREEN_AWIN",
-      "notes": "Up to $180 per NASync unit; Impact covers JP region; avoid conflicting UTM parameters."
+      "notes": "Up to $180 per NASync unit; Impact covers JP region; uses ref parameter to avoid conflicting UTM parameters."
     },
     {
       "id": "terramaster-direct-goaffpro",
-      "name": "TerraMaster Official Store (GoAffPro)",
+      "name": "TerraMaster Official Store",
       "tier": "nas_direct_high_comm",
       "network": "goaffpro",
       "program_id": "terramasterus",
@@ -39,7 +39,7 @@
     },
     {
       "id": "zimaspace-direct-awin",
-      "name": "ZimaSpace Official Store (Awin)",
+      "name": "ZimaSpace Official Store",
       "tier": "nas_direct_high_comm",
       "network": "awin",
       "program_id": "zimaspace",
@@ -57,7 +57,7 @@
     },
     {
       "id": "wd-official-cj",
-      "name": "Western Digital Official Store (CJ Affiliate)",
+      "name": "Western Digital Official Store",
       "tier": "accessory_high_comm",
       "network": "cj",
       "program_id": "wd-cj",
@@ -129,7 +129,7 @@
     },
     {
       "id": "alternate-de",
-      "name": "Alternate.de (Awin)",
+      "name": "Alternate.de",
       "tier": "regional_retailer",
       "network": "awin",
       "program_id": "alternate-de",
